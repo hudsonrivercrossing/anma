@@ -37,37 +37,7 @@ function loop() {
   }
   if (w >= 0) {
     removeSave();
-    $("board").innerHTML =
-      (mask
-        ? "<p>◇ R" + mask.r + " · " + name(mask.a) + " 曾抽到面具牌</p>"
-        : "") +
-      "<section><h3>R" +
-      r +
-      "　" +
-      name(w) +
-      " 破案成功</h3>" +
-      cards(w, true) +
-      (hidden
-        ? "<h3>隐藏身份　" +
-          letters.filter((x) => !T.includes(x)).join(" · ") +
-          "</h3>"
-        : "") +
-      seats
-        .map(
-          (a) =>
-            name(a) +
-            " · " +
-            (a < H ? "真人" : types[P[a].type]) +
-            " · 剩 " +
-            P[a].k.length +
-            " 种",
-        )
-        .join("<br>") +
-      "<p>" +
-      B("再来一局", "start()", "gold") +
-      B("复盘", "review()") +
-      B("首页", "location.reload()") +
-      "</p></section>";
+    finishLocal();
     return;
   }
   pass(i, menu);
@@ -147,7 +117,7 @@ let live = null;
 function settings() {
   if (live) return roomMenu();
   popup(
-    "暗码　/　0.9",
+    "暗码　/　0.13",
     '<p>牌桌风格</p><div class="row skins"></div><p>' +
       row(B("规则", "rules()") + B("新局", "setup()")) +
       "</p>" +
@@ -197,6 +167,8 @@ function save(inv = null) {
     "state",
     JSON.stringify(
       {
+        localRoom,
+        startedAt,
         seed,
         H,
         T,
@@ -227,6 +199,8 @@ function enter() {
 }
 function restore() {
   let o = JSON.parse(read("state"));
+  localRoom = o.localRoom || { match: 0 };
+  startedAt = o.startedAt || Date.now();
   mode(o.d);
   ({ seed, H, T, P, r, i, hard, mask, countdown, aux } = o);
   P.forEach((p) => {
@@ -244,10 +218,12 @@ function restore() {
 }
 function launch(n) {
   if (read("state") && !confirm("重新发牌将替换未完成的牌局，继续吗？")) return;
+  localRoom = { match: 0 };
   if (n) $("hum").value = n;
   start();
 }
 function start() {
+  startedAt = Date.now();
   lastEvidence.clear();
   seed = Date.now() >>> 0;
   H = +$("hum").value;
@@ -376,6 +352,8 @@ document.addEventListener("visibilitychange", () => {
 });
 function grid() {
   drawGrid();
+  if (live && w < 0)
+    $("matrix").querySelector("table").rows[i + 1].classList.add("acting");
   const table = $("matrix").querySelector("table");
   table.className = "size" + letters.length;
   for (const a of seats) {
@@ -547,7 +525,7 @@ function decision(j, cb) {
       " · 与 " +
       name(j) +
       " 密谈。双合作发起者最多收 2 条，受邀者最多收 1 条。单方背叛者最多收 2 条。可能收到已知情报。双背叛将" +
-      (old ? "互曝身份。" : "泄密给第三人。") +
+      (old ? "互曝身份。" : "各自向随机旁观者泄密。") +
       row("<button id=yes>合作</button><button id=no>背叛</button>"),
   );
   $("yes").onclick = () => cb(true);

@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { instance } from "../server/generated.mjs";
-const src = readFileSync("engine/core.js", "utf8");
-test("v0.8 deterministic strategy regression", () => {
+const src =
+  readFileSync("engine/results.js", "utf8") +
+  "\n" +
+  readFileSync("engine/core.js", "utf8");
+test("deterministic strategy regression with independent leaks", () => {
   const baseline = [
-    [26, 22, 15, 18, 19],
-    [25, 26, 18, 18, 13],
-    [35, 15, 17, 22, 11],
-    [34, 15, 23, 15, 13],
+    [19, 23, 18, 20, 20],
+    [28, 25, 17, 17, 13],
+    [35, 15, 19, 15, 16],
+    [33, 13, 23, 15, 16],
   ];
   for (let j = 0; j < 4; j++)
     assert.deepEqual(
@@ -93,5 +96,47 @@ test("all modes and seat counts survive turn-by-turn rehydration", () => {
         g.act(j, { step, action: move[0], value: move[1] });
       }
       assert(g.snapshot().w >= 0);
+    }
+});
+test("two independent recipients and no public identity hints", () => {
+  const counts = runInNewContext(
+    src +
+      `;mode(0);let both=0;for(let q=0;q<12000;q++){init(true);trade(1,false,false);let n=P.map(p=>p.metrics.leaks);if(n[0]||n[1]||n.reduce((a,b)=>a+b)!==2)throw Error();if(n.includes(2))both++}both`,
+  );
+  assert(Math.abs(counts / 12000 - 1 / 3) < 0.02);
+  console.log("same recipient", counts);
+});
+test("bot win, human ties, assist, room idempotency", () => {
+  runInNewContext(
+    src +
+      `;mode(1);init();P.forEach((p,j)=>p.k.length=[1,2,2,10,4][j])
+ let room={match:1},rows=rankMatch(P,4,4,120);credit(room,rows);credit(room,rows)
+ if(room.leaders.length!==4||room.leaders.some(p=>p.wins||p.games!==1)||room.leaders[0].points!==4||room.leaders[1].points!==1.5)throw Error()
+ room.match++;credit(room,rankMatch(P,0,4,120))
+ if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error()
+ P[0].metrics.turns=3;P[0].metrics.auto=2
+ room.match++;credit(room,rankMatch(P,0,4,120));if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error()
+ `,
+  );
+});
+test("timeouts and bot takeover finish every mode and final data only appears at settlement", () => {
+  for (let d = 0; d < 4; d++)
+    for (let n = 1; n <= 5; n++) {
+      const g = instance(),
+        room = { match: 1 };
+      g.begin(n, d);
+      for (let t = 0; t < 250 && g.snapshot().w < 0; t++) {
+        const s = g.snapshot();
+        assert(!g.view(0).mine.trace);
+        const j =
+          s.stage.kind === "whisper"
+            ? [s.i, s.stage.j].find((j) => s.choices[j] === undefined)
+            : s.i;
+        g.auto(j);
+      }
+      assert(g.snapshot().w >= 0);
+      g.finalize(room);
+      assert.equal(room.results.length, 5);
+      assert(room.results.every((x) => x.title && x.line));
     }
 });

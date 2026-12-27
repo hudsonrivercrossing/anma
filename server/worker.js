@@ -13,7 +13,7 @@ function assert(ok, msg = "操作已失效") {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/health") return Response.json({ version: 2 });
+    if (url.pathname === "/health") return Response.json({ version: 3 });
     if (
       req.headers.get("Origin") !== origin ||
       req.headers.get("Upgrade")?.toLowerCase() !== "websocket"
@@ -49,13 +49,59 @@ export class Room extends DurableObject {
     }
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
-  async persist(d) {
-    d.until = Date.now() + (d.game?.w >= 0 ? 1800000 : 7200000);
+  connected(j) {
+    return this.ctx
+      .getWebSockets()
+      .some((s) => s.readyState === 1 && s.deserializeAttachment()?.seat === j);
+  }
+  waiting(d) {
+    let g = d.game;
+    if (!g || g.w >= 0) return [];
+    return g.stage.kind === "whisper"
+      ? [g.i, g.stage.j].filter((j) => g.choices[j] === undefined)
+      : [g.i];
+  }
+  due(d, j) {
+    let p = d.players[j];
+    return Math.min(
+      d.deadline || Infinity,
+      p.out ? 1 : p.away ? p.away + 30000 : Infinity,
+    );
+  }
+  async persist(d, activity = true) {
+    const now = Date.now(),
+      g = d.game;
+    if (activity || !d.until) d.until = now + (g?.w >= 0 ? 1800000 : 7200000);
+    const turn = g && g.w < 0 ? d.match + "." + g.step : "";
+    if (turn !== d.turn) {
+      d.turn = turn;
+      d.deadline =
+        turn && d.timed
+          ? now + (g.stage.kind === "whisper" ? 30000 : 60000)
+          : null;
+    }
+    const h = d.players[d.host ?? 0];
+    const hostDue =
+      h?.away && d.players.some((p, j) => this.connected(j) && !p.out)
+        ? h.away + 60000
+        : Infinity;
+    const alarm = Math.min(
+      d.until,
+      hostDue,
+      ...this.waiting(d).map((j) => this.due(d, j)),
+    );
     await Promise.all([
       this.storage.put("state", d),
-      this.storage.setAlarm(d.until),
+      this.storage.setAlarm(Math.max(now + 500, alarm)),
     ]);
     this.data = d;
+  }
+  transfer(d) {
+    const host = d.players[d.host ?? 0];
+    if (host?.out || (host?.away && Date.now() - host.away >= 60000)) {
+      const next = d.players.findIndex((p, j) => !p.out && this.connected(j));
+      if (next >= 0) d.host = next;
+    }
   }
   broadcast() {
     const d = this.data;
@@ -66,7 +112,9 @@ export class Room extends DurableObject {
       .getWebSockets()
       .map((s) => [s, s.deserializeAttachment()?.seat])
       .filter(([s, z]) => Number.isInteger(z) && s.readyState === 1);
-    const players = d.players.map(({ nick }, j) => ({
+    const players = d.players.map(({ nick, away, out }, j) => ({
+      away: away || null,
+      out: !!out,
       nick,
       online: connections.some(([, z]) => j === z),
     }));
@@ -75,6 +123,14 @@ export class Room extends DurableObject {
         s.send(
           JSON.stringify({
             code: d.code,
+            host: d.host ?? 0,
+            timed: !!d.timed,
+            deadline: d.deadline,
+            now: Date.now(),
+            leaders: d.leaders || [],
+            results: d.game?.w >= 0 ? d.results : undefined,
+            elapsed: d.finished && d.started ? d.finished - d.started : null,
+
             z,
             players,
             level: d.level,
@@ -111,6 +167,9 @@ export class Room extends DurableObject {
               level: m.level,
               fill: m.fill,
               match: 0,
+              host: 0,
+              timed: m.timed !== false,
+              leaders: [],
             };
           }
           assert(d, "房间不存在");
@@ -125,7 +184,6 @@ export class Room extends DurableObject {
             );
             assert(!d.players.some((p) => p.nick === m.nick), "昵称已有人使用");
             seat = d.players.push({ nick: m.nick, token: m.token }) - 1;
-            await this.persist(d);
           }
           for (let other of this.ctx.getWebSockets())
             if (other !== s && other.deserializeAttachment()?.seat === seat) {
@@ -133,32 +191,55 @@ export class Room extends DurableObject {
               other.close(4001, "Replaced");
             }
           s.serializeAttachment({ seat, code: d.code });
+          delete d.players[seat].away;
+          delete d.players[seat].out;
+          this.transfer(d);
+          await this.persist(d, !d.game);
         } else {
           assert(d && d.players[z] && m.match === d.match);
           let g = instance();
+          if (m.action === "leave") {
+            d.players[z].out = true;
+            d.players[z].away = Date.now();
+            s.serializeAttachment({});
+            s.close(4002, "Left");
+            this.transfer(d);
+            await this.persist(d, false);
+            this.broadcast();
+            return;
+          }
+          if (m.action === "lobby") {
+            assert(z === (d.host ?? 0) && d.game?.w >= 0);
+            d.game = null;
+            d.results = null;
+            await this.persist(d);
+            this.broadcast();
+            return;
+          }
           if (m.action === "start") {
-            assert(z === 0 && (!d.game || d.game.w >= 0));
+            assert(z === (d.host ?? 0) && (!d.game || d.game.w >= 0));
             assert(d.fill || d.players.length === 5, "等待五人入座");
             assert(
-              d.players.every((_, j) =>
-                this.ctx
-                  .getWebSockets()
-                  .some(
-                    (ws) =>
-                      ws.readyState === 1 &&
-                      ws.deserializeAttachment()?.seat === j,
-                  ),
-              ),
+              d.fill || d.players.every((_, j) => this.connected(j)),
               "等待所有玩家上线",
             );
+            d.started = Date.now();
+            d.finished = null;
+            d.results = null;
             g.begin(d.players.length, d.level);
             d.match++;
           } else {
             assert(d.game);
+            assert(d.game.w < 0 && m.step === d.game.step);
+            assert(!d.players[z].out);
             g.load(d.game);
             g.act(z, m);
           }
           d.game = g.snapshot();
+          if (d.game.w >= 0) {
+            d.finished = Date.now();
+            g.finalize(d);
+          }
           await this.persist(d);
         }
         this.broadcast();
@@ -176,18 +257,46 @@ export class Room extends DurableObject {
       }
     });
   }
-  webSocketClose(s) {
-    s.serializeAttachment({});
-    this.broadcast();
+  async webSocketClose(s) {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const z = s.deserializeAttachment()?.seat;
+      if (!this.data || z == null) return;
+      s.serializeAttachment({});
+      if (this.connected(z)) return;
+      const d = structuredClone(this.data);
+      d.players[z].away = Date.now();
+      await this.persist(d, false);
+      this.broadcast();
+    });
   }
-  webSocketError(s) {
+  async webSocketError(s) {
+    await this.webSocketClose(s);
     s.close(1011, "Reconnect");
   }
   async alarm() {
-    if (this.data?.until > Date.now())
-      return this.storage.setAlarm(this.data.until);
-    for (const s of this.ctx.getWebSockets()) s.close(4004, "Expired");
-    this.data = null;
-    await this.storage.deleteAll();
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const d = structuredClone(this.data);
+      if (!d || d.until <= Date.now()) {
+        for (const s of this.ctx.getWebSockets()) s.close(4004, "Expired");
+        this.data = null;
+        await this.storage.deleteAll();
+        return;
+      }
+      this.transfer(d);
+      const pending = this.waiting(d).find((j) => this.due(d, j) <= Date.now());
+      if (pending != null) {
+        const g = instance();
+        g.load(d.game);
+        g.auto(pending);
+        d.game = g.snapshot();
+        if (d.game.w >= 0) {
+          d.finished = Date.now();
+          g.finalize(d);
+          d.until = Date.now() + 1800000;
+        }
+      }
+      await this.persist(d, false);
+      this.broadcast();
+    });
   }
 }

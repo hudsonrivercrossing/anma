@@ -700,3 +700,144 @@ td.n {
 #network:not([hidden]) ~ #board .dock {
   border-top: 2px solid var(--edge);
 }
+.seat {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 38px 1fr auto;
+  gap: 8px;
+  min-height: 45px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+}
+.seat span {
+  overflow-wrap: anywhere;
+}
+.seat b {
+  font: 18px var(--face);
+}
+.lobby h1,
+#qr {
+  cursor: pointer;
+}
+#bigQR {
+  display: block;
+  margin: 16px auto;
+  width: min(100%, 320px);
+  height: auto;
+}
+.status small {
+  max-width: 48%;
+  text-align: center;
+}
+#clock {
+  float: right;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+#clock.urgent {
+  color: var(--bad);
+  font-weight: bold;
+}
+#matrix tr.acting th button {
+  box-shadow: inset 3px 0 var(--accent);
+  border-radius: 4px;
+}
+#dock:has(button[onclick*="vote"]) {
+  border-top: 2px solid var(--accent);
+}
+#dock:has(button[onclick*="vote"]) p {
+  font-size: 14px;
+}
+#dock:has(.result) {
+  overflow-wrap: anywhere;
+}
+.finish h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.finish .cards {
+  margin: 10px 0;
+}
+.award {
+  margin: 14px 0;
+  padding: 14px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.award b {
+  display: block;
+  margin-bottom: 3px;
+}
+.tabs button {
+  font-size: 14px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 6px 0;
+}
+.tabs [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.placing {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.placing summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+.placing summary::-webkit-details-marker {
+  display: none;
+}
+.placing strong {
+  flex: 1;
+}
+.placing p {
+  font-size: 14px;
+  color: var(--soft);
+}
+.track {
+  display: block;
+  margin: 8px 0;
+  height: 5px;
+  background: var(--panel);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track i {
+    animation: fillIn 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  @keyframes fillIn {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .award,
+  .seat {
+    animation: slide 0.22s ease-out;
+  }
+  #matrix tr.acting th button {
+    animation: signal 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes signal {
+    to {
+      background: var(--panel);
+    }
+  }
+}

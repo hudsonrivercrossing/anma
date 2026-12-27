@@ -4,11 +4,11 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · ANMA</title
-  ><link rel="stylesheet" href="style.css?v=09" />
+  ><link rel="stylesheet" href="style.css?v=13" />
   <body>
     <header>
       <button onclick="settings()" aria-label="菜单">☰</button
-      ><b id="badge">ANMA / 09</b
+      ><b id="badge">ANMA / 13</b
       ><button onclick="historyView()" id="historyBtn">规则</button>
     </header>
     <main id="home">
@@ -112,7 +112,7 @@
             </tr>
           </table>
           双合作时发起者最多收 2 条，受邀者最多收 1 条。单方背叛者最多收 2
-          条。只交换手中真实记录，只有一条就送一条。优先送新情报，重复或可推导的记录标为【已知】。双背叛则随机一位旁观者获知双方身份。
+          条。只交换手中真实记录，只有一条就送一条。优先送新情报，重复或可推导的记录标为【已知】。双背叛时，两张身份分别随机泄露给其余三人之一，可能被同一人截获。双方不知道接收者。
           <p>
             <b>破案</b
             >　填入五个不同字母。系统拒绝与已知证据矛盾的排列。猜错删除该排列，下轮默认只能查验，也不能受邀。取消强制查验后可密谈。破案时自动填入所有候选一致的位置。无可查身份时可以等待。手动模式隐藏推导结果，但查验目标仍会过滤。
@@ -138,14 +138,24 @@
             的位置，下轮稳交。
           </p>
         </section>
+        <section>
+          <h3>结算与积分</h3>
+          胜者第一，其他人按剩余候选数排序，相同并列。进度按已消除的不确定性计算。结算会公开行为头衔，可能揭晓面具决定，私人记录不公开。
+          <p>
+            同房至少两名真人才计分。真人第一得真人数对应分数，之后从人数减二逐名递减到零，并列平分。真正破案再加
+            2 分及 1 胜。超过一半主动回合由系统接管的席位当局不计积分和胜场。
+          </p>
+        </section>
       </article>
     </dialog>
     <dialog id="veil">
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/core.js?v=09"></script>
-    <script src="game.js?v=09"></script>
-    <script src="online.js?v=09"></script>
+    <script src="engine/results.js?v=13"></script>
+    <script src="results-ui.js?v=13"></script>
+    <script src="engine/core.js?v=13"></script>
+    <script src="game.js?v=13"></script>
+    <script src="online.js?v=13"></script>
   </body>
 </html>

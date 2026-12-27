@@ -43,6 +43,7 @@ function init(h = false, o = false) {
   P = seats.map((j) => ({
     k: all.filter((s) => s[j] == T[j]),
     type: order[j],
+    metrics: { ...newCounters(), initial: all.length / 5 },
     f: [[j, T[j], true]],
     used: 0,
     lock: 0,
@@ -71,6 +72,7 @@ function hit() {
 }
 function change(take) {
   mask = { a: i, r };
+  measure(P[i]).mask = take;
   let before = T;
   if (take) T = flip(T, i);
   P.forEach((p, j) => {
@@ -84,6 +86,7 @@ function change(take) {
       p.f.push([i, T[i], true, r]);
     } else p.k = [...new Set(p.k.flatMap((s) => [s, flip(s, i)]))];
   });
+  P.forEach((p) => record(p, "面具", r));
   pub(name(i) + " 抽到面具牌 · 选择保密");
   say(i, take ? "已盲换 " + before[i] + " → " + T[i] : "保留 " + T[i]);
 }
@@ -119,7 +122,10 @@ function draw() {
 }
 function check(a, x) {
   let f = [a, x, T[a] == x];
+  measure(P[i]).checks++;
+  if (f[2]) measure(P[i]).hits++;
   add(i, f);
+  record(P[i], "查验", r);
   say(i, "查验　" + desc(f));
 }
 function can(j) {
@@ -156,6 +162,7 @@ function gift(a, b, limit = 2) {
 }
 function trade(j, x, y) {
   stats[0]++;
+  measure(P[i]).invites++;
   P[i].used = P[j].used = r;
   P[i].m[j] = y;
   P[j].m[i] = x;
@@ -168,11 +175,13 @@ function trade(j, x, y) {
       a = [[j, T[j], true]];
       b = [[i, T[i], true]];
     } else {
-      let c = pick(seats.filter((z) => z != j && z != i));
       for (let z of [i, j]) {
+        let c = pick(seats.filter((q) => q !== i && q !== j));
+        measure(P[c]).leaks++;
         add(c, [z, T[z], true]);
         say(c, "截获　" + name(z) + " 是 " + T[z]);
-        say(z, "你的身份泄露给 " + name(c));
+        record(P[c], "截获", r);
+        say(z, "你的身份已泄露");
       }
     }
   }
@@ -180,11 +189,17 @@ function trade(j, x, y) {
     [i, x, y, a, b],
     [j, y, x, b, a],
   ]) {
+    const m = measure(P[z]);
+    m.talks++;
+    m[u ? "shares" : "betrayals"]++;
+    m[u ? (v ? "mutual" : "victim") : v ? "fox" : "collisions"]++;
     let received = inbox.map((f) => {
       let fresh = P[z].k.some((t) => !possible(P[z], t, f));
+      m[fresh ? "fresh" : "repeats"]++;
       add(z, f);
       return note(f) + (fresh ? "【新】" : "【已知】");
     });
+    record(P[z], "密谈", r);
     say(
       z,
       "你" +
@@ -202,9 +217,11 @@ function solve(s) {
   if (s == T) w = i;
   else {
     stats[4]++;
+    measure(P[i]).misses++;
     P[i].bad.push(s);
     P[i].lock = r + 1;
     P[i].k = P[i].k.filter((t) => t != s);
+    record(P[i], "破案失败", r);
     pub(name(i) + " 破案失败");
   }
 }

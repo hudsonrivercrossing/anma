@@ -37,7 +37,10 @@ async function play(n, d) {
     await p.waitForSelector(".lobby");
   }
   await host.waitForFunction((n) => live.players.length === n, n);
-  await host.locator("#board .dock").getByText("开始游戏", { exact: true }).click();
+  await host
+    .locator("#board .dock")
+    .getByText("开始游戏", { exact: true })
+    .click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
   let recovered = false;
   for (let t = 0; t < 250; t++) {
@@ -49,6 +52,21 @@ async function play(n, d) {
       for (const p of tabs)
         assert.equal(await p.evaluate(() => live.game.answer), g.answer);
       assert(recovered);
+      for (const p of tabs) {
+        await p.waitForFunction(
+          () => document.querySelectorAll("details.placing").length === 5,
+        );
+        assert.deepEqual(
+          await p.evaluate(() => live.results),
+          await host.evaluate(() => live.results),
+        );
+        await p.locator(".tabs button").nth(1).click();
+        assert.equal(await p.locator("#standings .placing").count(), n);
+      }
+      const scores = await host.locator("#standings").innerText();
+      await host.reload();
+      await host.locator(".tabs button").nth(1).click();
+      assert.equal(await host.locator("#standings").innerText(), scores);
       console.log(
         "PASSED",
         n,

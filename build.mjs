@@ -4,6 +4,8 @@ const core = fs.readFileSync("engine/core.js", "utf8");
 fs.writeFileSync(
   "server/generated.mjs",
   "export function instance(){\n" +
+    fs.readFileSync("engine/results.js", "utf8") +
+    "\n" +
     core +
     "\n" +
     fs.readFileSync("server/actions.js", "utf8") +

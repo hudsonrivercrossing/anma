@@ -20,7 +20,7 @@ function netForm(create, code = "") {
     create ? "创建房间" : "加入房间",
     `<form id=roomForm>
  <label>昵称 <input required maxlength=12 id=nickname placeholder="1–12 个字" value="${escapeText(read("nickname") || "")}"></label>
- ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
+ ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label><input id=timed type=checkbox checked>行动限时 60 秒 · 密谈 30 秒</label>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
  <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form>`,
   );
   $("roomForm").onsubmit = (e) => {
@@ -39,6 +39,7 @@ function netForm(create, code = "") {
       nick,
       token: read("token." + id) || crypto.randomUUID(),
       level: create ? +$("level").value : 0,
+      timed: create && $("timed").checked,
       fill: create && $("fill").checked,
     });
   };
@@ -79,6 +80,7 @@ function connect(o) {
       } else statusText(d.error);
       return;
     }
+    $("board").inert = false;
     attempt = 0;
     if (!live) {
       write("last", d.code);
@@ -86,7 +88,10 @@ function connect(o) {
       history.replaceState(null, "", "?room=" + d.code);
       session = { ...o, id: d.code, resume: true };
     }
+    let previous = live;
     live = d;
+    clockOffset = Date.now() - d.now;
+    if (previous?.match !== d.match) lastEvidence.clear();
     v = d.z;
     H = d.players.length;
     $("board").hidden = false;
@@ -98,13 +103,28 @@ function connect(o) {
         "/" +
         H +
         " 人" +
-        (d.players.some((p) => !p.online) ? " · 等待掉线玩家重连" : ""),
+        (d.players.some((p) => !p.online) ? " · 离线 30 秒后托管" : ""),
     );
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
-    if (d.game && lastKey === key) return;
+    if (d.game && lastKey === key && d.host === previous?.host) {
+      if (d.game.w >= 0 && $("standings")) {
+        finalState.leaders = d.leaders;
+        return;
+      }
+      updateTimer();
+      return;
+    }
+    if (
+      d.game &&
+      d.game.w < 0 &&
+      (d.game.phase.kind === "vote" ||
+        (d.game.phase.kind === "turn" && d.z === d.game.i))
+    )
+      cue();
     lastKey = key;
-    if (d.game) closePop();
+    if (d.game || previous?.game) closePop();
     renderOnline();
+    updateTimer();
   };
   s.onclose = (e) => {
     if (ws !== s || !active) return;
@@ -120,9 +140,11 @@ function connect(o) {
             : "连接失败，请刷新页面",
       );
       $("board").hidden = false;
+      $("board").inert = false;
       $("board").innerHTML = B("回首页", "location.href='./'");
       return;
     }
+    $("board").inert = true;
     statusText("网络中断 · 正在重连…");
     retry = setTimeout(
       () => connect(session),
@@ -155,16 +177,24 @@ function people() {
   return seats
     .map(
       (j) =>
-        "<div class=bar><b>" +
+        "<div class=seat><b>" +
         name(j) +
         "</b><span>" +
         (j < H
-          ? nick(j) + (v === j ? " · 我" : "") + (j === 0 ? " · 房主" : "")
+          ? nick(j) +
+            (v === j ? " · 我" : "") +
+            (j === live.host ? " · 房主" : "")
           : live.fill
             ? "Bot"
             : "空位") +
         "</span><small>" +
-        (j < H ? (live.players[j].online ? "在线" : "离线") : "") +
+        (j < H
+          ? live.players[j].online
+            ? "在线"
+            : live.players[j].out
+              ? "托管"
+              : "离线"
+          : "") +
         "</small></div>",
     )
     .join("");
@@ -173,9 +203,11 @@ function roomMenu() {
   popup(
     "房间 " + live.code,
     people() +
+      ladder(live.leaders) +
+      feedbackOptions() +
       '<div class="row skins"></div>' +
-      row(B("玩法", "rules()") + B("返回首页", "location.href='./'")) +
-      "<small>离开后座位保留，可从首页重连。离线时牌局会等待你。</small>",
+      row(B("玩法", "rules()") + B("离开房间", "exitRoom()")) +
+      "<small>主动离开立即托管。掉线 30 秒后由 Bot 暂代，房主离线 60 秒后移交。原浏览器可重连。</small>",
   );
   theme(themes.indexOf(document.documentElement.dataset.theme));
 }
@@ -189,19 +221,23 @@ function lobby() {
   $("board").innerHTML =
     "<div class=lobby><small>扫码加入 · " +
     H +
-    " / 5 人</small><h1>" +
+    " / 5 人</small><h1 onclick=copyLink() tabindex=0 role=button onkeydown=\"if(event.key==='Enter')copyLink()\">" +
     live.code +
-    "</h1><canvas id=qr hidden></canvas>" +
+    "</h1><canvas id=qr role=button tabindex=0 onclick=zoomQR() aria-label=放大二维码 hidden></canvas>" +
     B("复制邀请链接", "copyLink()") +
     "</div>" +
     people() +
-    "<div class=dock>" +
-    (v === 0
+    "<div class=dock><small>" +
+    (live.fill ? "开局补齐 " + (5 - H) + " 个 Bot" : "需要 5 人全部在线") +
+    " · " +
+    (live.timed ? "60 秒限时" : "不限时") +
+    "</small>" +
+    (v === live.host
       ? B(
           "开始游戏",
           "sendMove('start')",
           "gold",
-          (!live.fill && H < 5) || live.players.some((p) => !p.online),
+          !live.fill && (H < 5 || live.players.some((p) => !p.online)),
         )
       : "等待房主开始") +
     "</div>";
@@ -230,6 +266,8 @@ function renderOnline() {
   mask = g.mask;
   P = g.publicSeats.map((s, j) => (j === v ? { ...s, ...g.mine } : s));
   T = g.answer || seats.map((j) => (j === v ? g.identity : "?")).join("");
+  if (w >= 0 && live.results)
+    return showResults(live.results, live.leaders, live.elapsed);
   if (w >= 0) {
     $("board").innerHTML =
       "<h3>" +
@@ -244,7 +282,7 @@ function renderOnline() {
       people() +
       row(
         B("本局记录", "onlineReview()") +
-          (v === 0
+          (v === live.host
             ? B("再来一局", "sendMove('start')", "gold")
             : "等待房主开局"),
       );
@@ -298,11 +336,17 @@ function renderOnline() {
       return screen(
         "<b>与 " +
           label(v === i ? phase.j : i) +
-          " 密谈</b><p>选择后锁定，双方提交后同时揭晓。</p>" +
+          " 密谈</b><p>" +
+          lastTrade(v === i ? phase.j : i) +
+          "。双合作最多收到 " +
+          (v === i ? 2 : 1) +
+          " 条，单方背叛者最多收到 2 条。双背叛各自泄密。</p><small>选择后锁定，双方提交后揭晓</small>" +
           row(move("合作", "vote", true) + move("背叛", "vote", false)),
       );
     case "locked":
-      return screen("选择已锁定 · 等待密谈结果");
+      return screen(
+        "✓ 已锁定 · 等待 " + label(v === i ? phase.j : i) + " 选择",
+      );
     case "whisper":
       return screen(label(i) + " 与 " + label(phase.j) + " 正在密谈");
     case "maskWait":
@@ -328,6 +372,72 @@ function netTargets() {
     "pick",
   );
 }
+let clockOffset = 0,
+  audioCtx;
+function lastTrade(j) {
+  const x = P[v].m[j];
+  return x === undefined ? "第一次密谈" : x ? "对方上次合作" : "对方上次背叛";
+}
+function exitRoom() {
+  if (!confirm("离开后座位将由 Bot 接管，确定离开？")) return;
+  active = false;
+  if (ws?.readyState === 1)
+    ws.send(JSON.stringify({ action: "leave", match: live.match }));
+  location.href = "./";
+}
+function feedbackOptions() {
+  return (
+    "<label><input type=checkbox " +
+    (read("haptic") === "1" ? "checked" : "") +
+    " onchange=\"write('haptic',this.checked?1:0)\">回合振动（支持时）</label><label><input type=checkbox " +
+    (read("sound") === "1" ? "checked" : "") +
+    ' onchange="toggleTone(this.checked)">回合提示音</label>'
+  );
+}
+function toggleTone(on) {
+  write("sound", on ? 1 : 0);
+  if (on) cue();
+}
+function cue() {
+  if (read("haptic") === "1") navigator.vibrate?.(24);
+  if (read("sound") !== "1" || !window.AudioContext) return;
+  try {
+    audioCtx ??= new AudioContext();
+    let o = audioCtx.createOscillator(),
+      g = audioCtx.createGain(),
+      t = audioCtx.currentTime;
+    o.frequency.value = 620;
+    g.gain.setValueAtTime(0.045, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g).connect(audioCtx.destination);
+    o.start();
+    o.stop(t + 0.1);
+  } catch {}
+}
+function zoomQR() {
+  popup("扫码加入 · " + live.code, "<canvas id=bigQR></canvas>");
+  drawQR($("bigQR"), link(), { width: 320, margin: 4 });
+}
+function updateTimer() {
+  if (!live?.game || live.game.w >= 0 || !$("dock")) return;
+  let counter = $("clock");
+  if (!live.deadline) {
+    counter?.remove();
+    return;
+  }
+  if (!counter) {
+    counter = document.createElement("small");
+    counter.id = "clock";
+    $("dock").prepend(counter);
+  }
+  let s = Math.max(
+    0,
+    Math.ceil((live.deadline + clockOffset - Date.now()) / 1000),
+  );
+  counter.textContent = s + " s";
+  counter.className = s <= 10 ? "urgent" : "";
+}
+setInterval(updateTimer, 1000);
 const roomId = new URLSearchParams(location.search).get("room")?.toUpperCase();
 $("backRoom").hidden = !read("last") || !read("token." + read("last"));
 if (validCode(roomId || "")) {
