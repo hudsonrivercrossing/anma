@@ -283,6 +283,8 @@ let H,
   v,
   aux = true;
 function pass(a, cb) {
+  freeTurn = false;
+  $("board").style.paddingBottom = "";
   v = a;
   if (cb === menu) save();
   if (H == 1) return cb();
@@ -412,7 +414,7 @@ function rules() {
 }
 function settings() {
   popup(
-    "暗码　/　0.7",
+    "暗码　/　0.8",
     '<p>牌桌风格</p><div class="row skins"></div><p>' +
       row(B("规则", "rules()") + B("新局", "setup()")) +
       "</p>" +
@@ -511,6 +513,7 @@ function launch(n) {
   start();
 }
 function start() {
+  lastEvidence.clear();
   seed = Date.now() >>> 0;
   H = +$("hum").value;
   mode($("rule").selectedIndex);
@@ -519,29 +522,77 @@ function start() {
   enter();
   loop();
 }
-function screen(s) {
+let freeTurn = false,
+  lastEvidence = new Map();
+const dockSize =
+  typeof ResizeObserver === "undefined"
+    ? null
+    : new ResizeObserver((entries) => {
+        for (const { target } of entries)
+          if (target.isConnected)
+            $("board").style.paddingBottom = target.offsetHeight + 18 + "px";
+      });
+function playerStatus(a) {
+  if (a === v) return "本人";
+  if (P[a].lock === r && hard) return "冷却";
+  if (P[a].used === r) return "已谈";
+  if (mask?.a === a) return "面具";
+  if (freeTurn && targets().includes(a)) return "可邀";
+  return a < H ? "真人" : "BOT";
+}
+function playerPanel(a) {
+  let p = P[v],
+    past = p.m[a],
+    canInvite = freeTurn && v === i && targets().includes(a);
+  let facts = p.f.filter((f) => f[0] === a);
+  let options = letters.filter((x) => p.k.some((s) => s[a] === x));
+  let details = [
+    aux ? "候选身份　" + options.join(" · ") : "手动推理中",
+    mask?.a === a ? "R" + mask.r + " 获得面具，选择保密" : "",
+    P[a].lock === r ? "本轮破案冷却" : "",
+    P[a].used === r ? "本轮已参加密谈" : "",
+    a === v
+      ? ""
+      : past === undefined
+        ? "你们还没有密谈过"
+        : "上次和你密谈时，对方选择了" + (past ? "合作" : "背叛"),
+    ...facts.map(note),
+    ...(p.history || [])
+      .filter((f) => f[0] === a)
+      .map((f) => "面具前 · " + desc(f)),
+  ].filter(Boolean);
+  popup(
+    name(a) + " · " + (a === v ? "你" : a < H ? "真人" : "Bot"),
+    "<div class=logs>" +
+      details.map((t) => "<p>" + t + "</p>").join("") +
+      "</div>" +
+      (canInvite
+        ? B("邀请 " + name(a) + " 密谈", "inviteFromPanel(" + a + ")", "gold")
+        : ""),
+  );
+}
+function inviteFromPanel(a) {
+  if (!freeTurn || v !== i || !targets().includes(a)) return;
+  closePop();
+  offer(a);
+}
+function screen(s, stage = "action") {
+  freeTurn = stage === "turn";
   let p = P[v],
     event = mask
       ? "◇ R" + mask.r + " · " + name(mask.a) + " 抽到面具"
       : expert
         ? "◇ 面具待抽"
         : "";
-  $("board").innerHTML =
-    "<div class=bar><b>R" +
-    String(r).padStart(2, "0") +
-    " · " +
-    name(v) +
-    "</b><small>" +
-    event +
-    "</small></div>" +
-    cards(v) +
-    "<div class=feed>" +
-    (p.log[0] || "你的身份是 " + T[v] + "，从查验开始。") +
-    "</div><div class=bar><b>推理手册</b><label><input type=checkbox " +
-    (aux ? "checked" : "") +
-    ' onchange="aux=this.checked;grid()">自动推理</label></div><div id=matrix></div><div id=dock class=dock>' +
-    s +
-    "</div>";
+  let latest = p.log[0] || "点玩家查看情报，点格子追溯证据。";
+  $("board").innerHTML = `
+ <div class="status"><span>第 <strong>${String(r).padStart(2, "0")}</strong> 轮</span><small>${event}</small><span>${name(v)} · 我 <em>${T[v]}</em></span></div>
+ <div class=bar><b>推理手册</b><label><input type=checkbox ${aux ? "checked" : ""} onchange="aux=this.checked;grid()">自动推理</label></div>
+ <div id=matrix></div>
+ <button class=brief onclick="historyView()"><small>最近记录　↗</small><span>${latest}</span></button>
+ <div id=dock class="dock ${stage}" aria-live=polite>${s}</div>`;
+  dockSize?.disconnect();
+  dockSize?.observe($("dock"));
   grid();
   scrollTo(0, 0);
   let m = $("matrix");
@@ -557,6 +608,7 @@ function screen(s) {
           (x >= 0 && t.cellIndex == x + 1),
       ),
     );
+    if (a >= 0 && x < 0) return playerPanel(a);
     if (a < 0 || x < 0) return;
     let fs = p.f.filter((f) => f[0] == a && f[1] == letters[x]),
       hist = (p.history || []).filter((f) => f[0] == a && f[1] == letters[x]);
@@ -571,10 +623,13 @@ function screen(s) {
         hist.map((f) => "<p>面具前 · " + note(f) + "</p>").join(""),
     );
   };
-  for (let f of p.f.filter((f) => f[3] == r))
-    m.querySelector("table").rows[f[0] + 1].cells[
-      letters.indexOf(f[1]) + 1
-    ].classList.add("fresh");
+  const prev = lastEvidence.get(v) || new Set();
+  for (const f of p.f)
+    if (!prev.has(String(f)) && f[0] !== v)
+      m.querySelector("table").rows[f[0] + 1].cells[
+        letters.indexOf(f[1]) + 1
+      ].classList.add("fresh");
+  lastEvidence.set(v, new Set(p.f.map(String)));
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && H > 1 && w < 0 && !$("veil").open)
@@ -582,6 +637,21 @@ document.addEventListener("visibilitychange", () => {
 });
 function grid() {
   drawGrid();
+  const table = $("matrix").querySelector("table");
+  table.className = "size" + letters.length;
+  for (const a of seats) {
+    let th = table.rows[a + 1].cells[0];
+    th.innerHTML = B(
+      name(a) + "<small>" + playerStatus(a) + "</small>",
+      "void 0",
+      a === v ? "self" : "",
+    );
+    th.firstChild.setAttribute(
+      "aria-label",
+      name(a) + " " + playerStatus(a) + "，查看详情",
+    );
+  }
+
   $("matrix")
     .querySelectorAll("td")
     .forEach((t) => {
@@ -608,7 +678,7 @@ function drawGrid() {
       : "") +
     "<small>" +
     (aux ? "剩 " + p.k.length + " 种排列" : "只显示直接证据") +
-    "　✓ 确认　× 排除　· 未知</small><table><tr><th></th>" +
+    "　✓ 确认　× 排除　· 未知</small><table><tr><th>席位</th>" +
     letters.map((x) => "<th>" + x + "</th>").join("") +
     "</tr>" +
     seats
@@ -642,7 +712,7 @@ function drawGrid() {
       .join("") +
     "</table>" +
     (mask
-      ? '<p style="color:#ffbb70">橙色为面具前记录，仅供参考。' +
+      ? '<p class="oldHint">橙色为面具前记录，仅供参考。' +
         (p.history.map(desc).join("、") || "暂无旧记录") +
         "</p>"
       : "") +
@@ -665,6 +735,7 @@ function menu() {
           B(r < 2 ? "密谈 R2" : "密谈", "choose()", "", !targets().length) +
           B(r < 3 ? "破案 R3" : "破案", "guessing()", "", r < 3 || lock),
       ),
+    "turn",
   );
 }
 function investigate() {
@@ -681,9 +752,9 @@ function investigate() {
   let x = draw();
   if (!x) return finish();
   screen(
-    "抽到 <b>" +
+    '<b class="drawn">' +
       x +
-      "</b> 。谁持有它？" +
+      "</b> 查验谁持有这张牌？" +
       row(
         options(i, x)
           .map((a) => B(name(a), "inspect(" + a + ",'" + x + "')"))
@@ -702,7 +773,12 @@ function resolveMask(take) {
 }
 function inspect(a, x) {
   check(a, x);
-  screen(P[i].log[0] + row(B("结束回合", "finish()", "gold")));
+  screen(
+    '<span class="result">' +
+      P[i].log[0] +
+      "</span>" +
+      row(B("结束回合", "finish()", "gold")),
+  );
 }
 function choose() {
   screen(
@@ -722,6 +798,7 @@ function choose() {
           )
           .join("") + B("返回", "menu()"),
       ),
+    "pick",
   );
 }
 function decision(j, cb) {
@@ -731,9 +808,7 @@ function decision(j, cb) {
       name(j) +
       " 密谈。双合作发起者最多收 2 条，受邀者最多收 1 条。单方背叛者最多收 2 条。可能收到已知情报。双背叛将" +
       (old ? "互曝身份。" : "泄密给第三人。") +
-      row(
-        "<button id=yes class=gold>合作</button><button id=no class=red>背叛</button>",
-      ),
+      row("<button id=yes>合作</button><button id=no>背叛</button>"),
   );
   $("yes").onclick = () => cb(true);
   $("no").onclick = () => cb(false);
@@ -759,8 +834,10 @@ function ask(j, x) {
 }
 function receipt(cb = finish) {
   screen(
-    P[v].log[0] +
-      "<p>其他变化请看私人记录。</p><button id=done>确认并继续</button>",
+    "<div class=result>" +
+      P[v].log[0].split("。").join("<br>") +
+      "</div>" +
+      "<button id=done>确认并继续</button>",
   );
   $("done").onclick = cb;
 }
