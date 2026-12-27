@@ -110,6 +110,7 @@ test("bot win, human ties, assist, room idempotency", () => {
   runInNewContext(
     src +
       `;mode(1);init();P.forEach((p,j)=>p.k.length=[1,2,2,10,4][j])
+ P[0].k.length=2; const tiedTop=rankMatch(P,4,4,120).filter(a=>a.humanRank===1); if(tiedTop.length!==3||tiedTop.some(a=>a.points!==7/3))throw Error("first-place ties");P[0].k.length=1
  let room={match:1},rows=rankMatch(P,4,4,120);credit(room,rows);credit(room,rows)
  if(room.leaders.length!==4||room.leaders.some(p=>p.wins||p.games!==1)||room.leaders[0].points!==4||room.leaders[1].points!==1.5)throw Error()
  room.match++;credit(room,rankMatch(P,0,4,120))

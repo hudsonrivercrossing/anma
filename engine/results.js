@@ -66,7 +66,7 @@ function rankMatch(players, winner, n, initial) {
       const tied = real.filter((x) => x.humanRank === a.humanRank);
       let points =
         tied.reduce(
-          (sum, _, j) => sum + (a.humanRank === 1 ? n : n - a.humanRank - j),
+          (sum, _, j) => sum + (a.humanRank + j === 1 ? n : n - a.humanRank - j),
           0,
         ) / tied.length;
       if (!a.assisted) a.points = points + (a.win ? 2 : 0);
