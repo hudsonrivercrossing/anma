@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { instance } from "./generated.mjs";
+const idleLimit = 24 * 60 * 60 * 1000;
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const generate = () =>
   Array.from(
@@ -34,6 +35,12 @@ export class Room extends DurableObject {
     this.storage = ctx.storage;
     ctx.blockConcurrencyWhile(async () => {
       this.data = await this.storage.get("state");
+      const d = this.data;
+      if (d?.until && d.lastActivity == null) {
+        // Recover the original timestamp from the old lobby/game or results TTL.
+        d.lastActivity = d.until - (d.game?.w >= 0 ? 1800000 : 7200000);
+        await this.persist(d, false);
+      }
     });
   }
   async fetch(req) {
@@ -71,7 +78,8 @@ export class Room extends DurableObject {
   async persist(d, activity = true) {
     const now = Date.now(),
       g = d.game;
-    if (activity || !d.until) d.until = now + (g?.w >= 0 ? 1800000 : 7200000);
+    if (activity || d.lastActivity == null) d.lastActivity = now;
+    d.until = d.lastActivity + idleLimit;
     const turn = g && g.w < 0 ? d.match + "." + g.step : "";
     if (turn !== d.turn) {
       d.turn = turn;
@@ -144,6 +152,7 @@ export class Room extends DurableObject {
   }
   async webSocketMessage(s, raw) {
     return this.ctx.blockConcurrencyWhile(async () => {
+      if (this.data?.until <= Date.now()) return this.expire();
       let info = s.deserializeAttachment(),
         z = info.seat;
       try {
@@ -174,7 +183,8 @@ export class Room extends DurableObject {
           }
           assert(d, "房间不存在");
           let seat = d.players.findIndex((p) => p.token === m.token);
-          if (seat < 0) {
+          const joining = seat < 0;
+          if (joining) {
             assert(!m.resume, "原座位已失效");
             assert(!d.game && d.players.length < 5, "已开局或房间已满");
             assert(
@@ -194,7 +204,7 @@ export class Room extends DurableObject {
           delete d.players[seat].away;
           delete d.players[seat].out;
           this.transfer(d);
-          await this.persist(d, !d.game);
+          await this.persist(d, joining);
         } else {
           assert(d && d.players[z] && m.match === d.match);
           let g = instance();
@@ -273,15 +283,16 @@ export class Room extends DurableObject {
     await this.webSocketClose(s);
     s.close(1011, "Reconnect");
   }
+  async expire() {
+    for (const s of this.ctx.getWebSockets()) s.close(4004, "Expired");
+    this.data = null;
+    await this.storage.deleteAlarm();
+    await this.storage.deleteAll();
+  }
   async alarm() {
     return this.ctx.blockConcurrencyWhile(async () => {
       const d = structuredClone(this.data);
-      if (!d || d.until <= Date.now()) {
-        for (const s of this.ctx.getWebSockets()) s.close(4004, "Expired");
-        this.data = null;
-        await this.storage.deleteAll();
-        return;
-      }
+      if (!d || d.until <= Date.now()) return this.expire();
       this.transfer(d);
       const pending = this.waiting(d).find((j) => this.due(d, j) <= Date.now());
       if (pending != null) {
@@ -292,7 +303,6 @@ export class Room extends DurableObject {
         if (d.game.w >= 0) {
           d.finished = Date.now();
           g.finalize(d);
-          d.until = Date.now() + 1800000;
         }
       }
       await this.persist(d, false);
