@@ -218,6 +218,10 @@ function onlineReview() {
   );
 }
 function lobby() {
+  const oldSeats = Array.from(
+    document.querySelectorAll(".lobby ~ .seat"),
+    (el) => el.textContent,
+  );
   $("board").innerHTML =
     "<div class=lobby><small>扫码加入 · " +
     H +
@@ -228,7 +232,11 @@ function lobby() {
     "</div>" +
     people() +
     "<div class=dock><small>" +
-    (live.fill ? "开局补齐 " + (5 - H) + " 个 Bot" : "需要 5 人全部在线") +
+    (H === 5
+      ? "席位已满"
+      : live.fill
+        ? "开局补齐 " + (5 - H) + " 个 Bot"
+        : "需要 5 人全部在线") +
     " · " +
     (live.timed ? "60 秒限时" : "不限时") +
     "</small>" +
@@ -239,8 +247,16 @@ function lobby() {
           "gold",
           !live.fill && (H < 5 || live.players.some((p) => !p.online)),
         )
-      : "等待房主开始") +
+      : "<div class=pending>等待房主开始</div>") +
     "</div>";
+  document.querySelectorAll(".lobby ~ .seat").forEach((el, j) => {
+    el.classList.toggle(
+      "joined",
+      !!oldSeats.length && oldSeats[j] !== el.textContent,
+    );
+    el.classList.toggle("present", !!live.players[j]?.online);
+  });
+  $("board").classList.toggle("refreshing", !!oldSeats.length);
   function qr() {
     if ($("qr") && window.drawQR) {
       $("qr").hidden = false;
@@ -258,6 +274,7 @@ function lobby() {
 function renderOnline() {
   const g = live.game;
   if (!g) return lobby();
+  $("board").classList.remove("refreshing");
   mode(live.level);
   i = g.i;
   r = g.r;
@@ -345,14 +362,20 @@ function renderOnline() {
       );
     case "locked":
       return screen(
-        "✓ 已锁定 · 等待 " + label(v === i ? phase.j : i) + " 选择",
+        "<div class=pending>已锁定 · 等待 " +
+          label(v === i ? phase.j : i) +
+          " 选择</div><small>双方提交后同时揭晓。</small>",
       );
     case "whisper":
       return screen(label(i) + " 与 " + label(phase.j) + " 正在密谈");
     case "maskWait":
       return screen(label(i) + " 抽到了面具牌");
     default:
-      return screen("等待 " + label(i) + " 行动");
+      return screen(
+        "<div class=pending>等待 " +
+          label(i) +
+          " 行动</div><small>点矩阵中的格子，可以回看证据。</small>",
+      );
   }
 }
 function ackReport() {

@@ -292,6 +292,7 @@ function inviteFromPanel(a) {
   offer(a);
 }
 function screen(s, stage = "action") {
+  const entering = !$("matrix");
   freeTurn = stage === "turn";
   let p = P[v],
     event = mask
@@ -311,6 +312,7 @@ function screen(s, stage = "action") {
   grid();
   scrollTo(0, 0);
   let m = $("matrix");
+  if (entering) m.classList.add("entering");
   m.onclick = (e) => {
     let cell = e.target.closest("td,th");
     if (!cell) return;

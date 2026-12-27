@@ -31,6 +31,8 @@ async function play(n, d) {
   assert(href.includes("?room="));
   for (let j = 1; j < n; j++) {
     const p = await open(href);
+    await p.evaluate((j) => theme(j % 3), j);
+    if (j === 1) await p.emulateMedia({ reducedMotion: "reduce" });
     tabs.push(p);
     await p.fill("#nickname", "Seat" + j);
     await p.click("#roomForm button");
@@ -60,8 +62,25 @@ async function play(n, d) {
           await p.evaluate(() => live.results),
           await host.evaluate(() => live.results),
         );
+        const first = p.locator("details.placing").first();
+        await first.locator("summary").click();
+        assert(await first.locator("p").isVisible());
+        assert(
+          await p.evaluate(() => document.documentElement.scrollWidth <= 390),
+        );
         await p.locator(".tabs button").nth(1).click();
         assert.equal(await p.locator("#standings .placing").count(), n);
+      }
+      for (const width of [320, 375, 430]) {
+        await host.setViewportSize({ width, height: 760 });
+        for (let t = 0; t < 3; t++) {
+          await host.evaluate((t) => theme(t), t);
+          assert(
+            await host.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+        }
       }
       const scores = await host.locator("#standings").innerText();
       await host.reload();

@@ -33,20 +33,66 @@ function showResults(rows, leaders = [], elapsed) {
   resultTab(0);
   scrollTo(0, 0);
 }
-function ladder(leaders) {
+function ladder(leaders, rows = []) {
   if (!leaders?.length) return "<p>房间内至少两位真人完成一局后开始计分。</p>";
-  const list = [...leaders].sort(
-    (a, b) => b.points - a.points || b.wins - a.wins,
-  );
+  const order = (a, b) => b.points - a.points || b.wins - a.wins || a.j - b.j;
+  const list = [...leaders].sort(order);
+  const rankOf = (arr, a) =>
+    1 + arr.findIndex((x) => x.points === a.points && x.wins === a.wins);
+  const delta = (a) => rows.find((x) => x.j === a.j);
+  const previous = list
+    .filter((a) => a.games > 1)
+    .map((a) => {
+      const d = delta(a);
+      return {
+        ...a,
+        points: a.points - (d?.points || 0),
+        wins: a.wins - Number(!!d?.win && !d.assisted),
+      };
+    })
+    .sort(order);
   return (
     "<p class=sub>仅真人 · 胜场只计算击败全场的破案者</p>" +
     list
-      .map(
-        (a, j) =>
-          `<div class=placing><div class=bar><b>#${list.findIndex((x) => x.points === a.points && x.wins === a.wins) + 1}　${titleName(a.j)}</b><strong>${formatPoints(a.points)} 分</strong></div><small>${a.games} 局 · ${a.wins} 胜 · 平均进度 ${(a.total / a.games).toFixed(1)}%</small></div>`,
-      )
+      .map((a, j) => {
+        const before = previous.find((x) => x.j === a.j);
+        const rank = rankOf(list, a);
+        const diff =
+          before && rows.length ? rankOf(previous, before) - rank : 0;
+        const move = diff ? (diff > 0 ? "↑" : "↓") + Math.abs(diff) : "";
+        const gain = delta(a)?.points;
+        return `<div class=placing data-from="${before ? previous.indexOf(before) : j}"><div class=bar><b>#${rank}　${titleName(a.j)} <span class=movement>${move}</span></b><strong>${formatPoints(a.points)} 分</strong></div><div class=bar><small>${a.games} 局 · ${a.wins} 胜 · 平均进度 ${(a.total / a.games).toFixed(1)}%</small>${gain ? "<span class=gain>+" + formatPoints(gain) + " 分</span>" : ""}</div></div>`;
+      })
       .join("")
   );
+}
+function revealScores() {
+  if (
+    finalState.revealed ||
+    !window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches
+  )
+    return;
+  finalState.revealed = true;
+  const items = [...document.querySelectorAll("#standings [data-from]")];
+  const tops = items.map((el) => el.offsetTop);
+  items.forEach((el, j) => {
+    const dy = tops[Number(el.dataset.from)] - tops[j];
+    if (dy)
+      el.animate(
+        [
+          { transform: "translateY(" + dy + "px)", opacity: 0.35 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 340, easing: "cubic-bezier(.2,.8,.25,1)" },
+      );
+    el.querySelector(".gain")?.animate(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 210, delay: 180 + j * 30, fill: "backwards" },
+    );
+  });
 }
 function resultTab(n) {
   const { rows, leaders } = finalState;
@@ -55,7 +101,7 @@ function resultTab(n) {
     .forEach((b, j) => b.setAttribute("aria-pressed", String(n === j)));
   $("standings").innerHTML =
     n === 1
-      ? ladder(leaders)
+      ? ladder(leaders, rows)
       : n === 2
         ? replay()
         : `<p class=sub>进度按揭晓前的候选数计算 · 点开查看头衔</p>` +
@@ -63,11 +109,12 @@ function resultTab(n) {
             .map(
               (
                 a,
-              ) => `<details class=placing><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title} ＋</b></span>
+              ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
  <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "Bot" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${a.line}</p></details>`,
             )
             .join("");
+  if (n === 1) revealScores();
 }
 function replay() {
   if (!live && H > 1) return B("查看各席位记录", "review()");
