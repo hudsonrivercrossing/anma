@@ -635,3 +635,68 @@ td.n {
     }
   }
 }
+
+#roomForm input:not([type="checkbox"]) {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  min-height: 46px;
+  padding: 8px;
+  font: 16px system-ui;
+  width: 66%;
+}
+#roomForm button,
+.lobby button {
+  width: 100%;
+}
+#network {
+  font-size: 13px;
+  color: var(--soft);
+  padding: 5px 0;
+}
+.lobby {
+  text-align: center;
+}
+.lobby canvas:not([hidden]) {
+  display: block;
+  margin: 8px auto 18px;
+  border-radius: var(--radius);
+}
+#board > .bar > span {
+  overflow-wrap: anywhere;
+}
+#home > .row button {
+  min-height: 54px;
+}
+#dock {
+  overflow-wrap: anywhere;
+}
+#network {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#network[hidden] {
+  display: none;
+}
+.lobby h1 {
+  font: 600 32px/1.2 var(--face);
+  letter-spacing: 0.12em;
+  margin: 6px 0;
+}
+.lobby {
+  margin-bottom: 10px;
+}
+#board > .bar {
+  min-height: 38px;
+}
+#home .fan {
+  height: clamp(145px, 23dvh, 214px);
+}
+#roomForm input:not([type="checkbox"]) {
+  height: 48px;
+}
+#network:not([hidden]) ~ #board .dock {
+  border-top: 2px solid var(--edge);
+}

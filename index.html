@@ -4,11 +4,11 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · ANMA</title
-  ><link rel="stylesheet" href="style.css?v=08" />
+  ><link rel="stylesheet" href="style.css?v=09" />
   <body>
     <header>
       <button onclick="settings()" aria-label="菜单">☰</button
-      ><b id="badge">ANMA / 08</b
+      ><b id="badge">ANMA / 09</b
       ><button onclick="historyView()" id="historyBtn">规则</button>
     </header>
     <main id="home">
@@ -20,15 +20,19 @@
       <h1>暗码</h1>
       <small>五个身份，谁先看穿全局？</small>
       <div id="themes" class="row"></div>
+      <div class="row">
+        <button class="gold" onclick="netForm(true)">创建房间</button
+        ><button onclick="netForm(false)">加入房间</button>
+      </div>
+      <button id="backRoom" hidden onclick="returnRoom()">重连上次房间</button>
       <button id="resume" class="gold" hidden onclick="restore()">
         继续上局
       </button>
-      <button class="gold" onclick="launch(1)">
-        快速开始　·　1 人 + 4 Bot
-      </button>
+      <button onclick="launch(1)">单人练习　·　1 人 + 4 Bot</button>
       <button onclick="setup()">自选难度 / 本地多人</button>
       <p id="themeLabel" class="sub"></p>
     </main>
+    <div id="network" hidden role="status"></div>
     <div id="board" hidden></div>
     <dialog id="pop">
       <div class="bar">
@@ -140,6 +144,8 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="game.js?v=08"></script>
+    <script src="engine/core.js?v=09"></script>
+    <script src="game.js?v=09"></script>
+    <script src="online.js?v=09"></script>
   </body>
 </html>

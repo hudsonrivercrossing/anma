@@ -1,0 +1,65 @@
+// Closed over a fresh copy of the shared engine per room transition.
+rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296
+let humans,d,stage,choices,step,report
+function requireOK(ok){if(!ok)throw Error('Invalid action')}
+function begin(n,level){
+ humans=n;d=level;mode(d);init(true,false);stage={kind:'turn'};step=1;report={}
+}
+function snapshot(){return {humans,d,stage,choices,step,report,P,T,r,i,w,mask,countdown,stats}}
+function load(state){
+ ;({humans,d,stage,choices,step,report,P,T,r,i,w,mask,countdown,stats}=state)
+ hard=true;old=false;mode(d)
+}
+function whisper(j){
+ stage={kind:'whisper',j};choices={}
+ for(const z of [i,j])if(z>=humans)choices[z]=share(z,z===i?j:i)
+}
+function settle(){
+ const j=stage.j
+ trade(j,choices[i],choices[j])
+ for(const z of [i,j])report[z]={id:step,log:P[z].log[0]}
+ choices=null
+}
+function next(){
+ while(w<0){
+ advance();stage={kind:'turn'}
+ if(i<humans)return
+ const j=bot()
+ if(j!=null){whisper(j);if(j<humans)return;settle()}
+ }
+ stage={kind:'end'}
+}
+function act(z,m){
+ requireOK(m.step===step&&w<0&&z>=0&&z<humans)
+ let {action:a,value:x}=m
+ if(stage.kind==='whisper'){
+ requireOK(a==='vote'&&(z===i||z===stage.j)&&typeof x==='boolean'&&choices[z]===undefined)
+ choices[z]=x
+ if(Object.keys(choices).length<2)return
+ settle()
+ }else{
+ requireOK(z===i)
+ if(stage.kind==='draw'){requireOK(a==='check'&&options(i,stage.x).includes(x));check(x,stage.x)}
+ else if(stage.kind==='mask'){requireOK(a==='mask'&&typeof x==='boolean');change(x)}
+ else if(a==='solve'){requireOK(r>=3&&P[i].lock!==r&&P[i].k.includes(x));solve(x)}
+ else if(a==='invite'){requireOK(targets().includes(x));whisper(x);step++;return}
+ else{
+ requireOK(a==='draw')
+ if(P[i].k.length>1){stage=hit()?{kind:'mask'}:{kind:'draw',x:draw()};step++;return}
+ }
+ }
+ step++;next()
+}
+function view(z){
+ let p=P[z],phase={kind:'wait'}
+ if(stage.kind==='whisper'){
+ phase={kind:'whisper',j:stage.j}
+ if(z===i||z===stage.j)phase.kind=choices[z]===undefined?'vote':'locked'
+ }else if(stage.kind==='mask')phase={kind:z===i?'mask':'maskWait'}
+ else if(i===z)phase=stage
+ // Explicit allowlist. Never serialize the aggregate state or random source.
+ return {step,r,i,w,mask,phase,report:report[z],identity:T[z],answer:w>=0?T:undefined,
+ mine:{k:p.k,f:p.f,history:p.history,bad:p.bad,log:p.log,m:p.m},
+ publicSeats:P.map(({lock,used})=>({lock,used}))}
+}
+return {begin,act,snapshot,load,view}

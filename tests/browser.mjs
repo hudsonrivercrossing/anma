@@ -1,0 +1,116 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const url = "https://hudsonrivercrossing.github.io/anma/";
+const browser = await chromium.launch();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const errors = [];
+async function open(href) {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.log("script error", e.message);
+  });
+  page.setDefaultTimeout(15000);
+  await page.goto(href);
+  return page;
+}
+async function play(n, d) {
+  let host = await open(url);
+  let tabs = [host];
+  await host.getByText("创建房间", { exact: true }).click();
+  await host.locator("#level").selectOption(String(d));
+  await host.fill("#nickname", "Host");
+  await host.click("#roomForm button");
+  await host.waitForSelector("#qr:not([hidden])");
+  const href = host.url();
+  assert(href.includes("?room="));
+  for (let j = 1; j < n; j++) {
+    const p = await open(href);
+    tabs.push(p);
+    await p.fill("#nickname", "Seat" + j);
+    await p.click("#roomForm button");
+    await p.waitForSelector(".lobby");
+  }
+  await host.waitForFunction((n) => live.players.length === n, n);
+  await host.getByText("开始游戏", { exact: true }).click();
+  await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
+  let recovered = false;
+  for (let t = 0; t < 250; t++) {
+    const g = await host.evaluate(() => live.game);
+    await Promise.all(
+      tabs.map((p) => p.waitForFunction((s) => live?.game?.step === s, g.step)),
+    );
+    if (g.w >= 0) {
+      for (const p of tabs)
+        assert.equal(await p.evaluate(() => live.game.answer), g.answer);
+      assert(recovered);
+      console.log(
+        "PASSED",
+        n,
+        "isolated browser contexts, level",
+        d,
+        "rounds",
+        g.r,
+      );
+      return;
+    }
+    for (const p of tabs) {
+      const btn = p.locator("#dock button").filter({ hasText: "确认并继续" });
+      if (await btn.count()) await btn.first().click();
+    }
+    const voters = [];
+    for (const p of tabs)
+      if (await p.evaluate(() => live.game.phase.kind === "vote"))
+        voters.push(p);
+    if (voters.length) {
+      const p = voters[0];
+      await p.getByRole("button", { name: "合作", exact: true }).click();
+      if (voters.length === 2) {
+        await p.waitForFunction(() => live.game.phase.kind === "locked");
+        if (!recovered) {
+          await p.reload();
+          await p.waitForFunction(() => live?.game?.phase.kind === "locked");
+          recovered = true;
+        }
+        await voters[1]
+          .getByRole("button", { name: "背叛", exact: true })
+          .click();
+      }
+    } else {
+      const p = tabs[g.i];
+      const st = await p.evaluate(() => [
+        live.game.phase.kind,
+        live.game.mine.k.length,
+        document.body.scrollWidth,
+      ]);
+      assert(st[2] <= 390);
+      const click = (txt) =>
+        p
+          .locator("#dock")
+          .getByRole("button", { name: txt, exact: true })
+          .click();
+      if (st[0] === "draw" || st[0] === "mask")
+        await p.locator("#dock button").first().click();
+      else if (g.r === 2 && g.i === 0) {
+        await click("密谈");
+        await p.locator("#dock button").first().click();
+      } else if (st[1] === 1 && g.r >= 3) {
+        await click("破案");
+        await p.locator("#dock button").filter({ hasText: "提交" }).click();
+      } else await click(st[1] === 1 ? "等待" : "查验");
+    }
+    await host.waitForFunction((s) => live.game.step > s, g.step);
+  }
+  throw Error("too many turns");
+}
+try {
+  await Promise.all([play(5, 3), play(2, 1)]);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
