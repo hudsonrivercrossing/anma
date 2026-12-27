@@ -37,7 +37,7 @@ async function play(n, d) {
     await p.waitForSelector(".lobby");
   }
   await host.waitForFunction((n) => live.players.length === n, n);
-  await host.getByText("开始游戏", { exact: true }).click();
+  await host.locator("#dock").getByText("开始游戏", { exact: true }).click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
   let recovered = false;
   for (let t = 0; t < 250; t++) {
