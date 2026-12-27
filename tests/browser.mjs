@@ -60,7 +60,7 @@ async function play(n, d) {
       return;
     }
     for (const p of tabs) {
-      const btn = p.locator("#dock button").filter({ hasText: "确认并继续" });
+      const btn = p.locator("#dock button").filter({ hasText: "继续" });
       if (await btn.count()) await btn.first().click();
     }
     const voters = [];
