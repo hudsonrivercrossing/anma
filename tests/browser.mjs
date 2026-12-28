@@ -25,7 +25,7 @@ async function play(n, d) {
   assert.equal(await host.locator("#home button:visible").count(), 3);
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 3);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
   await host.getByRole("button", { name: "英文", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   assert.equal(
@@ -44,6 +44,8 @@ async function play(n, d) {
       await host.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
     );
   };
+  await guideClick("Reveal my role");
+  assert.equal(await host.locator(".lesson0 td.y").count(), 1);
   await guideClick("Start walkthrough");
   await guideClick(n === 5 ? "Cole" : "Leo");
   await host
@@ -64,13 +66,14 @@ async function play(n, d) {
   await guideClick("Submit guess");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
+  assert.equal(await host.locator(".reference").count(), 8);
   await host.locator("#briefing summary").first().click();
   await guideClick("Walkthrough");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 3);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
   await host.getByRole("button", { name: "Chinese", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   await host.getByText("创建房间", { exact: true }).click();
@@ -82,6 +85,10 @@ async function play(n, d) {
   await host.waitForSelector("#qr:not([hidden])");
   assert.equal(await host.evaluate(() => live.timed), n !== 2);
   assert.equal(await host.evaluate(() => live.level), 3);
+  await host.locator(".learnRoom").click();
+  await host.locator(".lesson4").waitFor();
+  await host.getByRole("button", { name: "完成教学", exact: true }).click();
+  await host.getByRole("button", { name: "返回房间", exact: true }).click();
   const href = host.url();
   assert(href.includes("?room="));
   for (let j = 1; j < n; j++) {
@@ -102,11 +109,20 @@ async function play(n, d) {
     await p.waitForSelector(".lobby");
   }
   await host.waitForFunction((n) => live.players.length === n, n);
+  const learner = tabs[1];
+  await learner.locator(".learnRoom").click();
+  await learner.locator(".guideActions .gold").click();
+  await learner.locator(".lesson1").waitFor();
   await host
     .locator("#board .dock")
     .getByText("开始游戏", { exact: true })
     .click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
+  await learner.locator("#pop").waitFor({ state: "hidden" });
+  assert.equal(
+    await learner.evaluate(() => JSON.parse(read("lesson")).step),
+    1,
+  );
   const waiting = tabs[1];
   await waiting.locator("#gear").click();
   await waiting.locator("[data-pref=sound]").check();

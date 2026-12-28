@@ -199,6 +199,7 @@ function revealChanges(p, prior, state) {
   state.masked = !!mask;
   if (!prior || prior.logSize == null) return;
   const delta = p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
+  $("dock").dataset.lessonLog = delta.join("\n");
   const hand = $("remaining").querySelector(".gauge i");
   if (hand && prior.count !== state.count && !matchMediaSafe()) {
     const from =

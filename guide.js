@@ -65,22 +65,80 @@ function fieldGuide(t) {
       ),
     ],
   ];
+  const entries = [
+    [0, "① ② ③ ④ ⑤", "A B C D E · ?"],
+    [3, "·　·　·", "×　✓　×"],
+    [4, "B ?", "B　×"],
+    [1, "① ⇄ ②", "① → ③　② → ④"],
+    [6, "✓ C", "◷ C"],
+    [2, "C ? E ? B", "C D E A B"],
+    [7, "60 s　/　30 s", t("电脑代选", "Auto-play")],
+    [8, "24 → 1", t("锁定答案", "Solved order")],
+  ];
   return (
     "<aside>" +
-    extras
-      .map(
-        ([h, p]) =>
-          "<details><summary>" + h + "</summary><p>" + p + "</p></details>",
-      )
+    entries
+      .map(([n, from, to]) => {
+        const [title, body] = extras[n];
+        const extra =
+          n === 1
+            ? extras[5][1]
+            : n === 3
+              ? t(
+                  "· 未知，✓ 确认，× 排除，◷ 旧线索。",
+                  " · unknown, ✓ confirmed, × excluded, ◷ historical.",
+                )
+              : "";
+        return (
+          '<details class="reference"><summary>' +
+          title +
+          '</summary><button class="referenceDemo" onclick="replayExample(this)" aria-label="' +
+          t("重播", "Replay") +
+          '"><span>' +
+          from +
+          "</span> → <b>" +
+          to +
+          "</b> ↻</button><p>" +
+          body +
+          " " +
+          extra +
+          "</p></details>"
+        );
+      })
       .join("") +
     "</aside>"
   );
 }
+function replayExample(button) {
+  if (matchMediaSafe()) return;
+  for (const [j, part] of Array.from(button.children).entries())
+    part.animate(
+      [
+        { opacity: 0.2, transform: "translateY(4px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 350, delay: j * 320, fill: "backwards" },
+    );
+}
+$("briefing").addEventListener(
+  "toggle",
+  (event) => {
+    if (event.target.open && event.target.matches(".reference"))
+      replayExample(event.target.querySelector("button"));
+  },
+  true,
+);
 // A separate scripted hand. Never use the room RNG, session or current notebook.
 let lesson;
-function briefing() {
+function briefing(resume = false) {
+  if (resume && lesson && lesson.step < 5) {
+    drawLesson();
+    return;
+  }
   lesson = {
     step: 0,
+    revealed: false,
+    together: false,
     ref: false,
     checked: 0,
     share: null,
@@ -89,10 +147,32 @@ function briefing() {
     pick: "",
     result: "",
   };
+  if (resume) {
+    try {
+      const state = JSON.parse(read("lesson"));
+      if (
+        state &&
+        [0, 1, 2, 3, 4].includes(state.step) &&
+        [0, 1, 2, 3, 4].includes(state.checked) &&
+        ["", "A", "D"].includes(state.pick) &&
+        ["", "miss", "win", "waited", "checked"].includes(state.result)
+      ) {
+        for (const key of Object.keys(lesson))
+          if (
+            typeof state[key] === "boolean" ||
+            state[key] === null ||
+            ["step", "checked", "pick", "result"].includes(key)
+          )
+            lesson[key] = state[key];
+      }
+    } catch {}
+  }
   drawLesson();
 }
 function tutorialStep(step) {
   lesson.step = step;
+  if (step === 0) lesson.revealed = false;
+  if (step <= 2) lesson.together = false;
   if (step <= 1) lesson.checked = 0;
   if (step <= 2) {
     lesson.share = null;
@@ -103,6 +183,8 @@ function tutorialStep(step) {
   drawLesson();
 }
 function drawLesson() {
+  if (!new URLSearchParams(location.search).has("guide"))
+    write("lesson", lesson.step === 5 ? "" : JSON.stringify(lesson));
   const root = $("briefing"),
     key = document.activeElement?.getAttribute("onclick");
   const y = $("pop").scrollTop;
@@ -135,6 +217,7 @@ function drawLesson() {
     t("第 2 轮 · 密谈", "Round 2 · Whisper"),
     t("第 3 轮 · 面具", "Round 3 · Mask"),
     t("终点站 · 破案", "Last stop · Solve"),
+    t("准备出发", "Ready to board"),
   ];
   const header =
     '<div class="guideTop">' +
@@ -180,6 +263,42 @@ function drawLesson() {
   const code = s.swap ? "F" : "C";
   const hiddenCode = s.swap ? "C" : "F";
   const matchRole = (x) => x + " · " + alias(x);
+  const matrix = () =>
+    "<table><tr><th></th>" +
+    [..."ABCDEF"].map((x) => "<th>" + x + "</th>").join("") +
+    "</tr>" +
+    persons
+      .map(
+        (p, j) =>
+          "<tr><th>" +
+          p +
+          "</th>" +
+          [..."ABCDEF"]
+            .map((x) => {
+              const known =
+                j === 0 ? "C" : s.checked === 4 && j === 4 ? "B" : null;
+              const mark = known
+                ? x === known
+                  ? "✓"
+                  : "×"
+                : x === "C" ||
+                    (x === "B" && (s.checked === j || s.checked === 4))
+                  ? "×"
+                  : "·";
+              return (
+                '<td class="' +
+                (mark === "✓" ? "y" : mark === "×" ? "n" : "") +
+                (s.checked === j && j && x === "B" ? " newMark" : "") +
+                '">' +
+                mark +
+                "</td>"
+              );
+            })
+            .join("") +
+          "</tr>",
+      )
+      .join("") +
+    "</table>";
   let lead = "",
     visual = "",
     note = "",
@@ -189,15 +308,23 @@ function drawLesson() {
       "隧道里，灯灭了。再亮起来时，乘客名单上的代号全被擦掉了。",
       "The train enters a tunnel. When the lights return, every code on the passenger list is gone.",
     );
-    visual =
-      deck("C????", 0) +
-      "<small>" +
-      t("你是乌鸦 · 还有一张暗牌", "You’re Crow · One card stays hidden") +
-      "</small>";
-    note = t(
-      "五位特工，六个代号。先找出每个人的身份，就能破案。",
-      "Five agents. Six roles. Be first to match every agent to a role.",
-    );
+    visual = s.revealed
+      ? matrix() + gauge(120, 120, 1)
+      : '<div class="express" aria-hidden="true"><i></i><b></b></div><div class="manifest" aria-hidden="true">' +
+        [..."12345?"]
+          .map((x, j) => '<i style="--n:' + j + '">' + x + "</i>")
+          .join("") +
+        "</div>" +
+        action(t("翻开我的身份", "Reveal my role"), "revealed=true");
+    note = s.revealed
+      ? t(
+          "你是 C 乌鸦。每个代号只用一次，其余四人不可能是 C。",
+          "You’re C, Crow. Each code is unique. Nobody else can be C.",
+        )
+      : t(
+          "五名特工，六个代号。一张暗牌无人认领。最先认出五人的特工获胜。",
+          "Five agents. Six codes. One stays hidden. Identify all five first to win.",
+        );
     done = true;
   }
   if (k === 1) {
@@ -213,42 +340,7 @@ function drawLesson() {
       t("剩 " + left + " 种", left + " left") +
       gauge(left, 120, 1) +
       "</div></div>";
-    visual +=
-      "<table><tr><th></th>" +
-      [..."ABCDEF"].map((x) => "<th>" + x + "</th>").join("") +
-      "</tr>" +
-      persons
-        .map(
-          (p, j) =>
-            "<tr><th>" +
-            p +
-            "</th>" +
-            [..."ABCDEF"]
-              .map((x) => {
-                const known =
-                  j === 0 ? "C" : s.checked === 4 && j === 4 ? "B" : null;
-                const mark = known
-                  ? x === known
-                    ? "✓"
-                    : "×"
-                  : x === "C" ||
-                      (x === "B" && (s.checked === j || s.checked === 4))
-                    ? "×"
-                    : "·";
-                return (
-                  '<td class="' +
-                  (mark === "✓" ? "y" : mark === "×" ? "n" : "") +
-                  (s.checked === j && j && x === "B" ? " newMark" : "") +
-                  '">' +
-                  mark +
-                  "</td>"
-                );
-              })
-              .join("") +
-            "</tr>",
-        )
-        .join("") +
-      "</table>";
+    visual += matrix();
     if (!s.checked)
       visual +=
         '<div class="guideTargets">' +
@@ -259,11 +351,20 @@ function drawLesson() {
         "</div>";
     else {
       done = true;
+      visual += action(
+        t("换个人试试", "Try someone else"),
+        "checked=0",
+        "repeat",
+      );
       note = answer(
         persons[s.checked] + (s.checked === 4 ? " = " : " ≠ ") + matchRole("B"),
         t(
-          "只有你看得见。✓ 确认，× 排除，· 未知。",
-          "Only you see this. ✓ confirmed, × ruled out, · unknown.",
+          (s.checked === 4
+            ? "命中！排除 96 种可能。"
+            : "未命中，也排除了 24 种可能。") + "只有你看得见。",
+          (s.checked === 4
+            ? "A hit eliminates 96 orders."
+            : "Even a miss eliminates 24 orders.") + " Only you see this.",
         ),
       );
     }
@@ -329,6 +430,36 @@ function drawLesson() {
                 "Only the betrayer receives clues, up to two.",
               ),
         );
+      if (!s.share && !s.partner) {
+        visual +=
+          '<div class="tradePaths"><span>' +
+          persons[0] +
+          " → " +
+          persons[2] +
+          "</span><span>" +
+          persons[1] +
+          " → " +
+          persons[s.together ? 2 : 4] +
+          "</span></div>" +
+          action(
+            s.together
+              ? t("分给两人", "Two recipients")
+              : t("同一人截获", "One recipient"),
+            "together=!lesson.together",
+            "repeat",
+          );
+      } else if (s.share && s.partner)
+        visual +=
+          '<div class="tradePaths exchange"><span>' +
+          sent +
+          " →</span><span>← " +
+          persons[2] +
+          " = E</span></div>";
+      visual += action(
+        t("更改我的选择", "Try my other choice"),
+        "share=!lesson.share",
+        "repeat",
+      );
       visual += action(
         t(
           "如果麦克斯" + (s.partner ? "背叛" : "合作") + "呢？",
@@ -345,9 +476,14 @@ function drawLesson() {
       "You check again and draw the Mask. It can appear once from round two on. Decide now.",
     );
     visual =
+      '<div class="pastClue">' +
+      t("其他人眼中", "What others see") +
+      " · <s>✓ C</s> → <b>◷ C</b></div>" +
       '<div class="maskPair"><b class=drawn>' +
       (s.swap ? "F" : "C") +
-      '</b><span>◇</span><b class="drawn demoFlip">' +
+      "</b>" +
+      maskCard() +
+      '<b class="drawn demoFlip">' +
       (s.swap ? "C" : "?") +
       "</b></div><small>" +
       t("你的身份　 /　 暗牌", "Your role　 /　 Hidden card") +
@@ -363,6 +499,11 @@ function drawLesson() {
       );
     } else {
       done = true;
+      visual += action(
+        t("试试另一种选择", "Try the other choice"),
+        "swap=!lesson.swap",
+        "repeat",
+      );
       note = answer(
         t("你现在是 ", "Your role is ") + matchRole(code),
         t(
@@ -393,6 +534,13 @@ function drawLesson() {
           "B",
         1,
       );
+    if (solved || miss)
+      visual =
+        '<div class="tutorialVerdict ' +
+        (solved ? "correct" : "incorrect") +
+        '">' +
+        visual +
+        "</div>";
     if (solved) {
       lead = t(
         "列车到站了。名单上的代号全部对上了。",
@@ -461,32 +609,53 @@ function drawLesson() {
       );
     }
   }
+  if (k === 5) {
+    lead = t(
+      "知道真相的人，未必愿意告诉你。",
+      "Knowing the truth doesn’t mean they’ll share it.",
+    );
+    visual = deck(code + "DEAB", 0);
+    note = t(
+      "查验找线索，密谈赌信任。第 3 轮起可以破案。",
+      "Check for clues. Whisper for trust. Solve from round three.",
+    );
+  }
   const home = !$("home").hidden;
   const controls =
-    k === 4 && s.result === "win"
+    k === 5
       ? home
         ? row(
             B(t("创建房间", "Create room"), "netForm(true)") +
               B(t("单人练习", "Practice"), "closePop();launch()", "gold"),
           )
-        : B(t("返回牌桌", "Return to game"), "closePop()", "gold")
-      : row(
-          (k ? B(t("上一步", "Back"), "tutorialStep(" + (k - 1) + ")") : "") +
-            (done
-              ? B(
-                  k ? t("下一步", "Next") : t("开始试玩", "Start walkthrough"),
-                  "tutorialStep(" + (k + 1) + ")",
-                  "gold",
-                )
-              : ""),
-        );
+        : B(
+            live && !live.game
+              ? t("返回房间", "Back to room")
+              : t("返回牌桌", "Return to game"),
+            "closePop()",
+            "gold",
+          )
+      : k === 4 && s.result === "win"
+        ? B(t("完成教学", "Finish walkthrough"), "tutorialStep(5)", "gold")
+        : row(
+            (k ? B(t("上一步", "Back"), "tutorialStep(" + (k - 1) + ")") : "") +
+              (done
+                ? B(
+                    k
+                      ? t("下一步", "Next")
+                      : t("开始试玩", "Start walkthrough"),
+                    "tutorialStep(" + (k + 1) + ")",
+                    "gold",
+                  )
+                : ""),
+          );
   $("briefing").innerHTML =
     header +
     "<div class=bar><small>" +
     t("教学局", "Practice case") +
     "　" +
     (k + 1) +
-    " / 5</small>" +
+    " / 6</small>" +
     B(t("↻ 重来", "↻ Retry"), "tutorialStep(" + k + ")", "repeat") +
     "</div><div class=steps>" +
     titles

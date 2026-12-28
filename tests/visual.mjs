@@ -131,7 +131,7 @@ try {
       },
       [english, skin],
     );
-    for (let step = 0; step <= 4; step++) {
+    for (let step = 0; step <= 5; step++) {
       await page.evaluate((step) => {
         tutorialStep(step);
         if (step === 1) {
@@ -147,7 +147,7 @@ try {
           drawLesson();
         }
       }, step);
-      await page.waitForTimeout(420);
+      await page.waitForTimeout(step === 0 ? 2500 : 480);
       assert(
         await page.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
       );

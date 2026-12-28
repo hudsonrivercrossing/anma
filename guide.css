@@ -1,0 +1,213 @@
+.express {
+  height: 74px;
+  position: relative;
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--panel);
+  border-radius: 6px;
+  border-bottom: 3px double var(--accent);
+}
+.express:before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 6px 3px 0 var(--accent);
+}
+.express i {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  width: 81%;
+  height: 29px;
+  border-radius: 0 19px 3px 0;
+  border: 3px solid currentColor;
+  border-left: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 10px,
+    transparent 10px 18px
+  );
+  border-bottom-width: 10px;
+}
+.express i:before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 0;
+  width: 99%;
+  height: 10px;
+  background: radial-gradient(circle, currentColor 4px, transparent 5px) 0
+    0/28px 10px;
+}
+.express b {
+  position: absolute;
+  left: 82%;
+  bottom: 10px;
+  width: 18%;
+  height: 28px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 66%);
+}
+.manifest,
+.tradePaths {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 14px auto;
+}
+.manifest i {
+  width: 13%;
+  max-width: 40px;
+  line-height: 46px;
+  font: 600 18px/46px var(--face);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.manifest i:last-child {
+  margin-left: 6%;
+  border: dashed 1px var(--accent);
+  color: var(--accent);
+}
+.tradePaths {
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--accent);
+}
+.tradePaths span {
+  padding: 7px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+.pastClue {
+  font-size: 14px;
+  color: var(--soft);
+}
+.pastClue b {
+  color: var(--accent);
+}
+#briefing .lesson0 th:first-child {
+  width: 46px;
+  font-size: 12px;
+}
+#briefing .lesson0 .gauge {
+  margin: 10px auto;
+}
+#briefing .lesson button.repeat {
+  margin: 4px 3px 0;
+  padding-inline: 8px;
+}
+#briefing .referenceDemo {
+  width: 100%;
+  font-size: 14px;
+}
+.referenceDemo span,
+.referenceDemo b {
+  display: inline-block;
+}
+.referenceDemo b {
+  color: var(--accent);
+}
+.tutorialVerdict.incorrect .cards {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .express i,
+  .express b {
+    animation: depart 2.4s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+  @keyframes depart {
+    from {
+      transform: translateX(-350px);
+    }
+  }
+  .manifest i {
+    animation: roleIn 0.42s calc(0.3s + var(--n) * 0.13s) both;
+  }
+  .manifest i:last-child {
+    animation-delay: 1.55s;
+  }
+  .lesson0 .y,
+  .lesson1 .newMark {
+    animation: clueRing 0.75s ease-out;
+  }
+  .lesson0 .n {
+    animation: clueRing 0.75s 0.23s backwards;
+  }
+  .tradePaths span {
+    animation: transfer 0.6s ease-out both;
+  }
+  .tradePaths span + span {
+    animation-delay: 0.12s;
+    --distance: 24px;
+  }
+  @keyframes transfer {
+    from {
+      transform: translateX(var(--distance, -24px));
+      opacity: 0;
+    }
+  }
+  .pastClue b {
+    display: inline-block;
+    animation: ageClue 0.65s 0.25s backwards;
+  }
+  .tutorialVerdict.incorrect .cards {
+    animation: fadeHand 0.42s;
+  }
+  .tutorialVerdict.incorrect + .demoCheck {
+    animation: verdictStamp 0.3s 0.22s backwards;
+  }
+  .tutorialVerdict.correct .card {
+    animation: roleIn 0.32s both;
+  }
+  .tutorialVerdict.correct .card:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .tutorialVerdict.correct .card:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .tutorialVerdict.correct .card:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .tutorialVerdict.correct .card:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+  #briefing section {
+    animation: roleIn 0.2s ease-out;
+  }
+}
+#briefing .steps {
+  grid-template-columns: repeat(6, 1fr);
+}
+#coach {
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 3px 8px;
+  margin-bottom: 6px;
+  text-align: left;
+  color: var(--soft);
+}
+#pop .resetTips,
+.lobby button.learnRoom {
+  background: none;
+  border: none;
+  color: var(--soft);
+  font-size: 14px;
+  min-height: 44px;
+}
+#pop .resetTips {
+  margin: 0;
+}
+#briefing .lesson .flipMask {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #coach {
+    animation: verdictAppear 0.22s ease-out;
+  }
+}

@@ -143,7 +143,14 @@ function connect(o) {
     lastKey = key;
     if (d.game || previous?.game) {
       const dialog = $("pop");
-      if (dialog.open && dialog.dataset.panel === "settings")
+      if (
+        dialog.open &&
+        dialog.dataset.panel === "guide" &&
+        !previous?.game &&
+        d.game?.w < 0
+      )
+        readingNotice(false, true);
+      else if (dialog.open && dialog.dataset.panel === "settings")
         updateSettingsNotice();
       else if (!keepReading(dialog, previous, d)) {
         if (
@@ -285,6 +292,13 @@ function lobby() {
     live.code +
     "</h1><canvas id=qr role=button tabindex=0 onclick=zoomQR() aria-label=放大二维码 hidden></canvas>" +
     B("复制邀请链接", "copyLink()") +
+    B(
+      read("lesson")
+        ? pairText("继续教学 →", "Resume walkthrough →")
+        : pairText("第一次玩？学玩法 →", "First time? Learn to play →"),
+      "rules()",
+      "learnRoom",
+    ) +
     "</div>" +
     people() +
     "<div class=dock><small>" +
@@ -441,14 +455,16 @@ function endNotice() {
   clearTimeout(readingTimer);
   $("readingNotice")?.remove();
 }
-function readingNotice(invite) {
+function readingNotice(invite, started = false) {
   endNotice();
   const notice = document.createElement("button");
   notice.id = "readingNotice";
   notice.className = "gold";
-  notice.innerHTML = invite
-    ? pairText("收到密谈邀请 · 去回应", "Whisper invitation · Respond")
-    : pairText("轮到你了 · 返回牌桌", "Your turn · Back to game");
+  notice.innerHTML = started
+    ? pairText("游戏开始 · 进入对局", "Game started · Join table")
+    : invite
+      ? pairText("收到密谈邀请 · 去回应", "Whisper invitation · Respond")
+      : pairText("轮到你了 · 返回牌桌", "Your turn · Back to game");
   notice.setAttribute("role", "button");
   notice.onclick = closePop;
   $("pop").prepend(notice);

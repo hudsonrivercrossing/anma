@@ -104,7 +104,7 @@ function popup(title, html = "", part = "") {
   $("pop").scrollTop = 0;
 }
 function rules() {
-  briefing();
+  briefing(true);
   popup("玩法", "", "guide");
 }
 let live = null;
@@ -134,6 +134,7 @@ function settings() {
           ' onchange="aux=this.checked;grid()">自动推理</label>'
         : "") +
       feedbackOptions() +
+      tipSettings() +
       actions +
       "</div>",
     "settings",
@@ -365,6 +366,7 @@ function screen(s, stage = "action") {
         letters.indexOf(f[1]) + 1
       ].classList.add("fresh");
   lastEvidence.set(v, new Set(p.f.map(String)));
+  teachTurn(p, stage);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && !live && H > 1 && w < 0 && !$("veil").open)
@@ -549,7 +551,8 @@ function choose() {
 }
 function whisperPrompt(who, inviter, history = "") {
   return (
-    "<b>密谈 · " +
+    (inviter ? "<b>" : "<b class=incoming>") +
+    "密谈 · " +
     who +
     "</b>" +
     (history ? "<p>" + history + "</p>" : "") +
