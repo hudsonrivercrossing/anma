@@ -23,6 +23,11 @@ async function play(n, d) {
   let host = await open(url);
   let tabs = [host];
   await host.locator("#home .langSwitch").click();
+  assert.equal(
+    await host.evaluate(() => english("还剩 24 种可能，你押中了正确答案。")),
+    "You picked the right answer out of 24 possibilities.",
+  );
+  assert.equal(await host.locator("#pen").count(), 0);
   await host.getByRole("button", { name: "Rules", exact: true }).click();
   await host.getByText("00:05 · The Night Express").waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();

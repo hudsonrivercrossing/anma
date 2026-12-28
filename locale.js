@@ -439,7 +439,11 @@ function english(s) {
       /剩 (\d+) 种排列/g,
       (_, n) => n + (n === "1" ? " possibility" : " possibilities"),
     )
-    .replace(/剩 (\d+) 种/g, "$1 left")
+    .replace(
+      /还剩 (\d+) 种可能，你押中了正确答案。/g,
+      "You picked the right answer out of $1 possibilities.",
+    )
+    .replace(/剩 (\d+) 种(?!可能)/g, "$1 left")
     .replace(/你亲自查验了 (\d+) 次。/g, (_, n) =>
       n === "1" ? "You ran one check." : "You ran " + n + " checks.",
     )
