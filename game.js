@@ -374,7 +374,7 @@ function grid() {
   const table = $("matrix").querySelector("table");
   table.className = "size" + letters.length;
   for (const a of seats) {
-    if (a === v) table.rows[a + 1].classList.add("mine");
+    if (a === v) table.rows[a + 1].classList.add("ownSeat");
     let th = table.rows[a + 1].cells[0];
     th.innerHTML = B(
       tag(a) + "<small>" + playerStatus(a) + "</small>",

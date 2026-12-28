@@ -28,6 +28,7 @@ try {
               "R3　你合作，对方背叛。收到 无。送出 P4 ≠ C（R1 · 面具前）";
             P[0].f.pop();
             P[0].k = all.filter((s) => s[0] === "B");
+            previousHands.set("practice/0", { entry: "", count: 120 });
             turnPanel("void 0", "void 0");
           }
         },
@@ -41,7 +42,8 @@ try {
         await page.evaluate(
           () =>
             document.documentElement.scrollWidth <= innerWidth &&
-            document.querySelector("table").getBoundingClientRect().bottom <
+            document.querySelector("#dispatch summary").getBoundingClientRect()
+              .bottom <
               document.querySelector("#dock").getBoundingClientRect().top,
         ),
       );

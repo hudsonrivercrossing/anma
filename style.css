@@ -1541,7 +1541,7 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
   color: var(--accent);
   font-weight: bold;
 }
-#matrix .mine td.n,
+#matrix .ownSeat td.n,
 #matrix td.mineCol.n {
   color: var(--soft);
   background: color-mix(in srgb, var(--panel) 55%, var(--bg));
@@ -1678,5 +1678,40 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
   #matrix .fresh {
     animation: none;
     box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}
+#matrix th button.self bdi {
+  max-width: 100%;
+  font-size: 12px;
+}
+@media (max-height: 700px) {
+  #dispatch:not(:empty) {
+    margin: 6px 0;
+    padding-top: 5px;
+  }
+  #dispatch strong {
+    font-size: 17px;
+    margin-top: 2px;
+  }
+  #dispatch summary {
+    padding: 5px 0;
+  }
+  #matrix .reserve {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  #matrix table {
+    margin: 0 auto 4px;
+  }
+  #hand {
+    padding: 2px 0;
+    margin-bottom: 0;
+  }
+  #hand em {
+    min-height: 34px;
+    font-size: 16px;
+  }
+  #dock:has(.pending) {
+    padding-block: 8px max(10px, env(safe-area-inset-bottom));
   }
 }
