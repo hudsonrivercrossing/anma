@@ -251,7 +251,7 @@ function guestRoom() {
   ${roster
     .map((j) => {
       const p = live.players[j];
-      return `<div class="bar seat"><strong>${tag(j)} ${j === live.host ? t("· 房主", "· Host") : ""}</strong><span>${!p.online ? t("离线", "Offline") : p.ready ? t("已准备", "Ready") : t("查看结算", "Viewing results")}</span></div>`;
+      return `<div class="bar seat" data-ready="${!!p.ready && p.online}"><strong>${tag(j)} ${j === live.host ? t("· 房主", "· Host") : ""}</strong><span>${!p.online ? t("离线", "Offline") : p.ready ? t("已准备", "Ready") : t("查看结算", "Viewing results")}</span></div>`;
     })
     .join("")}
   ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}

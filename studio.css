@@ -435,3 +435,16 @@
     scroll-behavior: smooth;
   }
 }
+.guestRoom .seat {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 52px;
+}
+.guestRoom .seat strong {
+  overflow-wrap: anywhere;
+}
+.guestRoom .seat > span {
+  color: var(--soft);
+}
+.guestRoom .seat[data-ready="true"] > span {
+  color: var(--good);
+}

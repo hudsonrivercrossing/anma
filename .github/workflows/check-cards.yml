@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm test
-      - run: npx playwright install chromium
+      - run: npx playwright install --with-deps chromium
       - run: |
           sed -i '1c const endpoint="ws://127.0.0.1:8787/";' online.js
           sed -i 's|https://hudsonrivercrossing.github.io|http://127.0.0.1:8000|' server/worker.js
