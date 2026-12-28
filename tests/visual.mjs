@@ -115,6 +115,48 @@ try {
       ),
     );
   }
+  await page.goto("https://hudsonrivercrossing.github.io/anma/?guide=1");
+  await page.waitForSelector("#briefing .lesson0");
+  for (const [width, height, english, skin] of [
+    [320, 640, false, 1],
+    [390, 844, true, 0],
+    [430, 932, false, 2],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(
+      ([english, skin]) => {
+        if (en !== english) switchLang();
+        theme(skin);
+        briefing();
+      },
+      [english, skin],
+    );
+    for (let step = 0; step <= 4; step++) {
+      await page.evaluate((step) => {
+        tutorialStep(step);
+        if (step === 1) {
+          lesson.checked = 4;
+          drawLesson();
+        }
+        if (step === 2) {
+          lesson.share = true;
+          drawLesson();
+        }
+        if (step === 3) {
+          lesson.swap = true;
+          drawLesson();
+        }
+      }, step);
+      await page.waitForTimeout(420);
+      assert(
+        await page.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
+      );
+      if (width === 320 || step === 1 || step === 4)
+        await page.screenshot({
+          path: "visual/lesson-" + width + "-" + step + ".png",
+        });
+    }
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

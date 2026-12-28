@@ -35,24 +35,38 @@ async function play(n, d) {
   assert.equal(await host.locator("#pen").count(), 0);
   await host.getByRole("button", { name: "How to play", exact: true }).click();
   await host.getByText("00:05 · The Night Express").waitFor();
-  for (let step = 1; step <= 4; step++) {
-    await host.getByRole("button", { name: "Next", exact: true }).click();
-    await host.locator(".lesson" + step).waitFor();
-    if (step === 2)
-      await host.getByRole("button", { name: "Betray / Betray" }).click();
-    if (step === 3)
-      await host.getByRole("button", { name: "Blind swap" }).click();
-    if (step === 4)
-      await host.getByRole("button", { name: "If you miss" }).click();
+  const guideClick = async (name) => {
+    await host
+      .locator("#briefing")
+      .getByRole("button", { name, exact: true })
+      .click();
     assert(
-      await host.evaluate(
-        () =>
-          document.querySelector("#pop").scrollWidth <=
-          document.querySelector("#pop").clientWidth,
-      ),
+      await host.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
     );
-  }
-  await host.getByText("Seat 1 guessed wrong.").waitFor();
+  };
+  await guideClick("Start walkthrough");
+  await guideClick(n === 5 ? "Andy" : "Yu");
+  await host
+    .getByText(n === 5 ? "24 left" : "96 left", { exact: true })
+    .waitFor();
+  await guideClick("Next");
+  await guideClick(n === 5 ? "Betray" : "Share");
+  await guideClick("What if Mai betrayed?");
+  await guideClick("Next");
+  await guideClick(n === 5 ? "Blind swap" : "Keep my role");
+  await guideClick("Next");
+  if (n === 5) {
+    await guideClick("A · Albatross");
+    await guideClick("Submit guess");
+    await host.getByText("Seat 1 guessed wrong.").waitFor();
+    await guideClick("Next turn · Wait");
+  } else await guideClick("Check Mai first");
+  await guideClick("Submit guess");
+  await host.getByText("Case solved", { exact: true }).waitFor();
+  await guideClick("Quick guide");
+  await host.locator("#briefing summary").first().click();
+  await guideClick("Walkthrough");
+  await host.getByText("Case solved", { exact: true }).waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 3);

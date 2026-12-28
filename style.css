@@ -1715,3 +1715,126 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
     padding-block: 8px max(10px, env(safe-area-inset-bottom));
   }
 }
+#pop[data-panel="guide"] {
+  max-height: 96dvh;
+  padding-top: 8px;
+}
+.guideTop,
+.guideTargets,
+.guideHand,
+.maskPair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.guideTop {
+  border-bottom: 1px solid var(--edge);
+}
+#briefing .guideTop button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+}
+#briefing .guideTop button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+#briefing button {
+  font-size: 15px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 7px 4px;
+  line-height: 1.25;
+}
+#briefing .bar button.repeat {
+  width: auto;
+  font-size: 13px;
+}
+#briefing .lesson button.repeat {
+  width: auto;
+}
+#briefing .lesson .row,
+#briefing .guideTargets {
+  margin-top: 10px;
+}
+#briefing .lesson .choices,
+.maskPair {
+  justify-content: center;
+  gap: 12px;
+}
+.maskPair {
+  margin: 8px 0;
+}
+.maskPair .drawn {
+  width: 54px;
+  height: 68px;
+  font-size: 32px;
+}
+.guideHand > div {
+  width: 47%;
+  font-size: 13px;
+}
+.guideHand .gauge {
+  background: var(--edge);
+}
+#briefing .lesson1 table {
+  table-layout: fixed;
+  border-spacing: 3px;
+}
+#briefing .lesson1 th:first-child {
+  width: 45px;
+  font-size: 12px;
+}
+#briefing .lesson1 td.newMark {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#briefing .lesson1 td.newMark.y {
+  color: var(--good);
+}
+#briefing .guideHint {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+#briefing .guideHint .lessonNote {
+  min-height: 0;
+}
+#briefing .lessonNote b {
+  display: block;
+  margin-bottom: 4px;
+}
+#briefing .guideActions {
+  padding-bottom: 3px;
+}
+#briefing .lesson .card {
+  font-size: clamp(10px, 2.8vw, 13px);
+  overflow-wrap: normal;
+}
+#briefing .lesson4 .cards strong {
+  font-size: 27px;
+}
+@media (max-width: 355px), (max-height: 700px) {
+  #pop[data-panel="guide"] {
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  #briefing section {
+    font-size: 14px;
+    line-height: 1.38;
+  }
+  #briefing h3 {
+    margin: 8px 0;
+    font-size: 18px;
+  }
+  #briefing .lesson {
+    padding: 6px;
+  }
+  #briefing .lesson1 :is(th, td) {
+    height: 23px;
+    padding: 1px;
+  }
+  #briefing button {
+    font-size: 14px;
+  }
+}
