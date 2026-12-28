@@ -1619,3 +1619,64 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
     }
   }
 }
+#remaining .milestone {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+.choices .shared {
+  color: var(--good);
+}
+.choices .betrayed {
+  color: var(--bad);
+}
+.clueLine {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #matrix td.fresh {
+    animation: clueRing 900ms ease-out;
+  }
+  .arrived .choices b.betrayed {
+    animation:
+      uncover 0.62s ease-out both,
+      recoil 0.26s 0.26s ease-out;
+  }
+  .arrived .choices b.shared {
+    animation:
+      uncover 0.62s ease-out both,
+      agreement 0.55s 0.16s ease-out;
+  }
+  #remaining[data-mark] {
+    animation: clarify 0.36s ease-out;
+  }
+  .arrived.clueLine {
+    animation: clarify 0.32s ease-out;
+  }
+  @keyframes recoil {
+    30% {
+      translate: -3px;
+    }
+    65% {
+      translate: 2px;
+    }
+  }
+  @keyframes agreement {
+    45% {
+      box-shadow: inset 0 0 0 1px var(--good);
+    }
+  }
+  @keyframes clueRing {
+    0%,
+    38% {
+      box-shadow: inset 0 0 0 2px var(--accent);
+      background: color-mix(in srgb, var(--accent) 24%, var(--panel));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #matrix .fresh {
+    animation: none;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}

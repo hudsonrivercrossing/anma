@@ -14,6 +14,8 @@ function handStatus() {
   const solve =
     $("dock").classList.contains("turn") &&
     $("dock").querySelector(".row button:last-child");
+  if (solve)
+    solve.parentElement.firstElementChild.classList.toggle("gold", r === 1);
   if (solve && !solve.disabled)
     solve.classList.toggle("gold", aux && count === 1);
   $("hand").innerHTML =
@@ -39,23 +41,44 @@ function showDispatch(p) {
   const panel = $("dispatch"),
     key = [live?.match || "practice", v].join("/");
   const prior = previousHands.get(key);
+  const invite = live?.game?.phase.kind === "vote" || !!$("yes");
+  let signal = invite && !prior?.invite ? "invite" : null;
+
   const idx = p.log.findIndex((t) =>
     /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/.test(t),
   );
   const entry = p.log[idx] || p.log[0] || "";
   const changed = prior && prior.entry !== entry;
   const expanded = prior?.entry === entry && prior.open;
-  previousHands.set(key, { entry, count: p.k.length, open: expanded });
+  previousHands.set(key, { invite, entry, count: p.k.length, open: expanded });
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
+    const mark = [1, 2, 3, 12].find((n) => prior.count > n && p.k.length <= n);
+    if (mark) {
+      el.dataset.mark = mark;
+      el.insertAdjacentHTML(
+        "beforeend",
+        '<div class="milestone">' +
+          {
+            1: pairText("唯一解", "Solved"),
+            2: pairText("二选一", "Final two"),
+            3: pairText("最后三种", "Final three"),
+            12: pairText("范围缩小", "Closing in"),
+          }[mark] +
+          "</div>",
+      );
+      if (mark === 1) signal = "solve";
+    }
+    if (prior.count > p.k.length) signal ||= "clue";
+
     if (previewStyle !== "a")
       el.insertAdjacentHTML(
         "afterbegin",
         "<small>" + prior.count + " → </small>",
       );
   }
-  if (!entry || $("dock").querySelector(".result")) return;
+  if (!entry || $("dock").querySelector(".result")) return signal;
   const stale =
     idx > 0 && p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
   if (stale && entry.includes(name(mask.a) + " ")) {
@@ -65,14 +88,15 @@ function showDispatch(p) {
       "</summary>" +
       intel(entry, true) +
       "</details>";
-    return;
+    return signal;
   }
   const talk = entry.match(
     /^(R\d+)　你(合作|背叛)，对方(合作|背叛)。收到 (.*?)。送出 (.*)$/,
   );
   if (!talk) {
     panel.innerHTML = intel(entry);
-    return;
+    if (changed) panel.className = "arrived clueLine";
+    return signal;
   }
   const [, round, mine, theirs, inbox, outbox] = talk;
   const fresh = inbox.split("、").filter((x) => x.includes("【新】"));
@@ -142,7 +166,14 @@ function showDispatch(p) {
     "</summary>" +
     intel(entry, true) +
     "</details>";
+  const cards = panel.querySelectorAll(".choices b");
+  cards.forEach((card, n) =>
+    card.classList.add([mine, theirs][n] === "合作" ? "shared" : "betrayed"),
+  );
+  if (changed)
+    signal = mine === "合作" && theirs === "合作" ? "share" : "betray";
   panel.querySelector("details").ontoggle = (e) => {
     if (panel.isConnected) previousHands.get(key).open = e.target.open;
   };
+  return signal;
 }

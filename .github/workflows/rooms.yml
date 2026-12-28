@@ -13,4 +13,12 @@ jobs:
           node-version: 24
       - run: npm ci && npm test
       - run: npx playwright install --with-deps chromium
+      - run: node tests/visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-boards
+          path: visual/
+          retention-days: 2
       - run: node tests/browser.mjs
+        if: success() || failure()

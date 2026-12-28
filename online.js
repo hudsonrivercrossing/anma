@@ -126,13 +126,6 @@ function connect(o) {
       updateTimer();
       return;
     }
-    if (
-      d.game &&
-      d.game.w < 0 &&
-      (d.game.phase.kind === "vote" ||
-        (d.game.phase.kind === "turn" && d.z === d.game.i))
-    )
-      cue();
     lastKey = key;
     if (d.game || previous?.game) {
       const dialog = $("pop");
@@ -328,17 +321,7 @@ function renderOnline() {
   const label = (j) => nick(j);
   switch (phase.kind) {
     case "turn":
-      return screen(
-        (P[v].lock === r
-          ? "本轮不能破案。可查验或密谈。"
-          : "轮到你了 · " + nick(v)) +
-          row(
-            move(P[v].k.length === 1 ? "等待" : "查验", "draw") +
-              B("密谈", "netTargets()", "", !targets().length) +
-              B("破案", "guessing()", "", r < 3 || P[v].lock === r),
-          ),
-        "turn",
-      );
+      return turnPanel("sendMove('draw',null)", "netTargets()");
     case "draw":
       return screen(
         "<b class=drawn>" +
@@ -371,16 +354,23 @@ function renderOnline() {
           " 选择</div><small>双方提交后同时揭晓。</small>",
       );
     case "whisper":
-      return screen(label(i) + " 与 " + label(phase.j) + " 正在密谈");
+      return waitBoard(label(i) + " 与 " + label(phase.j) + " 正在密谈");
     case "maskWait":
-      return screen(label(i) + " 抽到了面具牌");
+      return waitBoard(label(i) + " 抽到了面具牌");
     default:
-      return screen(
-        "<div class=pending>等待 " +
-          label(i) +
-          " 行动</div><small>点格子看证据。</small>",
-      );
+      return waitBoard("等待 " + label(i) + " 行动");
   }
+}
+function waitBoard(title) {
+  const distance = (v - i + 5) % 5;
+  const tip =
+    distance === 1
+      ? pairText("下一位是你", "You’re next")
+      : pairText(
+          "还有 " + distance + " 人行动，轮到你",
+          "Your turn in " + distance + " turns",
+        );
+  screen("<div class=pending>" + title + "</div><small>" + tip + "</small>");
 }
 function netTargets() {
   screen(
@@ -432,8 +422,8 @@ function feedbackOptions() {
   return (
     '<div class="feedback">' +
     [
-      ["sound", "回合提示音"],
-      ["haptic", "回合振动（支持时）"],
+      ["sound", "游戏提示音"],
+      ["haptic", "游戏振动（支持时）"],
     ]
       .map(
         ([key, label]) =>
@@ -452,16 +442,24 @@ $("pop").addEventListener("change", (event) => {
   if (key === "sound") playTone();
   else vibrateOnce();
 });
-function vibrateOnce() {
+function vibrateOnce(pattern = 24) {
   try {
-    navigator.vibrate?.(24);
+    navigator.vibrate?.(pattern);
   } catch {}
 }
-function cue() {
-  if (read("haptic") === "1") vibrateOnce();
-  playTone();
+function cue(kind = "turn") {
+  const [hz, pattern] = {
+    turn: [620, 24],
+    invite: [730, [15, 45, 15]],
+    share: [820, 16],
+    betray: [245, [30, 55, 30]],
+    clue: [540, 12],
+    solve: [960, [18, 45, 32]],
+  }[kind];
+  if (read("haptic") === "1") vibrateOnce(pattern);
+  playTone(hz);
 }
-function playTone() {
+function playTone(hz = 620) {
   if (read("sound") !== "1" || !window.AudioContext) return;
   try {
     audioCtx ??= new AudioContext();
@@ -469,7 +467,7 @@ function playTone() {
     let o = audioCtx.createOscillator(),
       g = audioCtx.createGain(),
       t = audioCtx.currentTime;
-    o.frequency.value = 620;
+    o.frequency.value = hz;
     g.gain.setValueAtTime(0.045, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
     o.connect(g).connect(audioCtx.destination);

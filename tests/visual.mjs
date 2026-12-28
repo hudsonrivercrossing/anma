@@ -1,0 +1,70 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("https://hudsonrivercrossing.github.io/anma/?demo=b");
+  await page.waitForSelector("#dispatch strong");
+  for (const [n, width, height] of [
+    [0, 390, 844],
+    [1, 320, 640],
+    [2, 430, 932],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const english of [false, true]) {
+      await page.evaluate(
+        ([n, english]) => {
+          theme(n);
+          if (en !== english) switchLang();
+          replayBoard("b");
+          if (n === 1) {
+            i = 4;
+            waitBoard("等待 " + tag(i) + " 行动");
+          }
+          if (n === 2) {
+            P[0].log[0] =
+              "R3　你合作，对方背叛。收到 无。送出 P4 ≠ C（R1 · 面具前）";
+            P[0].f.pop();
+            P[0].k = all.filter((s) => s[0] === "B");
+            turnPanel("void 0", "void 0");
+          }
+        },
+        [n, english],
+      );
+      await page.waitForTimeout(950);
+      await page.screenshot({
+        path: "visual/" + n + (english ? "en" : "zh") + ".png",
+      });
+      assert(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            document.querySelector("table").getBoundingClientRect().bottom <
+              document.querySelector("#dock").getBoundingClientRect().top,
+        ),
+      );
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    replayBoard("b");
+    if (
+      !document.querySelector(".fresh") ||
+      document.querySelector(".choices b").getAnimations().length
+    )
+      throw Error("motion");
+    for (const n of [12, 3, 2, 1]) {
+      P[0].k = P[0].k.slice(0, n);
+      turnPanel("void 0", "void 0");
+      if (+$("remaining").dataset.mark !== n)
+        throw Error("missing milestone " + n);
+    }
+    if (!document.querySelector("#dock button:last-child.gold"))
+      throw Error("solve");
+  });
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

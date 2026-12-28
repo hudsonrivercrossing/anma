@@ -319,12 +319,12 @@ function screen(s, stage = "action") {
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
-  showDispatch(p);
+  const signal = showDispatch(p);
+  if (signal || newTurn) cue(signal || "turn");
   scrollTo(0, 0);
   let m = $("matrix");
   if (newTurn) {
     $("dock").classList.add("justArrived");
-    if (!live && typeof cue === "function") cue();
   }
   if (entering) m.classList.add("entering");
   m.onclick = (e) => {
@@ -354,9 +354,9 @@ function screen(s, stage = "action") {
         hist.map((f) => "<p>面具前 · " + intel(note(f)) + "</p>").join(""),
     );
   };
-  const prev = lastEvidence.get(v) || new Set();
+  const prev = lastEvidence.get(v);
   for (const f of p.f)
-    if (!prev.has(String(f)) && f[0] !== v)
+    if ((previewStyle || (prev && !prev.has(String(f)))) && f[0] !== v)
       m.querySelector("table").rows[f[0] + 1].cells[
         letters.indexOf(f[1]) + 1
       ].classList.add("fresh");
@@ -454,7 +454,10 @@ function drawGrid() {
 }
 function menu() {
   if (live) return renderOnline();
-  let lock = P[i].lock == r;
+  turnPanel("investigate()", "choose()");
+}
+function turnPanel(drawAction, talkAction) {
+  let lock = P[i].lock === r;
   screen(
     (lock
       ? "本轮不能破案。可查验或密谈。"
@@ -464,9 +467,9 @@ function menu() {
           ? "密谈已开放，下轮可破案。"
           : "轮到你了") +
       row(
-        B(P[i].k.length == 1 ? "等待" : "抽牌查验", "investigate()", "gold") +
-          B(r < 2 ? "密谈 R2" : "密谈", "choose()", "", !targets().length) +
-          B(r < 3 ? "破案 R3" : "破案", "guessing()", "", r < 3 || lock),
+        B(P[i].k.length == 1 ? "等待" : "查验", drawAction) +
+          B("密谈", talkAction, "", !targets().length) +
+          B("破案", "guessing()", "", r < 3 || lock),
       ),
     "turn",
   );
@@ -497,6 +500,7 @@ function investigate() {
 }
 function resolveMask(take) {
   change(take);
+  if (H === 1) return finish();
   screen(
     "你的身份为 " +
       T[i] +
@@ -506,6 +510,7 @@ function resolveMask(take) {
 }
 function inspect(a, x) {
   check(a, x);
+  if (H === 1) return finish();
   screen(
     '<span class="result">' +
       intel(P[i].log[0]) +
@@ -573,11 +578,7 @@ function ask(j, x) {
   );
 }
 function receipt(cb = finish) {
-  if (H === 1) {
-    screen("<button id=done class=gold>结束回合</button>");
-    $("done").onclick = cb;
-    return;
-  }
+  if (H === 1) return cb();
   screen(
     "<div class=result>" +
       intel(P[v].log[0], true) +
@@ -640,7 +641,7 @@ function submitAnswer() {
   if (live) return sendMove("solve", picks.join(""));
   if (!P[i].k.includes(picks.join(""))) return;
   solve(picks.join(""));
-  if (w >= 0) finish();
+  if (H === 1 || w >= 0) finish();
   else screen("猜错了。下轮不能破案。" + row(B("继续", "finish()")));
 }
 
