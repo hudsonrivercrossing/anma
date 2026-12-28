@@ -179,3 +179,10 @@ test("a miss prevents only solving next round", () => {
     assert.equal(attempt(0, "solve", locked.T), "end");
   }
 });
+test("progress starts at the conditional count for every deck",()=>{
+ for (const n of [0,1,2,3]){
+ const actual=runInNewContext(src+`;mode(${n});init();[P[0].metrics.initial,P[0].k.length,rankMatch(P,0,1,P[0].metrics.initial)[0].progress]`)
+ const expected=[24,120,360,120][n]
+ assert.deepEqual(Array.from(actual),[expected,expected,0])
+ }
+})

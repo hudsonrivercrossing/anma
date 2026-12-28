@@ -1,0 +1,185 @@
+.shareEntry {
+  width: 100%;
+  margin-top: 12px;
+}
+#printroom {
+  text-align: center;
+}
+#printroom canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 48dvh;
+  width: auto;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 6px;
+}
+#printroom button {
+  min-height: 44px;
+  padding: 5px 9px;
+  font-size: 14px;
+}
+#printroom > button {
+  background: none;
+  border: none;
+  color: var(--soft);
+}
+#pop[data-panel="dossier"] {
+  max-height: 96dvh;
+}
+.studioNav {
+  display: flex;
+  justify-content: space-between;
+  border-block: 1px solid var(--edge);
+}
+.studioNav a {
+  padding: 14px;
+  color: var(--soft);
+  text-decoration: none;
+}
+.studioNav a.active {
+  color: var(--accent);
+  box-shadow: inset 0 -2px;
+}
+#sandbox {
+  margin-top: 20px;
+}
+#sandbox input {
+  width: 100%;
+  height: 44px;
+}
+#sandbox button,
+#sandbox select {
+  min-height: 45px;
+  font-size: 15px;
+}
+#sandbox select {
+  padding: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.meterRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.meterRow > div,
+#sampleMeter {
+  width: 54%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gauge {
+  background: var(--panel);
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 7px 0;
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  width: var(--fill);
+  transition:
+    width 0.4s ease-out,
+    background 0.3s;
+}
+.g1 {
+  mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(10% - 2px),
+    transparent calc(10% - 2px) 10%
+  );
+}
+.g2 {
+  height: 2px;
+}
+#stageDemo {
+  margin-top: 12px;
+}
+#stageDemo table {
+  width: 100%;
+  table-layout: fixed;
+}
+#stageDemo th {
+  font-size: 13px;
+}
+#stageDemo td {
+  height: clamp(36px, 6dvh, 54px);
+  text-align: center;
+}
+#stageDemo aside {
+  padding: 12px 16px;
+  background: var(--panel);
+  margin-top: 12px;
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
+}
+#stageDemo strong {
+  display: block;
+  font-size: 19px;
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stageDemo aside {
+    animation: intro27 0.25s ease-out both;
+  }
+  #stageDemo .direct {
+    animation: clueRing 1.2s 0.12s both;
+  }
+  #stageDemo .cascade {
+    animation: clueRing 0.8s 0.46s both;
+  }
+  @keyframes intro27 {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gauge i {
+    transition: none;
+  }
+}
+#stageDemo aside.fly {
+  position: fixed;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 12px 50px #0005;
+  width: min(245px, 75%);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stageDemo aside.fly {
+    animation: fly27 1.55s ease both;
+  }
+  @keyframes fly27 {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+    }
+    15%,
+    60% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stageDemo aside.fly {
+    display: none;
+  }
+}

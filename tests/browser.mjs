@@ -130,6 +130,17 @@ async function play(n, d) {
         assert(
           await p.evaluate(() => document.documentElement.scrollWidth <= 390),
         );
+        await p.locator(".shareEntry").click();
+        assert(await p.locator("#print").isVisible());
+        assert(
+          await p.evaluate(
+            () =>
+              portrait.role === T[v] &&
+              !portrait.sample &&
+              !$("printroom").textContent.includes(live.code),
+          ),
+        );
+        await p.locator("#pop > .bar button").click();
         await p.locator(".tabs button").nth(1).click();
         assert.equal(await p.locator("#standings .placing").count(), n);
       }

@@ -1,0 +1,235 @@
+const publicURL = "https://hudsonrivercrossing.github.io/anma/";
+let portrait,
+  edition = 0,
+  tall = false;
+function openDossier(sample = false) {
+  const me = sample
+    ? { title: "独行侠", rank: 2, progress: 71, left: 4 }
+    : finalState.rows.find((a) => a.j === (live ? v : 0));
+  portrait = {
+    ...me,
+    role: sample ? "F" : T[me.j],
+    round: sample ? 7 : r,
+    sample,
+  };
+  popup(
+    en ? "My dossier" : "我的档案",
+    '<div id="printroom" translate=no></div>',
+    "dossier",
+  );
+  paintDossier();
+}
+function paintDossier() {
+  const d = portrait;
+  const t = (a, b) => (en ? b : a);
+  $("printroom").innerHTML =
+    row(
+      [t("档案", "File"), t("极简", "Minimal"), t("版画", "Print")]
+        .map((x, j) =>
+          B(x, "edition=" + j + ";paintDossier()", edition === j ? "gold" : ""),
+        )
+        .join(""),
+    ) +
+    '<canvas id="print" width=1080 height=' +
+    (tall ? 1920 : 1350) +
+    "></canvas>" +
+    row(
+      B(tall ? "9:16 ⇄" : "4:5 ⇄", "tall=!tall;paintDossier()") +
+        (d.sample
+          ? B(t("换身份", "Role"), "cycleCard()") +
+            B(t("换头衔", "Title"), "cycleTitle()")
+          : ""),
+    ) +
+    row(
+      B(t("保存图片", "Save PNG"), "savePrint()") +
+        B(t("分享", "Share"), "sharePrint()", "gold"),
+    ) +
+    '<button onclick="copyGame(this)">' +
+    t("复制游戏链接", "Copy game link") +
+    "</button><div id=printStatus role=status></div>";
+  const c = $("print"),
+    ctx = c.getContext("2d"),
+    h = c.height;
+  const [paper, ink, accent] = [
+    ["#eee1bf", "#182e2d", "#a83c22"],
+    ["#101724", "#faf4db", "#9ebbf8"],
+    ["#922e22", "#fff0c7", "#ffbb76"],
+  ][edition];
+  function rect(x, y, w, h, color = ink) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  function textAt(
+    str,
+    x,
+    y,
+    size,
+    font = "Georgia",
+    color = ink,
+    align = "center",
+    width = 916,
+  ) {
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    ctx.font = "bold " + size + "px " + font;
+    ctx.fillText(str, x, y, width);
+  }
+  rect(0, 0, 1080, h, paper);
+  if (edition !== 1) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(32, 32, 1016, h - 64);
+    ctx.globalAlpha = 0.09;
+    for (let k = 0; k < 37000; k++)
+      rect((k * 527.313) % 1080, (k * k * 0.712) % h, 2, 2);
+    ctx.globalAlpha = 1;
+  }
+  textAt("ANMA", 76, 121, 58, "Georgia", ink, "left");
+  textAt(
+    t("午夜列车   /   私人档案", "NIGHT EXPRESS   /   PRIVATE FILE"),
+    1004,
+    114,
+    29,
+    "Arial",
+    ink,
+    "right",
+  );
+  rect(76, 151, 928, 3);
+  const y = tall ? 603 : 449;
+  ctx.save();
+  ctx.translate(540, y);
+  const scale = tall ? 1.37 : 1;
+  ctx.scale(scale, scale);
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(0, 0, 223, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = paper;
+  for (let j = -215; j < 220; j += edition === 2 ? 9 : 21) {
+    let l = Math.sqrt(223 * 223 - j * j);
+    rect(-l, j, l * 2, edition === 2 ? 3 : 2, paper);
+  }
+  const paths = {
+    A: "M-310 -120 L-170 -105 -45 -30 0 -68 55 -30 178 -115 310 -125 220 -65 247 -63 146 -10 166 -9 32 34 14 120 40 164 0 151 -40 164 -14 120 -32 34 -166 -9 -146 -10 -247 -63 -220 -65Z",
+    B: "M-145 -80 C-252 -155 -117 -239 -78 -137 Q0 -164 78 -137 C117 -239 252 -155 145 -80 L175 41 108 130 0 174 -108 130 -175 41Z",
+    C: "M-140 173 L-113 34 Q-162 -190 33 -153 L104 -96 234 -36 94 -15 43 42 104 177 8 146 -15 170 -63 138Z",
+    D: "M-50 -44 L-163 -112 -185 -215 -155 -144 -106 -111 -111 -217 -70 -81 0 -68 70 -81 111 -217 106 -111 155 -144 185 -215 163 -112 50 -44 182 -60 125 2 87 10 44 143 0 185 -44 143 -87 10 -125 2 -182 -60Z",
+    E: "M-202 -133 L-7 -91 Q118 -128 158 -42 Q245 -15 205 71 L158 32 78 63 -21 189 -49 122 -118 163 -98 90 -185 113 -131 25 -198 12 -116 -27Z",
+    F: "M-193 -200 L-43 -103 43 -103 193 -200 147 -14 190 51 98 78 0 192 -98 78 -190 51 -147 -14Z",
+  };
+  const fill = (path, color) => {
+    ctx.fillStyle = color;
+    ctx.fill(new Path2D(path));
+  };
+  fill(paths[d.role], ink);
+  if ("BDF".includes(d.role)) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      fill(
+        d.role === "D" ? "M17 33 L58 12 47 38Z" : "M30 10 L113 -18 73 23Z",
+        paper,
+      );
+      if (d.role === "F") fill("M24 135 L76 39 160 41 86 73Z", paper);
+      ctx.restore();
+    }
+    fill("M-23 115 L23 115 0 141Z", paper);
+  } else if (d.role !== "A") {
+    fill("M-16 -76 L90 -58 45 -35Z", paper);
+    fill("M92 -24 L191 -14 82 0Z", accent);
+  }
+  ctx.restore();
+  const base = h - (tall ? 855 : 597);
+  textAt(
+    d.role + "   /   " + (en ? alias(d.role).toUpperCase() : alias(d.role)),
+    540,
+    base,
+    41,
+    "Arial",
+    accent,
+  );
+  textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+  textAt(
+    t(
+      "五个人，六个名字。你能先认出所有人吗？",
+      "Five agents. Six names. Who can you trust?",
+    ),
+    540,
+    base + 207,
+    35,
+    "Arial",
+  );
+  const sy = h - 316;
+  rect(76, sy - 85, 928, 2);
+  [
+    [t("本局排名", "RANK"), "#" + d.rank],
+    [t("轮次", "ROUND"), d.round],
+    [t("推理进度", "DEDUCTION"), d.progress + "%"],
+  ].forEach(([label, val], j) => {
+    textAt(label, 218 + j * 322, sy - 23, 29, "Arial", accent);
+    textAt(val, 218 + j * 322, sy + 46, 58);
+  });
+  rect(76, h - 221, 928, 2);
+  textAt(
+    t("暗码   /   扫码开局", "ANMA   /   SCAN TO PLAY"),
+    76,
+    h - 134,
+    34,
+    "Arial",
+    ink,
+    "left",
+  );
+  textAt(
+    "hudsonrivercrossing.github.io/anma",
+    76,
+    h - 82,
+    29,
+    "Arial",
+    ink,
+    "left",
+  );
+  if (window.drawQR) {
+    const qr = document.createElement("canvas");
+    drawQR(qr, publicURL, { width: 154, margin: 4 });
+    ctx.drawImage(qr, 850, h - 202);
+  }
+  if (d.sample) textAt(t("示例", "SAMPLE"), 148, 222, 30, "Arial", accent);
+}
+function cycleCard() {
+  portrait.role = "ABCDEF"[("ABCDEF".indexOf(portrait.role) + 1) % 6];
+  paintDossier();
+}
+function cycleTitle() {
+  const list = ["独行侠", "老狐狸", "千面人", "外交家", "信任派", "天选之人"];
+  portrait.title = list[(list.indexOf(portrait.title) + 1) % list.length];
+  paintDossier();
+}
+function savePrint() {
+  const a = document.createElement("a");
+  a.href = $("print").toDataURL();
+  a.download = "ANMA-" + portrait.role + ".png";
+  a.click();
+}
+async function sharePrint() {
+  const blob = await new Promise((resolve) => $("print").toBlob(resolve));
+  const files = [new File([blob], "ANMA.png", { type: "image/png" })];
+  try {
+    if (navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+      return;
+    }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+  }
+  $("printStatus").textContent = en
+    ? "Save the image to share it in your app."
+    : "请保存图片后在应用内分享。";
+}
+async function copyGame(btn) {
+  try {
+    await navigator.clipboard.writeText(publicURL);
+    btn.textContent = en ? "Copied" : "已复制";
+  } catch {
+    $("printStatus").textContent = publicURL;
+  }
+}

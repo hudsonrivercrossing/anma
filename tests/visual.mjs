@@ -66,6 +66,35 @@ try {
     if (!document.querySelector("#dock button:last-child.gold"))
       throw Error("solve");
   });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const key of ["meter", "motion", "card"]) {
+    await page.goto(
+      "https://hudsonrivercrossing.github.io/anma/?studio=" + key,
+    );
+    await page.waitForSelector("#sandbox");
+    if (key === "motion")
+      await page.evaluate(() => {
+        for (let j = 0; j < 10; j++) runScene(j);
+        runScene(5);
+      });
+    if (key === "meter") await page.evaluate(() => setMeter(5));
+    if (key === "card")
+      await page.evaluate(() => {
+        for (let j = 0; j < 6; j++) cycleCard();
+        tall = true;
+        paintDossier();
+        if ($("print").height !== 1920) throw Error("ratio");
+        tall = false;
+        paintDossier();
+      });
+    await page.waitForTimeout(520);
+    await page.screenshot({ path: "visual/" + key + ".png" });
+    assert(
+      await page.evaluate(
+        () => !live && document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

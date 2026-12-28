@@ -42,7 +42,7 @@ function init(o = false) {
   P = seats.map((j) => ({
     k: all.filter((s) => s[j] == T[j]),
     type: order[j],
-    metrics: { ...newCounters(), initial: all.length / 5 },
+    metrics: { ...newCounters(), initial: all.length / letters.length },
     f: [[j, T[j], true]],
     used: 0,
     lock: 0,

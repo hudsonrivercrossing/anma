@@ -147,7 +147,7 @@ function auto(z) {
 }
 function finalize(draft) {
   if (w < 0 || draft.credited === draft.match) return;
-  draft.results = rankMatch(P, w, humans, all.length / 5);
+  draft.results = rankMatch(P, w, humans, all.length / letters.length);
   credit(draft, draft.results);
 }
 function view(z) {
