@@ -220,7 +220,7 @@ async function play(n, d) {
     }
     for (const p of tabs) {
       const btn = p
-        .locator("#dock button")
+        .locator("#dock button:visible")
         .filter({ hasText: /继续|Continue/ });
       assert.equal(await btn.count(), 0);
     }
@@ -270,8 +270,20 @@ async function play(n, d) {
           .click();
       if (st[0] === "draw" || st[0] === "mask") {
         if (g.r === 1 || st[0] === "mask") {
+          const decision = p.locator("#checkDecision");
+          const resume = p.locator("#resumeCheck button");
+          const phase = await p.evaluate(() => live.game.phase);
+          const original = await decision.innerText();
+          assert(await decision.isVisible());
+          assert(await resume.isHidden());
           await p.locator(".foldCheck").click();
-          await p.locator("#resumeCheck button").click();
+          assert(await decision.isHidden());
+          assert(await resume.isVisible());
+          await resume.click();
+          assert(await resume.isHidden());
+          assert(await decision.isVisible());
+          assert.equal(await decision.innerText(), original);
+          assert.deepEqual(await p.evaluate(() => live.game.phase), phase);
           assert.equal(await p.evaluate(() => live.game.step), g.step);
         }
         await p.locator("#dock button").first().click();
