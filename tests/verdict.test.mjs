@@ -137,3 +137,27 @@ test("hidden page holds a private miss and restores its timer", () => {
     win.close();
   }
 });
+test("back before drawing costs nothing and folding a check cannot reroll", () => {
+  const win = setup();
+  try {
+    win.eval("launch()");
+    const doc = win.document;
+    const snapshot = () =>
+      win.eval("JSON.stringify([seed,T,P,r,i,mask,countdown])");
+    const original = snapshot();
+    doc.querySelector("#dock .row button").click();
+    doc.querySelector("#dock .row button").click();
+    assert.equal(snapshot(), original);
+    doc.querySelector("#dock .row button").click();
+    doc.querySelector(".drawConfirm").click();
+    const drawn = snapshot(),
+      card = doc.querySelector(".drawn").textContent;
+    doc.querySelector(".foldCheck").click();
+    assert(doc.querySelector("#checkDecision").hidden);
+    doc.querySelector("#resumeCheck button").click();
+    assert.equal(doc.querySelector(".drawn").textContent, card);
+    assert.equal(snapshot(), drawn);
+  } finally {
+    win.close();
+  }
+});

@@ -382,21 +382,11 @@ function renderOnline() {
     case "turn":
       return turnPanel("sendMove('draw',null)", "netTargets()");
     case "draw":
-      return screen(
-        "<b class=drawn>" +
-          phase.x +
-          "</b> " +
-          roleCode(phase.x) +
-          " 查验谁？" +
-          row(
-            options(v, phase.x)
-              .map((j) => move(tag(j), "check", j))
-              .join(""),
-          ),
-      );
+      return checkTargets(phase.x, (j) => "sendMove('check'," + j + ")");
     case "mask":
-      return screen(
+      return checkDecision(
         maskPrompt("sendMove('mask',false)", "sendMove('mask',true)"),
+        true,
       );
     case "vote":
       return screen(

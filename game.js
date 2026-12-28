@@ -473,11 +473,74 @@ function turnPanel(drawAction, talkAction) {
           ? "密谈已开放，下轮可破案。"
           : "轮到你了") +
       row(
-        B(P[i].k.length == 1 ? "等待" : "查验", drawAction) +
+        (P[i].k.length === 1
+          ? B("等待", drawAction)
+          : B("查验", "confirmCheck()")) +
           B("密谈", talkAction, "", !targets().length) +
           B("破案", "guessing()", "", r < 3 || lock),
       ),
     "turn",
+  );
+}
+function confirmCheck() {
+  screen(
+    pairText(
+      "抽牌后必须完成查验或面具选择。",
+      "After drawing, finish the check or Mask choice.",
+    ) +
+      row(
+        B("返回", "menu()") +
+          B(
+            pairText("抽牌", "Draw"),
+            live ? "sendMove('draw',null)" : "investigate()",
+            "gold drawConfirm",
+          ),
+      ),
+    "checkConfirm",
+  );
+  updateTimer();
+}
+// Only collapse the decision. Never call draw() or advance the server step again.
+function checkDecision(html, isMask = false) {
+  screen(
+    '<div id="checkDecision">' +
+      html +
+      B(
+        pairText("返回推理表", "Back to notebook"),
+        "foldCheck(true)",
+        "foldCheck",
+      ) +
+      '</div><div id="resumeCheck" hidden>' +
+      B(
+        isMask
+          ? pairText("继续选择面具", "Resume Mask choice")
+          : pairText("继续查验", "Resume check"),
+        "foldCheck(false)",
+        "gold",
+      ) +
+      "</div>",
+    "checking",
+  );
+}
+function foldCheck(fold) {
+  $("checkDecision").hidden = fold;
+  $("resumeCheck").hidden = !fold;
+  $(fold ? "resumeCheck" : "checkDecision")
+    .querySelector("button")
+    .focus({ preventScroll: true });
+}
+function checkTargets(x, action) {
+  checkDecision(
+    '<b class="drawn">' +
+      x +
+      "</b> " +
+      roleCode(x) +
+      " 查验谁？" +
+      row(
+        options(v, x)
+          .map((a) => B(tag(a), action(a)))
+          .join(""),
+      ),
   );
 }
 function maskCard() {
@@ -492,21 +555,13 @@ function maskPrompt(keep, swap) {
 }
 function investigate() {
   if (hit())
-    return screen(maskPrompt("resolveMask(false)", "resolveMask(true)"));
+    return checkDecision(
+      maskPrompt("resolveMask(false)", "resolveMask(true)"),
+      true,
+    );
   let x = draw();
   if (!x) return finish();
-  screen(
-    '<b class="drawn">' +
-      x +
-      "</b> " +
-      roleCode(x) +
-      " 查验谁？" +
-      row(
-        options(i, x)
-          .map((a) => B(tag(a), "inspect(" + a + ",'" + x + "')"))
-          .join(""),
-      ),
-  );
+  checkTargets(x, (a) => "inspect(" + a + ",'" + x + "')");
 }
 function resolveMask(take) {
   change(take);

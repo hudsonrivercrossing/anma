@@ -370,6 +370,15 @@ td.n {
 #matrix {
   padding-bottom: 45px;
 }
+#dock button.foldCheck {
+ color:var(--soft);
+ font-size:14px;
+ background:transparent;
+ border:0;
+ width:100%;
+ min-height:44px;
+}
+#resumeCheck button {width:100%}
 #dock .row:has(button:nth-child(6)) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

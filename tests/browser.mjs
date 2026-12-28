@@ -268,9 +268,14 @@ async function play(n, d) {
             exact: true,
           })
           .click();
-      if (st[0] === "draw" || st[0] === "mask")
+      if (st[0] === "draw" || st[0] === "mask") {
+        if (g.r === 1 || st[0] === "mask") {
+          await p.locator(".foldCheck").click();
+          await p.locator("#resumeCheck button").click();
+          assert.equal(await p.evaluate(() => live.game.step), g.step);
+        }
         await p.locator("#dock button").first().click();
-      else if (g.r === 2 && g.i === 0) {
+      } else if (g.r === 2 && g.i === 0) {
         await click("密谈");
         await p.locator("#dock button").first().click();
       } else if (st[1] === 1 && g.r >= 3) {
@@ -279,7 +284,16 @@ async function play(n, d) {
           .locator("#dock button")
           .filter({ hasText: /提交|Submit/ })
           .click();
-      } else await click(st[1] === 1 ? "等待" : "查验");
+      } else if (st[1] === 1) await click("等待");
+      else {
+        await click("查验");
+        if (g.r === 1) {
+          await p.locator("#dock .row button").first().click();
+          assert.equal(await p.evaluate(() => live.game.step), g.step);
+          await click("查验");
+        }
+        await p.locator(".drawConfirm").click();
+      }
     }
     await host.waitForFunction((s) => live.game.step > s, g.step);
   }
@@ -322,7 +336,10 @@ async function practice() {
   await p.locator("#resume").click();
   await p.waitForSelector("#matrix");
   await p.locator("#gear").click();
-  assert.equal(await p.locator(".feedback input[data-pref]:checked").count(), 2);
+  assert.equal(
+    await p.locator(".feedback input[data-pref]:checked").count(),
+    2,
+  );
   assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
   await p.close();
 }
