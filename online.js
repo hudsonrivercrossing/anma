@@ -426,7 +426,11 @@ function exitRoom() {
   location.href = "./";
 }
 function feedbackOptions() {
-  return `<div class="feedback"><label>回合提示音<input type="checkbox" role="switch" ${read("sound") === "1" ? "checked" : ""} onchange="toggleTone(this.checked)"></label><label>回合振动（支持时）<input type="checkbox" role="switch" ${read("haptic") === "1" ? "checked" : ""} onchange="write('haptic',this.checked?1:0);if(this.checked)navigator.vibrate?.(24)"></label></div>`;
+  return `<div class="feedback"><label>回合提示音<input type="checkbox" role="switch" ${read("sound") === "1" ? "checked" : ""} onchange="toggleTone(this.checked)"></label><label>回合振动（支持时）<input type="checkbox" role="switch" ${read("haptic") === "1" ? "checked" : ""} onchange="toggleHaptic(this.checked)"></label></div>`;
+}
+function toggleHaptic(on) {
+  write("haptic", on ? 1 : 0);
+  if (on) navigator.vibrate?.(24);
 }
 function toggleTone(on) {
   write("sound", on ? 1 : 0);
