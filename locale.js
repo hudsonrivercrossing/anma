@@ -64,7 +64,8 @@ const translations = {
   专家: "Expert",
   新建牌局: "Local game",
   玩法: "How to play",
-  菜单: "Menu",
+  设置: "Settings",
+  房间信息: "Room info",
   本地多人: "Pass & play",
   难度: "Difficulty",
   回到首页: "Home",
@@ -540,7 +541,7 @@ function switchLang() {
   en = !en;
   write("lang", en ? "en" : "zh");
   applyLanguage();
-  if ($("pop").classList.contains("drawer") && $("pop").open) settings();
+  if ($("pop").dataset.panel === "settings" && $("pop").open) settings();
 }
 function preferences() {
   return (
@@ -551,7 +552,10 @@ function preferences() {
     B(en ? "English" : "英文", en ? "" : "switchLang()", en ? "on" : "") +
     "</div><p translate=no>" +
     (en ? "Table style" : "牌桌风格") +
-    '</p><div class="row skins"></div>'
+    "</p>" +
+    '<div class="row skins">' +
+    titles.map((s, j) => B(s, "theme(" + j + ")")).join("") +
+    "</div>"
   );
 }
 const codenames = [

@@ -170,19 +170,6 @@ h1 {
   color: var(--bg);
   outline-color: var(--bg);
 }
-#home > button,
-#config button {
-  width: 100%;
-  margin: 5px 0;
-  min-height: 52px;
-}
-#themes {
-  margin: 22px 0 14px;
-}
-#themes button {
-  font-size: 13px;
-  padding: 8px 2px;
-}
 dialog {
   margin: auto auto 0;
   max-height: 88dvh;
@@ -1039,70 +1026,9 @@ html[lang="zh-CN"] .pitch [lang="en"] {
   border-color: var(--edge);
   min-height: 50px;
 }
-.play .secondary button {
-  font-size: 14px;
-  min-height: 46px;
-  color: var(--soft);
-  background: none;
-  border: 0;
-  font-weight: 500;
-}
-.play .secondary {
-  position: relative;
-}
-.secondary:before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  height: 14px;
-  border-left: 1px solid var(--edge);
-}
 .play :is(#resume, #backRoom) {
   color: var(--accent);
   min-height: 44px;
-}
-#pop.drawer {
-  margin: 0 auto 0 0;
-  width: min(88vw, 365px);
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  padding: max(20px, env(safe-area-inset-top)) 20px
-    max(22px, env(safe-area-inset-bottom));
-}
-.drawer > .bar {
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--edge);
-}
-.drawer .nav > button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--edge);
-  border-radius: 0;
-  background: none;
-  min-height: 56px;
-  padding: 0;
-}
-.drawer .nav > button:after {
-  content: "›";
-  float: right;
-  color: var(--accent);
-}
-.drawer #content > p,
-.nav p {
-  color: var(--soft);
-  font-size: 13px;
-  margin-top: 24px;
-}
-.drawer .skins {
-  margin-bottom: 20px;
-  gap: 5px;
-}
-.drawer .skins button {
-  font-size: 13px;
-  padding: 5px 1px;
 }
 #briefing section {
   font-size: 15px;
@@ -1182,17 +1108,6 @@ html[lang="en"] #matrix > small {
 }
 html[lang="en"] #dock .row {
   gap: 4px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #pop.drawer[open] {
-    animation: drawerIn 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-  @keyframes drawerIn {
-    from {
-      transform: translateX(-28px);
-      opacity: 0;
-    }
-  }
 }
 @media (max-height: 680px) {
   #home .fan {
@@ -1313,7 +1228,7 @@ html[lang="zh-CN"] #home .pitch {
   line-height: 1.55;
   letter-spacing: 0;
 }
-#timed {
+:is(#timed, .feedback input) {
   appearance: none;
   position: relative;
   width: 46px;
@@ -1327,10 +1242,10 @@ html[lang="zh-CN"] #home .pitch {
   min-height: 0;
   padding: 0;
 }
-#timed:checked {
+:is(#timed, .feedback input):checked {
   background: var(--accent);
 }
-#timed:before {
+:is(#timed, .feedback input):before {
   content: "";
   position: absolute;
   top: 3px;
@@ -1340,16 +1255,16 @@ html[lang="zh-CN"] #home .pitch {
   border-radius: 50%;
   background: var(--ink);
 }
-#timed:checked:before {
+:is(#timed, .feedback input):checked:before {
   transform: translateX(18px);
   background: var(--bg);
 }
-#timed:focus-visible {
+:is(#timed, .feedback input):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #timed:before {
+  :is(#timed, .feedback input):before {
     transition: transform 160ms ease-out;
   }
   #dock.turn.justArrived {
@@ -1481,5 +1396,123 @@ html[lang="zh-CN"] #home .pitch {
       transform: perspective(240px) rotateY(88deg);
       opacity: 0;
     }
+  }
+}
+
+#gear {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  color: var(--ink);
+}
+#gear svg {
+  transition: transform 160ms ease-out;
+}
+#gear:active svg {
+  transform: rotate(20deg);
+}
+#pop[data-panel="settings"] {
+  padding-top: 14px;
+}
+#pop[data-panel="settings"] > .bar {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 6px;
+}
+.prefs > p {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 16px 0 8px;
+}
+.prefs .row {
+  gap: 5px;
+  background: var(--panel);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+.prefs .row button {
+  padding: 5px 1px;
+  border: 0;
+  min-height: 44px;
+  font-size: 14px;
+  background: transparent;
+}
+.prefs .row button.on {
+  background: var(--accent);
+  color: var(--bg);
+}
+.prefs .skins button {
+  font-size: 13px;
+}
+.feedback {
+  margin-top: 14px;
+}
+.feedback label,
+.roomRanks summary {
+  min-height: 52px;
+  border-bottom: 1px solid var(--edge);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.roomRanks {
+  margin-bottom: 14px;
+}
+.roomRanks summary:after {
+  content: "＋";
+}
+.roomRanks[open] summary:after {
+  content: "−";
+}
+.sheetActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+}
+.sheetActions button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 3px;
+  font-size: 14px;
+}
+.leave {
+  color: var(--bad);
+  background: none;
+}
+#content > .leave {
+  width: 100%;
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pop[data-panel="settings"][open] {
+    animation: riseSheet 200ms cubic-bezier(0.18, 0.8, 0.24, 1);
+  }
+  #pop[open]::backdrop {
+    animation: veilIn 160ms ease-out;
+  }
+  .prefs .row button {
+    transition:
+      background-color 150ms,
+      color 150ms,
+      transform 120ms;
+  }
+  .roomRanks[open] .placing {
+    animation: settle 160ms ease-out;
+  }
+  @keyframes riseSheet {
+    from {
+      transform: translateY(28px);
+      opacity: 0;
+    }
+  }
+  @keyframes veilIn {
+    from {
+      background: transparent;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gear:active svg {
+    transform: none;
   }
 }

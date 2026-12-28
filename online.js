@@ -213,18 +213,17 @@ function roomMenu() {
   popup(
     "房间 " + live.code,
     people() +
+      '<details class="roomRanks"><summary>房间排行</summary>' +
       ladder(live.leaders) +
-      feedbackOptions() +
-      preferences() +
-      row(B("玩法", "rules()") + B("离开房间", "exitRoom()")) +
+      "</details>" +
       "<small>" +
       (live.timed
         ? "自动托管已开。行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。"
         : "自动托管已关。不限时。掉线后全桌会等你回来。") +
-      "主动离开立即托管。房主离线 60 秒后移交。</small>",
+      "主动离开立即托管。房主离线 60 秒后移交。</small>" +
+      B("离开房间", "exitRoom()", "leave"),
+    "room",
   );
-  $("pop").classList.add("drawer");
-  theme(themes.indexOf(document.documentElement.dataset.theme));
 }
 function onlineReview() {
   popup("本局记录", people() + journal(P[v].log));
@@ -427,13 +426,7 @@ function exitRoom() {
   location.href = "./";
 }
 function feedbackOptions() {
-  return (
-    "<label><input type=checkbox " +
-    (read("haptic") === "1" ? "checked" : "") +
-    " onchange=\"write('haptic',this.checked?1:0)\">回合振动（支持时）</label><label><input type=checkbox " +
-    (read("sound") === "1" ? "checked" : "") +
-    ' onchange="toggleTone(this.checked)">回合提示音</label>'
-  );
+  return `<div class="feedback"><label>回合提示音<input type="checkbox" role="switch" ${read("sound") === "1" ? "checked" : ""} onchange="toggleTone(this.checked)"></label><label>回合振动（支持时）<input type="checkbox" role="switch" ${read("haptic") === "1" ? "checked" : ""} onchange="write('haptic',this.checked?1:0);if(this.checked)navigator.vibrate?.(24)"></label></div>`;
 }
 function toggleTone(on) {
   write("sound", on ? 1 : 0);

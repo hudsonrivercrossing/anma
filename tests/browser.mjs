@@ -22,7 +22,12 @@ async function open(href) {
 async function play(n, d) {
   let host = await open(url);
   let tabs = [host];
-  await host.locator("#home .langSwitch").click();
+  assert.equal(await host.locator("#home button:visible").count(), 3);
+  await host.locator("#gear").click();
+  assert.equal(await host.locator(".prefs .skins button").count(), 3);
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "英文", exact: true }).click();
+  await host.locator("#pop > .bar button").click();
   assert.equal(
     await host.evaluate(() => english("还剩 24 种可能，你押中了正确答案。")),
     "You picked the right answer out of 24 possibilities.",
@@ -49,7 +54,11 @@ async function play(n, d) {
   }
   await host.getByText("Seat 1 guessed wrong.").waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
-  await host.locator("#home .langSwitch").click();
+  await host.locator("#gear").click();
+  assert.equal(await host.locator(".prefs .skins button").count(), 3);
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "Chinese", exact: true }).click();
+  await host.locator("#pop > .bar button").click();
   await host.getByText("创建房间", { exact: true }).click();
   assert.equal(await host.locator("#level, #rule").count(), 0);
   assert(await host.locator("#timed").isChecked());
@@ -203,7 +212,34 @@ async function play(n, d) {
   }
   throw Error("too many turns");
 }
+async function practice() {
+  const p = await open(url);
+  await p.setViewportSize({ width: 320, height: 640 });
+  await p.locator("#gear").click();
+  await p.locator(".skins button").nth(1).click();
+  assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
+  await p.locator(".feedback input").last().check();
+  assert(
+    await p.evaluate(
+      () =>
+        document.querySelector("#pop").scrollWidth <=
+        document.querySelector("#pop").clientWidth,
+    ),
+  );
+  await p.locator("#pop > .bar button").click();
+  await p.locator(".practice").click();
+  await p.waitForSelector("#matrix");
+  assert.equal(await p.evaluate(() => H), 1);
+  await p.reload();
+  await p.locator("#resume").click();
+  await p.waitForSelector("#matrix");
+  await p.locator("#gear").click();
+  assert(await p.locator(".feedback input").last().isChecked());
+  assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
+  await p.close();
+}
 try {
+  await practice();
   await Promise.all([play(5, 3), play(2, 3)]);
   assert.deepEqual(errors, []);
 } finally {

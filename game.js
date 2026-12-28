@@ -69,8 +69,7 @@ function cards(a, end = false) {
   );
 }
 const themes = ["casino", "swiss", "noir"],
-  titles = ["午夜牌桌", "瑞士极简", "谍影档案"],
-  names = ["Midnight Casino", "Swiss Logic", "Noir Intelligence"];
+  titles = ["午夜牌桌", "瑞士极简", "谍影档案"];
 
 function read(k) {
   try {
@@ -88,29 +87,21 @@ function theme(n) {
   if (n < 0) n = 0;
   document.documentElement.dataset.theme = themes[n];
   write("theme", themes[n]);
-  $("themeLabel").textContent = names[n];
-  document
-    .querySelectorAll(".skins")
-    .forEach(
-      (el) =>
-        (el.innerHTML = titles
-          .map((s, j) => B(s, "theme(" + j + ")", j == n ? "on" : ""))
-          .join("")),
-    );
+  document.querySelectorAll(".skins button").forEach((button, j) => {
+    button.classList.toggle("on", j === n);
+    button.setAttribute("aria-pressed", String(j === n));
+  });
 }
 function closePop() {
   $("pop").close();
 }
 function popup(title, html = "", part = "") {
-  $("pop").classList.remove("drawer");
+  $("pop").dataset.panel = part;
   $("titlebar").textContent = title;
   $("content").innerHTML = html;
-  for (let id of ["config", "guide"]) $(id).hidden = part != id;
+  $("guide").hidden = part !== "guide";
   if (!$("pop").open) $("pop").showModal();
   $("pop").scrollTop = 0;
-}
-function setup() {
-  popup("新建牌局", "", "config");
 }
 function rules() {
   briefing();
@@ -118,17 +109,25 @@ function rules() {
 }
 let live = null;
 function settings() {
-  if (live) return roomMenu();
-  popup(
-    "菜单",
-    '<div class="nav">' +
+  const playing = $("home").hidden && !$("board").hidden;
+  const actions = playing
+    ? '<div class="sheetActions">' +
+      (live?.game ? B("房间信息", "roomMenu()") : "") +
       B("玩法", "rules()") +
-      B("本地多人", "setup()") +
-      ($("home").hidden ? B("回到首页", "location.reload()") : "") +
+      (live
+        ? B("离开房间", "exitRoom()", "leave")
+        : B("回到首页", "location.reload()")) +
+      "</div>"
+    : "";
+  popup(
+    "设置",
+    '<div class="prefs">' +
       preferences() +
+      feedbackOptions() +
+      actions +
       "</div>",
+    "settings",
   );
-  $("pop").classList.add("drawer");
   theme(themes.indexOf(document.documentElement.dataset.theme));
 }
 function historyView() {
@@ -207,12 +206,11 @@ function restore() {
   stats = [0, 0, 0, 0, 0];
   old = false;
   w = -1;
-  $("hum").value = H;
   enter();
   if (o.inv) ask(...o.inv);
   else loop();
 }
-function launch(n) {
+function launch() {
   if (
     read("state") &&
     !confirm(
@@ -223,14 +221,13 @@ function launch(n) {
   )
     return;
   localRoom = { match: 0 };
-  if (n) $("hum").value = n;
   start();
 }
 function start() {
   startedAt = Date.now();
   lastEvidence.clear();
   seed = Date.now() >>> 0;
-  H = +$("hum").value;
+  H = 1;
   mode(3);
   init();
   enter();
@@ -315,7 +312,10 @@ function screen(s, stage = "action") {
   grid();
   scrollTo(0, 0);
   let m = $("matrix");
-  if (newTurn) $("dock").classList.add("justArrived");
+  if (newTurn) {
+    $("dock").classList.add("justArrived");
+    if (!live && typeof cue === "function") cue();
+  }
   if (entering) m.classList.add("entering");
   m.onclick = (e) => {
     let cell = e.target.closest("td,th");
@@ -627,7 +627,7 @@ function submitAnswer() {
   if (w >= 0) finish();
   else screen("猜错了。下轮不能破案。" + row(B("继续", "finish()")));
 }
-$("themes").classList.add("skins");
+
 theme(
   themes.indexOf(
     new URLSearchParams(location.search).get("theme") || read("theme"),

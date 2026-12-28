@@ -4,10 +4,31 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · 午夜列车</title
-  ><link rel="stylesheet" href="style.css?v=20" />
+  ><link rel="stylesheet" href="style.css?v=21" />
   <body>
     <header>
-      <button onclick="settings()" aria-label="菜单">☰</button
+      <button
+        id="gear"
+        onclick="settings()"
+        aria-label="设置"
+        aria-haspopup="dialog"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          width="22"
+          height="22"
+        >
+          <path
+            d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9.2 2.3 1.9 1.9-2 3.5-2.6-.6-2 1.2L14 21h-4l-.7-3-2-1.2-2.6.6-2-3.5L4.6 12l.2-2.3-2-1.9 2-3.5 2.5 1.2 2-.9Z"
+            transform="translate(0 .6)"
+          />
+          <circle cx="12" cy="12" r="3.5" />
+        </svg></button
       ><b id="badge">暗码</b
       ><button onclick="historyView()" id="historyBtn">玩法</button>
     </header>
@@ -35,34 +56,15 @@
           ><button onclick="netForm(false)">加入房间</button>
         </div>
         <button class="practice" onclick="launch(1)">单人练习</button>
-        <div class="row secondary">
-          <button onclick="setup()">本地多人</button
-          ><button class="langSwitch" onclick="switchLang()">切换语言</button>
-        </div>
       </div>
-      <p id="themeLabel" class="sub" hidden></p>
-      <div id="themes" hidden></div>
     </main>
     <div id="network" hidden role="status"></div>
     <div id="board" hidden></div>
-    <dialog id="pop">
+    <dialog id="pop" aria-labelledby="titlebar">
       <div class="bar">
         <b id="titlebar"></b><button onclick="closePop()">关闭</button>
       </div>
       <div id="content"></div>
-      <div id="config" hidden>
-        <label
-          >真人席位
-          <select id="hum">
-            <option value="1">1 人 + 4 Bot</option>
-            <option value="2">2 人 + 3 Bot</option>
-            <option value="3">3 人 + 2 Bot</option>
-            <option value="4">4 人 + 1 Bot</option>
-            <option value="5">5 人</option>
-          </select></label
-        >
-        <button class="gold" onclick="launch(0)">开始游戏</button>
-      </div>
       <article id="guide" hidden>
         <div id="briefing" translate="no"></div>
       </article>
@@ -71,11 +73,11 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/results.js?v=20"></script>
-    <script src="results-ui.js?v=20"></script>
-    <script src="engine/core.js?v=20"></script>
-    <script src="game.js?v=20"></script>
-    <script src="locale.js?v=20"></script>
-    <script src="online.js?v=20"></script>
+    <script src="engine/results.js?v=21"></script>
+    <script src="results-ui.js?v=21"></script>
+    <script src="engine/core.js?v=21"></script>
+    <script src="game.js?v=21"></script>
+    <script src="locale.js?v=21"></script>
+    <script src="online.js?v=21"></script>
   </body>
 </html>
