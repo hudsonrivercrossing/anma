@@ -464,17 +464,15 @@ function menu() {
     "turn",
   );
 }
+function maskPrompt(keep, swap) {
+  return (
+    "<b>◇ 面具 · 现在换身份吗？</b><p>盲换会把你的身份与桌上的暗牌交换。面具仅限本次使用，选完即结束行动。</p><small>其他人只知道你抽到了面具。</small>" +
+    row(B("不换身份", keep) + B("盲换身份", swap))
+  );
+}
 function investigate() {
   if (hit())
-    return screen(
-      "<h3>◇　THE MASK　面具</h3>你可以保留 " +
-        T[i] +
-        "，或与桌上唯一暗牌盲换。两种选择都会结束行动，其他人只知道你抽到了面具。" +
-        row(
-          B("保留身份", "resolveMask(false)") +
-            B("盲换身份", "resolveMask(true)", "gold"),
-        ),
-    );
+    return screen(maskPrompt("resolveMask(false)", "resolveMask(true)"));
   let x = draw();
   if (!x) return finish();
   screen(

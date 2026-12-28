@@ -108,8 +108,11 @@ const translations = {
   或与桌上唯一暗牌盲换: "or swap blindly with the hidden card",
   两种选择都会结束行动: "Either ends your turn",
   其他人只知道你抽到了面具: "only the draw is public",
-  保留身份: "Keep",
-  盲换身份: "Swap",
+  不换身份: "Keep my role",
+  "现在换身份吗？": "Switch roles now?",
+  "盲换会把你的身份与桌上的暗牌交换。面具仅限本次使用，选完即结束行动。":
+    "Swap your role for the hidden card without seeing it first. You can’t save the Mask for later. Either choice ends your turn.",
+  盲换身份: "Blind swap",
   查验谁持有这张牌: "Who holds this card",
   你的身份为: "Your role is",
   选择已锁定: "Decision locked",
@@ -199,7 +202,7 @@ const translations = {
   查验: "Check",
   查验谁: "Check whom",
   保留或盲换都会结束行动: "Keeping or swapping ends your turn",
-  保留: "Keep",
+  保留: "Kept role",
   盲换: "Blind swap",
   双合作最多收到: "Both share, you get up to",
   单方背叛者最多收到: "A lone betrayer gets up to",
@@ -619,7 +622,7 @@ function briefing() {
         ],
         [
           "Hidden roles and the Mask",
-          "Classic uses A–E. Hard I adds F, Hard II adds F and G. Extra roles stay hidden but may be drawn for checks. Expert uses A–F. Starting in round two, one of the first six ordinary checks across the table may draw the only Mask. Forced checks do not count. Keep your role or blindly swap with the hidden one. Both end your turn. Only the draw is public. Orange marks older evidence. Previous wrong guesses may become possible again.",
+          "Classic uses A–E. Hard I adds F, Hard II adds F and G. Extra roles stay hidden but may be drawn for checks. Expert uses A–F. Starting in round two, one of the first six ordinary checks across the table may draw the only Mask. Forced checks do not count. You cannot save the Mask for later. Keep your role or blindly swap with the hidden one. Both end your turn. Only the draw is public. Orange marks older evidence. Previous wrong guesses may become possible again.",
         ],
         [
           "Rooms and scoring",
@@ -657,7 +660,7 @@ function briefing() {
         ],
         [
           "暗牌和面具怎么玩？",
-          "经典用 A–E，困难 I 加 F，困难 II 加 F、G。多余的牌暗置，查验可能抽到它们。专家用 A–F。第二轮起，全桌前六次普通查验中随机一次抽到面具，最多一次，强制查验不计。保留或与暗牌盲换都会结束行动。只公开谁抽到了面具。橙色表示旧证据，之前猜错的排列可能重新成立。",
+          "经典用 A–E，困难 I 加 F，困难 II 加 F、G。多余的牌暗置，查验可能抽到它们。专家用 A–F。第二轮起，全桌前六次普通查验中随机一次抽到面具，最多一次，强制查验不计。面具不能留到以后。现在选择不换身份，或与暗牌盲换，选完即结束行动。只公开谁抽到了面具。橙色表示旧证据，之前猜错的排列可能重新成立。",
         ],
         [
           "联机和房间有效期",

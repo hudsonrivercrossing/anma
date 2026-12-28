@@ -346,8 +346,7 @@ function renderOnline() {
       );
     case "mask":
       return screen(
-        "◇ 面具 · 保留或盲换都会结束行动" +
-          row(move("保留", "mask", false) + move("盲换", "mask", true)),
+        maskPrompt("sendMove('mask',false)", "sendMove('mask',true)"),
       );
     case "vote":
       return screen(
