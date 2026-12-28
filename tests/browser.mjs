@@ -309,13 +309,20 @@ async function practice() {
   );
   await p.locator("#pop > .bar button").click();
   await p.locator(".practice").click();
+  await p.locator("#coach").waitFor();
+  await p.locator("#gear").click();
+  await p.locator("#hintToggle").uncheck();
+  assert.equal(await p.locator("#coach").count(), 0);
+  await p.locator(".resetTips").click();
+  assert(await p.locator("#hintToggle").isChecked());
+  await p.locator("#pop > .bar button").click();
   await p.waitForSelector("#matrix");
   assert.equal(await p.evaluate(() => H), 1);
   await p.reload();
   await p.locator("#resume").click();
   await p.waitForSelector("#matrix");
   await p.locator("#gear").click();
-  assert.equal(await p.locator(".feedback input:checked").count(), 2);
+  assert.equal(await p.locator(".feedback input[data-pref]:checked").count(), 2);
   assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
   await p.close();
 }
