@@ -22,3 +22,14 @@ jobs:
           retention-days: 2
       - run: node tests/browser.mjs
         if: success() || failure()
+  share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: node tests/mobile-share.mjs

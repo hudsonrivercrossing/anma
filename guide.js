@@ -107,7 +107,7 @@ function drawLesson() {
     k = s.step;
   const t = (z, e) => (en ? e : z);
   const persons = en
-    ? ["You", "Mai", "Luo", "Yu", "Andy"]
+    ? ["You", "Max", "Iris", "Leo", "Cole"]
     : ["你", "小麦", "阿洛", "小雨", "安迪"];
   const titles = [
     t("00:05 · 午夜列车", "00:05 · The Night Express"),
@@ -251,19 +251,19 @@ function drawLesson() {
   if (k === 2) {
     lead = t(
       "小麦靠过来问：“交换线索吗？”从这轮起，你可以发起密谈。双方秘密选择，提交后锁定。",
-      "Mai leans in. “Trade clues?” Whispers are now open. Choose in secret. Both decisions lock before the reveal.",
+      "Max leans in. “Trade clues?” Whispers are now open. Choose in secret. Both decisions lock before the reveal.",
     );
     const share = t("合作", "Share"),
       betray = t("背叛", "Betray");
     if (s.share === null) {
       visual =
         "<small>" +
-        t("你邀请了小麦", "You invited Mai") +
+        t("你邀请了小麦", "You invited Max") +
         "</small>" +
         row(action(share, "share=true") + action(betray, "share=false"));
       note = t(
         "合作会交出已有线索。背叛会扣下线索。你猜小麦会怎么选？",
-        "Share to send recorded clues. Betray to hold them back. What will Mai do?",
+        "Share to send recorded clues. Betray to hold them back. What will Max do?",
       );
     } else {
       done = true;
@@ -293,7 +293,7 @@ function drawLesson() {
       else
         note = answer(
           (s.partner
-            ? t("收到 · 阿洛 = E 苍鹰", "Received · Luo = E Eagle")
+            ? t("收到 · 阿洛 = E 苍鹰", "Received · Iris = E Eagle")
             : t("没有收到线索", "No clues received")) +
             "<br>" +
             (s.share
@@ -312,7 +312,7 @@ function drawLesson() {
       visual += action(
         t(
           "如果小麦" + (s.partner ? "背叛" : "合作") + "呢？",
-          "What if Mai " + (s.partner ? "betrayed" : "shared") + "?",
+          "What if Max " + (s.partner ? "betrayed" : "shared") + "?",
         ),
         "partner=!lesson.partner",
         "repeat",
@@ -358,7 +358,7 @@ function drawLesson() {
       safe = s.result === "checked" || s.result === "waited";
     lead = t(
       "第 3 轮起就能破案。几轮后，暗牌已确定，只差小麦和小雨。已知身份自动填好。",
-      "Solve from round three. You’ve deduced the hidden card. Known roles fill in, leaving Mai and Yu.",
+      "Solve from round three. You’ve deduced the hidden card. Known roles fill in, leaving Max and Leo.",
     );
     visual =
       "<small>" +
@@ -403,7 +403,7 @@ function drawLesson() {
         "<small>" +
         t(
           "小麦是谁？选定后，另一张归小雨。",
-          "Who is Mai? Yu gets the other role.",
+          "Who is Max? Leo gets the other role.",
         ) +
         "</small>" +
         row(
@@ -412,7 +412,7 @@ function drawLesson() {
             .join(""),
         );
       visual += action(
-        t("先查验小麦", "Check Mai first"),
+        t("先查验小麦", "Check Max first"),
         'pick="D";lesson.result="checked"',
         "repeat",
       );
@@ -424,8 +424,8 @@ function drawLesson() {
       if (safe)
         note = answer(
           s.result === "waited"
-            ? t("排除错误答案 · 小麦 = D", "By elimination · Mai = D")
-            : t("查验确认 · 小麦 = D", "Confirmed · Mai = D"),
+            ? t("排除错误答案 · 小麦 = D", "By elimination · Max = D")
+            : t("查验确认 · 小麦 = D", "Confirmed · Max = D"),
           t(
             "又轮到你了。现在可以破案。",
             "It’s your turn again. You can solve now.",

@@ -437,3 +437,11 @@ if (
   !$("pop").open
 )
   sampleReplay();
+if (
+  new URLSearchParams(location.search).get("verdict") === "1" &&
+  !roomId &&
+  !studio &&
+  !demoChoice &&
+  !$("pop").open
+)
+  previewVerdict();

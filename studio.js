@@ -142,7 +142,7 @@ function runScene(j) {
   lastScene = j;
   mode(3);
   const names = en
-    ? ["You", "Mai", "Luo", "Yu", "Andy"]
+    ? ["You", "Max", "Iris", "Leo", "Cole"]
     : ["你", "小麦", "阿洛", "小雨", "安迪"];
   const facts = [
     [[1, "C", 1]],
@@ -187,7 +187,7 @@ function runScene(j) {
     ["合作 · 背叛", "Share · Betray"],
     ["", ""],
     ["", ""],
-    ["小雨抽到了面具", "Yu drew the Mask"],
+    ["小雨抽到了面具", "Leo drew the Mask"],
     ["真相已锁定", "Solution found"],
     ["背叛 · 合作", "Betray · Share"],
     ["身份已泄露", "Identity leaked"],

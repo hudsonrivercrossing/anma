@@ -133,6 +133,10 @@ function connect(o) {
         updateSettingsNotice();
       else closePop();
     }
+    if (d.game) {
+      w = d.game.w;
+    }
+    onlineVerdict(previous, d);
     renderOnline();
     updateTimer();
   };
@@ -454,6 +458,7 @@ function cue(kind = "turn") {
     share: [820, 16],
     betray: [245, [30, 55, 30]],
     clue: [540, 12],
+    miss: [215, [25, 55, 25]],
     solve: [960, [18, 45, 32]],
   }[kind];
   if (read("haptic") === "1") vibrateOnce(pattern);

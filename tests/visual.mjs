@@ -56,8 +56,8 @@ try {
     P[0].k = P[0].k.filter((s) => s[2] === "D" && s[4] === "F");
     turnPanel("void 0", "void 0");
     if (
-      !document.querySelector(".intelFlash")?.textContent.includes("Andy") ||
-      !$("dispatch").textContent.includes("Luo")
+      !document.querySelector(".intelFlash")?.textContent.includes("Cole") ||
+      !$("dispatch").textContent.includes("Iris")
     )
       throw Error("leaks");
     aux = false;
@@ -193,6 +193,26 @@ try {
       fullPage: true,
     });
   }
+  await page.goto("https://hudsonrivercrossing.github.io/anma/?verdict=1");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    if (en) switchLang();
+    theme(0);
+    previewVerdict();
+    tryVerdict(0);
+  });
+  for (const kind of ["miss", "end", "success"]) {
+    if (kind === "success") await page.evaluate(() => tryVerdict(1));
+    await page.waitForSelector('#verdict[data-kind="' + kind + '"]');
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: "visual/verdict-" + kind + ".png" });
+    await page.locator("#verdict button").click();
+  }
+  await page.goto("https://hudsonrivercrossing.github.io/anma/");
+  await page.evaluate(() => {
+    if (!en) switchLang();
+  });
+  await page.screenshot({ path: "visual/brand.png" });
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

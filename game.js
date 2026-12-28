@@ -238,6 +238,7 @@ function launch() {
   start();
 }
 function start() {
+  clearVerdict();
   startedAt = Date.now();
   previousHands.clear();
   lastEvidence.clear();
@@ -641,6 +642,7 @@ function submitAnswer() {
   if (live) return sendMove("solve", picks.join(""));
   if (!P[i].k.includes(picks.join(""))) return;
   solve(picks.join(""));
+  if (H === 1 && w < 0) missVerdict();
   if (H === 1 || w >= 0) finish();
   else screen("猜错了。下轮不能破案。" + row(B("继续", "finish()")));
 }

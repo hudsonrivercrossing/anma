@@ -45,13 +45,13 @@ async function play(n, d) {
     );
   };
   await guideClick("Start walkthrough");
-  await guideClick(n === 5 ? "Andy" : "Yu");
+  await guideClick(n === 5 ? "Cole" : "Leo");
   await host
     .getByText(n === 5 ? "24 left" : "96 left", { exact: true })
     .waitFor();
   await guideClick("Next");
   await guideClick(n === 5 ? "Betray" : "Share");
-  await guideClick("What if Mai betrayed?");
+  await guideClick("What if Max betrayed?");
   await guideClick("Next");
   await guideClick(n === 5 ? "Blind swap" : "Keep my role");
   await guideClick("Next");
@@ -60,7 +60,7 @@ async function play(n, d) {
     await guideClick("Submit guess");
     await host.getByText("Seat 1 guessed wrong.").waitFor();
     await guideClick("Next turn · Wait");
-  } else await guideClick("Check Mai first");
+  } else await guideClick("Check Max first");
   await guideClick("Submit guess");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
@@ -302,7 +302,7 @@ try {
   await demo.waitForSelector("#dispatch strong");
   assert.match(
     await demo.locator("#dispatch strong").innerText(),
-    /Andy.*苍鹰/,
+    /安迪.*苍鹰/,
   );
   await demo.locator("#dock button").nth(1).click();
   assert.equal(await demo.locator(".choices b").count(), 2);

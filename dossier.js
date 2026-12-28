@@ -64,7 +64,7 @@ function paintDossier() {
     ) +
     row(
       B(t("保存图片", "Save PNG"), "savePrint()") +
-        B(t("分享", "Share"), "sharePrint()", "gold"),
+        B(t("分享", "Share"), "sharePrint()", "gold nativeShare", true),
     ) +
     '<button onclick="copyGame(this)">' +
     t("复制游戏链接", "Copy game link") +
@@ -220,7 +220,7 @@ function paintDossier() {
     ctx.fill();
   }
   textAt(
-    t("暗码   /   扫码开局", "ANMA   /   SCAN TO PLAY"),
+    t("暗码   /   扫码开局", "THE SIXTH NAME   /   SCAN TO PLAY"),
     76,
     h - 134,
     34,
@@ -243,6 +243,14 @@ function paintDossier() {
     ctx.drawImage(qr, 850, h - 202);
   }
   if (d.sample) textAt(t("示例", "SAMPLE"), 148, 222, 30, "Arial", accent);
+  // Prepare the file before the tap to keep native share inside user activation.
+  c.toBlob((blob) => {
+    if (c !== $("print")) return;
+    const button = $("printroom").querySelector(".nativeShare");
+    if (blob && typeof File === "function")
+      c.shareFile = new File([blob], "ANMA.png", { type: "image/png" });
+    button.disabled = false;
+  }, "image/png");
 }
 function cycleCard() {
   portrait.role = "ABCDEF"[("ABCDEF".indexOf(portrait.role) + 1) % 6];
@@ -262,16 +270,17 @@ function savePrint() {
   a.click();
 }
 async function sharePrint() {
-  const blob = await new Promise((resolve) => $("print").toBlob(resolve));
-  const files = [new File([blob], "ANMA.png", { type: "image/png" })];
+  const canvas = $("print");
+  const files = [canvas.shareFile];
   try {
-    if (navigator.canShare?.({ files })) {
+    if (files[0] && navigator.share && navigator.canShare?.({ files })) {
       await navigator.share({ files });
       return;
     }
   } catch (e) {
     if (e.name === "AbortError") return;
   }
+  if (canvas !== $("print")) return;
   $("printStatus").textContent = en
     ? "Save the image to share it in your app."
     : "请保存图片后在应用内分享。";

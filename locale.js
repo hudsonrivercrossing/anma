@@ -531,7 +531,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · Night Express" : "暗码 · 午夜列车";
+  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 午夜列车";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")
@@ -571,11 +571,11 @@ const codenames = [
   ["壁虎", "Gecko"],
 ];
 const agents = [
-  ["阿岚", "Lan"],
-  ["小麦", "Mai"],
-  ["阿洛", "Luo"],
-  ["小雨", "Yu"],
-  ["安迪", "Andy"],
+  ["阿岚", "Eve"],
+  ["小麦", "Max"],
+  ["阿洛", "Iris"],
+  ["小雨", "Leo"],
+  ["安迪", "Cole"],
 ];
 function alias(x) {
   return codenames[x?.charCodeAt(0) - 65]?.[+en] || "";
@@ -588,7 +588,9 @@ function roleCode(x) {
 function person(j) {
   return (
     (typeof previewStyle !== "undefined" && previewStyle
-      ? ["United", "Mai", "Luo", "Yu", "Andy"][j]
+      ? j === 0
+        ? "United"
+        : agents[j][+en]
       : null) ||
     live?.players[j]?.nick ||
     (j === 0 && H === 1 ? (en ? "You" : "你") : agents[j][+en])

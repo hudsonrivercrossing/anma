@@ -11,6 +11,7 @@ function finishLocal() {
   localRoom.match++;
   const rows = rankMatch(P, w, H, all.length / letters.length);
   credit(localRoom, rows);
+  endVerdict(w, H === 1 ? 0 : -1);
   showResults(rows, localRoom.leaders, Date.now() - startedAt);
 }
 function showResults(rows, leaders = [], elapsed) {
@@ -23,6 +24,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="bar"><small>R${r}</small><small>${elapsed ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""}</small></div>
+ ${missedAtEnd ? '<div class="verdictNote">' + pairText("你提交的答案有误", "Your guess was incorrect") + "</div>" : ""}
  <h2>${titleName(w)} 破案成功</h2>
  ${cards(w, true)}
  <div class=bar><small>${rows[0].left > 1 ? "从 " + rows[0].left + " 种可能中猜中" : "锁定唯一答案"}</small><small>${hidden ? "隐藏牌　" + letters.filter((x) => !T.includes(x)).join(" · ") : ""}</small></div>
