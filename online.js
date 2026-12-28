@@ -118,19 +118,10 @@ function connect(o) {
     if (d.game && d.players.every((p) => p.online || p.out))
       $("network").hidden = true;
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
-    if (
-      d.game?.w >= 0 &&
-      lastKey === key &&
-      d.host === previous?.host &&
-      document.querySelector(".guestRoom")
-    ) {
-      const ranks = document.querySelector(".guestRoom details");
-      const open = ranks.open,
-        y = window.scrollY;
-      guestRoom();
-      document.querySelector(".guestRoom details").open = open;
-      scrollTo(0, y);
-      return;
+    if (d.game?.w >= 0 && d.players[v].ready) {
+      lastKey = key;
+      if (!document.querySelector(".guestRoom")) closePop();
+      return guestRoom();
     }
     if (d.game && lastKey === key && d.host === previous?.host) {
       if (d.game.w >= 0 && $("standings")) {
@@ -246,20 +237,26 @@ function people() {
     .join("");
 }
 function guestRoom() {
-  if (!live?.game || live.game.w < 0 || live.host === v) return;
+  const t = pairText;
+  const roster = live.players.flatMap((p, j) => (p.out ? [] : [j]));
+  const ready = roster.filter(
+    (j) => live.players[j].online && live.players[j].ready,
+  ).length;
+  const host = live.host === v;
+  const old = document.querySelector(".guestRoom details");
   $("board").innerHTML =
-    '<section class="guestRoom"><div class="bar"><h2>房间 ' +
-    live.code +
-    "</h2>" +
-    B("离开房间", "exitRoom()", "leave") +
-    "</div>" +
-    people() +
-    '<details class="roomRanks"><summary>房间排行</summary>' +
-    ladder(live.leaders) +
-    '</details></section><div class="dock"><div class="pending">等待房主开局</div>' +
-    B("返回结果", "renderOnline()") +
-    "</div>";
-  scrollTo(0, 0);
+    `<section class="guestRoom"><small>${t("房间", "Room")} · ${live.code}</small>
+  <h2>${t("等待准备", "Waiting room")} · ${ready}/${roster.length}</h2>
+  ${roster
+    .map((j) => {
+      const p = live.players[j];
+      return `<div class="bar seat"><strong>${tag(j)} ${j === live.host ? t("· 房主", "· Host") : ""}</strong><span>${!p.online ? t("离线", "Offline") : p.ready ? t("已准备", "Ready") : t("查看结算", "Viewing results")}</span></div>`;
+    })
+    .join("")}
+  ${roster.length < 5 ? `<p>${t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
+  <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room ranking")}</summary>${ladder(live.leaders)}</details></section>
+  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(t("开始游戏", "Start game"), "sendMove('start')", "gold", ready !== roster.length) : "<span>" + t("等待房主开局", "Waiting for host") + "</span>"))}</div>`;
+  if (!old) scrollTo(0, 0);
 }
 function roomMenu() {
   popup(
@@ -352,6 +349,7 @@ function renderOnline() {
   mask = g.mask;
   P = g.publicSeats.map((s, j) => (j === v ? { ...s, ...g.mine } : s));
   T = g.answer || seats.map((j) => (j === v ? g.identity : "?")).join("");
+  if (w >= 0 && live.players[v].ready) return guestRoom();
   if (w >= 0 && live.results)
     return showResults(live.results, live.leaders, live.elapsed);
   if (w >= 0) {
@@ -368,9 +366,7 @@ function renderOnline() {
       people() +
       row(
         B("本局记录", "onlineReview()") +
-          (v === live.host
-            ? B("再来一局", "sendMove('start')", "gold")
-            : "等待房主开局"),
+          B("再来一局", "sendMove('ready')", "gold"),
       );
     return;
   }

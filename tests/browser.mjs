@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const url = "https://hudsonrivercrossing.github.io/anma/";
+const url =
+  process.env.TEST_URL || "https://hudsonrivercrossing.github.io/anma/";
 const browser = await chromium.launch();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const errors = [];
@@ -160,19 +161,22 @@ async function play(n, d) {
         assert(
           await p.evaluate(() => document.documentElement.scrollWidth <= 390),
         );
-        await p.locator(".shareEntry").click();
-        assert(await p.locator("#print").isVisible());
-        assert(
-          await p.evaluate(
-            () =>
-              portrait.story &&
-              !/\d/.test($("print").getAttribute("aria-label")) &&
-              portrait.role === T[v] &&
-              !portrait.sample &&
-              !$("printroom").textContent.includes(live.code),
-          ),
-        );
-        await p.locator("#pop > .bar button").click();
+        assert.equal(await p.locator(".ticketShare").count(), 3);
+        for (let j = 0; j < 3; j++) {
+          await p.locator(".ticketIndex button").nth(j).tap();
+          await p.waitForTimeout(460);
+          await p.locator(".ticketFlip canvas").nth(j).tap();
+          await p.locator(".ticketShare").nth(j).tap();
+          assert(
+            await p.evaluate(
+              (j) =>
+                $("print").toDataURL() ===
+                document.querySelectorAll(".ticketRail canvas")[j].toDataURL(),
+              j,
+            ),
+          );
+          await p.locator("#pop > .bar button").click();
+        }
         await p.locator(".tabs button").nth(2).click();
         await p.locator("#caseRange").waitFor();
         assert(
@@ -199,15 +203,31 @@ async function play(n, d) {
         }
       }
       const guest = tabs.find((p) => p !== host);
-      await guest.locator(".dock button").first().click();
-      await guest.locator(".guestRoom").waitFor();
-      assert(await host.locator("#standings").isVisible());
-      await guest.locator(".dock button").click();
-      await guest.locator("#standings").waitFor();
       const scores = await host.locator("#standings").innerText();
+      await guest.locator(".dock .gold").click();
+      await guest.locator(".guestRoom").waitFor();
+      await guest.reload();
+      await guest.locator(".guestRoom").waitFor();
       await host.reload();
       await host.locator(".tabs button").nth(1).click();
       assert.equal(await host.locator("#standings").innerText(), scores);
+      await host.locator(".dock .gold").click();
+      await host.locator(".guestRoom").waitFor();
+      if (n > 2) {
+        assert(await host.locator(".dock .gold").isDisabled());
+        await host.evaluate(() => sendMove("start"));
+        await host.waitForFunction(() => !busy && live.game.w >= 0);
+        for (const other of tabs.filter((p) => p !== host && p !== guest))
+          await other.locator(".dock .gold").click();
+      }
+      await host.locator(".dock .gold").click();
+      for (const p of tabs)
+        await p.waitForFunction(
+          () =>
+            live.match === 2 &&
+            live.game.w < 0 &&
+            live.players.every((x) => !x.ready),
+        );
       console.log(
         "PASSED",
         n,

@@ -90,8 +90,13 @@ function paintDossier() {
   if (key)
     (restore || root.querySelector("summary")).focus({ preventScroll: true });
   $("pop").scrollTop = y;
-  const c = $("print"),
-    ctx = c.getContext("2d"),
+  const c = $("print");
+  drawTicket(c, d, tall, edition);
+  prepareShare(c);
+}
+function drawTicket(c, d, tall, edition) {
+  const t = (a, b) => (en ? b : a);
+  const ctx = c.getContext("2d"),
     h = c.height;
   c.setAttribute(
     "aria-label",
@@ -133,10 +138,12 @@ function paintDossier() {
   }
   textAt("ANMA", 76, 121, 58, "Georgia", ink, "left");
   textAt(
-    d.story
-      ? t("午夜列车   /   车厢逸闻", "NIGHT EXPRESS   /   FIELD NOTES")
-      : t("午夜列车   /   私人档案", "NIGHT EXPRESS   /   PRIVATE FILE"),
-    1004,
+    d.score
+      ? t("午夜列车   /   本局战绩", "NIGHT EXPRESS   /   SCORE")
+      : d.story
+        ? t("午夜列车   /   车厢逸闻", "NIGHT EXPRESS   /   FIELD NOTES")
+        : t("午夜列车   /   私人档案", "NIGHT EXPRESS   /   PRIVATE FILE"),
+    d.sample ? 1004 : 810,
     114,
     29,
     "Arial",
@@ -144,7 +151,32 @@ function paintDossier() {
     "right",
   );
   rect(76, 151, 928, 3);
-  if (d.story) {
+  if (d.score) {
+    textAt(t("本局排名", "FINAL RANK"), 540, 305, 44, "Arial", accent);
+    textAt("#" + d.rank, 540, 685, 390);
+    textAt(
+      d.win
+        ? t("破案成功", "CASE SOLVED")
+        : t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
+      540,
+      810,
+      64,
+    );
+    rect(110, 878, 860, 12, ink);
+    rect(110, 878, (860 * d.progress) / 100, 12, accent);
+    textAt(
+      t("第 " + d.round + " 轮", "Round " + d.round) +
+        "     /     " +
+        d.duration,
+      540,
+      1025,
+      52,
+    );
+    c.setAttribute(
+      "aria-label",
+      "#" + d.rank + " · " + d.progress + "% · " + d.duration,
+    );
+  } else if (d.story) {
     const scene = d.choices[d.scene];
     const [headline, ...body] = scene[en ? 2 : 1];
     ticketArt(ctx, h, [paper, ink, accent], scenesByEvent.indexOf(scene));
@@ -188,7 +220,8 @@ function paintDossier() {
       ctx.fillStyle = color;
       ctx.fill(new Path2D(path));
     };
-    fill(paths[d.role], ink);
+    if (paths[d.role]) fill(paths[d.role], ink);
+    else textAt(d.role, 0, 80, 200);
     if ("BDF".includes(d.role)) {
       for (const side of [-1, 1]) {
         ctx.save();
@@ -268,6 +301,8 @@ function paintDossier() {
     ctx.drawImage(qr, 850, h - 202);
   }
   if (d.sample) textAt(t("示例", "SAMPLE"), 148, 222, 30, "Arial", accent);
+}
+function prepareShare(c) {
   // Prepare the file before the tap to keep native share inside user activation.
   c.toBlob((blob) => {
     if (c !== $("print")) return;

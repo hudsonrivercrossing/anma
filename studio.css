@@ -317,3 +317,121 @@
     }
   }
 }
+.recapTitle {
+  margin: 6px 0 12px;
+}
+.ticketRail {
+  --width: min(86%, 360px, 45dvh);
+  display: flex;
+  position: relative;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-block: 4px;
+}
+.ticketRail::-webkit-scrollbar {
+  display: none;
+}
+.ticketSlide {
+  flex: 0 0 var(--width);
+  position: relative;
+  scroll-snap-align: center;
+  perspective: 1100px;
+  min-width: 0;
+}
+.ticketSlide:first-child {
+  margin-left: calc((100% - var(--width)) / 2);
+}
+.ticketSlide:last-child {
+  margin-right: calc((100% - var(--width)) / 2);
+}
+.ticketFlip {
+  position: relative;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.ticketFlip.turned {
+  transform: rotateY(180deg);
+}
+.ticketFlip canvas,
+.ticketBack {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ticketBack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotateY(180deg);
+  background: var(--panel);
+  padding: 40px 10px 12px;
+  border: 1px solid var(--edge);
+  overflow: auto;
+}
+.ticketBack .cards {
+  width: 100%;
+}
+.ticketBack .card {
+  font-size: 10px;
+  overflow: hidden;
+  padding-inline: 0;
+  min-width: 0;
+}
+.ticketBack .card bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticketShare {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  color: #fff;
+  background: #122624;
+  border: 1px solid #ffffff60;
+}
+.ticketShare svg {
+  width: 21px;
+}
+.ticketIndex {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px auto 14px;
+}
+.ticketIndex button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--soft);
+  padding: 6px 12px;
+}
+.ticketIndex button[aria-pressed="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticketFlip {
+    transition: transform 460ms cubic-bezier(0.2, 0.68, 0.26, 1);
+  }
+  .ticketRail {
+    scroll-behavior: smooth;
+  }
+}

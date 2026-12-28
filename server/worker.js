@@ -122,6 +122,7 @@ export class Room extends DurableObject {
     const players = d.players.map(({ nick, away, out }, j) => ({
       away: away || null,
       out: !!out,
+      ready: !!d.players[j].ready,
       nick,
       online: connections.some(([, z]) => j === z),
     }));
@@ -209,6 +210,7 @@ export class Room extends DurableObject {
           let g = instance();
           if (m.action === "leave") {
             d.players[z].out = true;
+            delete d.players[z].ready;
             d.players[z].away = Date.now();
             s.serializeAttachment({});
             s.close(4002, "Left");
@@ -217,21 +219,43 @@ export class Room extends DurableObject {
             this.broadcast();
             return;
           }
-          if (m.action === "lobby") {
-            assert(z === (d.host ?? 0) && d.game?.w >= 0);
-            d.game = null;
-            d.results = null;
+          if (m.action === "ready") {
+            assert(d.game?.w >= 0 && !d.players[z].out);
+            d.players[z].ready = true;
             await this.persist(d);
             this.broadcast();
             return;
           }
           if (m.action === "start") {
             assert(z === (d.host ?? 0) && (!d.game || d.game.w >= 0));
-            assert(d.fill || d.players.length === 5, "等待五人入座");
-            assert(
-              d.fill || d.players.every((_, j) => this.connected(j)),
-              "等待所有玩家上线",
-            );
+            if (d.game) {
+              const remaining = d.players.flatMap((p, j) => (p.out ? [] : [j]));
+              assert(
+                remaining.every((j) => d.players[j].ready && this.connected(j)),
+                "等待所有玩家准备",
+              );
+              // Retire departed seats only after everyone is done reading the previous match.
+              d.host = remaining.indexOf(z);
+              d.players = remaining.map((j) => ({
+                nick: d.players[j].nick,
+                token: d.players[j].token,
+              }));
+              d.leaders = remaining.flatMap((j, k) =>
+                d.leaders?.[j] ? [{ ...d.leaders[j], j: k }] : [],
+              );
+              for (const socket of this.ctx.getWebSockets()) {
+                const info = socket.deserializeAttachment();
+                if (info?.seat == null) continue;
+                const seat = remaining.indexOf(info.seat);
+                socket.serializeAttachment(seat < 0 ? {} : { ...info, seat });
+              }
+            } else {
+              assert(d.fill || d.players.length === 5, "等待五人入座");
+              assert(
+                d.fill || d.players.every((_, j) => this.connected(j)),
+                "等待所有玩家上线",
+              );
+            }
             d.started = Date.now();
             d.finished = null;
             d.results = null;

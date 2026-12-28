@@ -66,8 +66,8 @@ test("personal miss persists after feedback expires, including restored results"
       win.document.querySelector(".verdictNote").textContent,
       /4.*破案失败/,
     );
-    assert.match(win.document.querySelector(".dock").textContent, /返回房间/);
-    assert(win.document.querySelector(".resultNav .leave"));
+    assert.match(win.document.querySelector(".dock").textContent, /再来一局/);
+    assert(win.document.querySelector(".dock .leave"));
   } finally {
     win.close();
   }

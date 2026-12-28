@@ -1,0 +1,22 @@
+name: Rematch checks
+on: push
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm test
+      - run: npx playwright install chromium
+      - run: |
+          sed -i '1c const endpoint="ws://127.0.0.1:8787/";' online.js
+          sed -i 's|https://hudsonrivercrossing.github.io|http://127.0.0.1:8000|' server/worker.js
+          python3 -m http.server 8000 >/tmp/http.log 2>&1 &
+          npx wrangler dev --local --port 8787 >/tmp/worker.log 2>&1 &
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8787/health
+          TEST_URL=http://127.0.0.1:8000/ node tests/browser.mjs

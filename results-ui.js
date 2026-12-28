@@ -22,27 +22,19 @@ function showResults(rows, leaders = [], elapsed) {
     live || H === 1 ? rows.find((x) => x.j === (live ? v : 0)) : rows[0];
   const personal = live ? P[v]?.trace : H === 1 ? P[0]?.metrics?.trace : [];
   const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
-  const share =
-    (live || H === 1) && T[me.j] <= "F"
-      ? B(
-          pairText("分享 ↗", "Share ↗"),
-          "openDossier(false,true)",
-          "shareEntry",
-        )
-      : "";
   const seconds = Math.floor((elapsed || 0) / 1000);
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
- <div class="bar resultNav">${live ? B("离开房间", "exitRoom()", "leave") : ""}${share}</div>
- <div class="bar"><small>R${r}</small><small>${elapsed ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""}</small></div>
+ <div class="bar recapTitle"><strong>${tag(w)} 破案成功</strong><small>${pairText("轻点翻面", "Tap to flip")}</small></div>
+ <div class="ticketRail"></div><div class="ticketIndex"></div>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
- <h2>${titleName(w)} 破案成功</h2>
- ${cards(w, true)}
- <div class=bar><small>${rows[0].left > 1 ? "从 " + rows[0].left + " 种可能中猜中" : "锁定唯一答案"}</small><small>${hidden ? "隐藏牌　" + letters.filter((x) => !T.includes(x)).join(" · ") : ""}</small></div>
- <div class=award><b>${me.j === w ? "胜者头衔" : "你的头衔"}　/　${me.title}</b><div>${!live && H > 1 ? publicLine(me) : me.line}</div></div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ")")).join("")}</div>
  <div id=standings></div></section>
- <div class=dock>${live ? (v === live.host ? row(B("返回房间", "sendMove('lobby')") + B("再来一局", "sendMove('start')", "gold")) : row(B("返回房间", "guestRoom()") + "<span>等待房主开局</span>")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+ <div class=dock>${live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+  finalState.me = me;
+  finalState.duration =
+    Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  mountTickets();
   if (!live && H === 1)
     document.querySelectorAll(".tabs button")[1].hidden = true;
   resultTab(0);
@@ -195,4 +187,146 @@ function publicLine(a) {
     观察者: [`锁定在 ${x} 种可能内。`, `${x} possibilities remained.`],
   };
   return pairText(...(copy[a.title] || [a.title, english(a.title)]));
+}
+
+function mountTickets() {
+  const rail = document.querySelector(".ticketRail");
+  if (!rail) return;
+  const { me, duration, rows } = finalState;
+  const t = (zh, eng) => (en ? eng : zh);
+  const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
+  const scene = storyOptions(P[me.j].log || [])[0];
+  const backs = [
+    cards(w, true) +
+      "<p>" +
+      (rows[0].left > 1
+        ? t(
+            "从 " + rows[0].left + " 种可能中猜中",
+            "Solved from " + rows[0].left + " possibilities",
+          )
+        : t("锁定唯一答案", "One solution left")) +
+      "</p>" +
+      (hidden
+        ? t("隐藏牌 ", "Hidden ") +
+          letters
+            .filter((x) => !T.includes(x))
+            .map(alias)
+            .join(" · ")
+        : ""),
+    "<h2>" +
+      alias(T[me.j]) +
+      " · " +
+      (en ? english(me.title) : me.title) +
+      "</h2><p>" +
+      (en ? english(me.line) : me.line) +
+      "</p>",
+    "<h2>" +
+      scene[en ? 2 : 1][0] +
+      "</h2><p>" +
+      scene[en ? 2 : 1].slice(1).join("<br>") +
+      "</p>" +
+      B(t("我的复盘", "My recap"), "event.stopPropagation();resultTab(2)"),
+  ];
+  const index = document.querySelector(".ticketIndex");
+  index.innerHTML = labels
+    .map((label, j) => B(label, "goTicket(" + j + ")"))
+    .join("");
+  rail.innerHTML = labels
+    .map(
+      (label, j) => `<article class="ticketSlide">
+ <div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
+ <div class=ticketBack inert>${backs[j]}</div></div>
+ <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4"/></svg></button></article>`,
+    )
+    .join("");
+  const update = () => {
+    const n = Math.round(
+      rail.scrollLeft /
+        (rail.children[1].offsetLeft - rail.children[0].offsetLeft || 1),
+    );
+    Array.from(index.children).forEach((b, j) =>
+      b.setAttribute("aria-pressed", String(j === n)),
+    );
+  };
+  rail.onscroll = update;
+  update();
+  Array.from(rail.children).forEach((slide, j) => {
+    const flip = slide.firstElementChild,
+      c = flip.firstElementChild,
+      back = c.nextElementSibling;
+    const toggle = () => {
+      const turned = flip.classList.toggle("turned");
+      back.inert = !turned;
+      c.setAttribute("aria-pressed", String(turned));
+    };
+    flip.onclick = toggle;
+    c.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    if (!window.Path2D) return;
+    drawTicket(
+      c,
+      {
+        ...me,
+        role: T[me.j],
+        duration,
+        round: r,
+        score: j === 0,
+        story: j === 2,
+        choices: [scene],
+        scene: 0,
+      },
+      false,
+      [1, 0, 2][j],
+    );
+    c.setAttribute(
+      "aria-label",
+      labels[j] +
+        " · " +
+        c.getAttribute("aria-label") +
+        t(" · 翻面", " · Flip"),
+    );
+    c.toBlob((blob) => {
+      if (blob)
+        c.shareFile = new File(
+          [blob],
+          "ANMA-" + ["score", "role", "story"][j] + ".png",
+          { type: "image/png" },
+        );
+    });
+  });
+}
+function goTicket(j) {
+  const rail = document.querySelector(".ticketRail");
+  rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
+}
+async function shareTicket(j) {
+  const c = document.querySelectorAll(".ticketRail canvas")[j];
+  const files = [c.shareFile];
+  try {
+    if (files[0] && navigator.share && navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+      return;
+    }
+  } catch (err) {
+    if (err.name === "AbortError") return;
+  }
+  popup(
+    en ? "Share" : "分享",
+    "<div id=printroom><canvas id=print width=1080 height=1350></canvas>" +
+      B(en ? "Save PNG" : "保存图片", "saveTicket()", "gold") +
+      B(en ? "Copy game link" : "复制游戏链接", "copyGame(this)") +
+      "</div>",
+    "ticket",
+  );
+  $("print").getContext("2d").drawImage(c, 0, 0);
+}
+function saveTicket() {
+  const link = document.createElement("a");
+  link.href = $("print").toDataURL();
+  link.download = "ANMA.png";
+  link.click();
 }

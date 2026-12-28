@@ -543,6 +543,8 @@ function switchLang() {
   en = !en;
   write("lang", en ? "en" : "zh");
   applyLanguage();
+  if (document.querySelector(".ticketRail")) mountTickets();
+  if (document.querySelector(".guestRoom")) guestRoom();
   if ($("pop").dataset.panel === "settings" && $("pop").open) settings();
 }
 function preferences() {
