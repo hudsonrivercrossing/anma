@@ -101,7 +101,7 @@ function connect(o) {
     v = d.z;
     H = d.players.length;
     $("board").hidden = false;
-    $("badge").textContent = d.code;
+    $("badge").textContent = d.game?.w < 0 ? "R" + d.game.r : d.code;
     $("historyBtn").textContent = d.game ? "记录" : "房间";
     statusText(
       "● 在线　" +
@@ -115,6 +115,8 @@ function connect(o) {
             : " · 等待重连"
           : ""),
     );
+    if (d.game && d.players.every((p) => p.online || p.out))
+      $("network").hidden = true;
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
     if (d.game && lastKey === key && d.host === previous?.host) {
       if (d.game.w >= 0 && $("standings")) {
@@ -323,20 +325,7 @@ function renderOnline() {
   const phase = g.phase;
   const move = (text, a, x = null, disabled = false) =>
     B(text, "sendMove('" + a + "'," + JSON.stringify(x) + ")", "", disabled);
-  const label = (j) => name(j) + " · " + nick(j);
-  const report = g.report;
-  if (
-    report &&
-    read("seen." + live.code + "." + v) !== live.match + ":" + report.id
-  ) {
-    screen(
-      "<div class=result>" +
-        intel(report.log, true) +
-        "</div>" +
-        B("继续", "ackReport()", "gold"),
-    );
-    return;
-  }
+  const label = (j) => nick(j);
   switch (phase.kind) {
     case "turn":
       return screen(
@@ -392,10 +381,6 @@ function renderOnline() {
           " 行动</div><small>点格子看证据。</small>",
       );
   }
-}
-function ackReport() {
-  write("seen." + live.code + "." + v, live.match + ":" + live.game.report.id);
-  renderOnline();
 }
 function netTargets() {
   screen(

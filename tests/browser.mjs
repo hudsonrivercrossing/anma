@@ -162,7 +162,7 @@ async function play(n, d) {
       const btn = p
         .locator("#dock button")
         .filter({ hasText: /继续|Continue/ });
-      if (await btn.count()) await btn.first().click();
+      assert.equal(await btn.count(), 0);
     }
     const voters = [];
     for (const p of tabs)
@@ -260,6 +260,23 @@ async function practice() {
   await p.close();
 }
 try {
+  const demo = await open(url + "?demo=a");
+  await demo.waitForSelector("#dispatch strong");
+  assert.match(
+    await demo.locator("#dispatch strong").innerText(),
+    /Andy.*苍鹰/,
+  );
+  await demo.locator("#dock button").nth(1).click();
+  assert.equal(await demo.locator(".choices b").count(), 2);
+  assert.match(await demo.locator("#remaining").innerText(), /120.*96/);
+  await demo.locator("#dispatch summary").click();
+  assert.match(await demo.locator("#dispatch").innerText(), /已知.*新/s);
+  assert(
+    await demo.evaluate(
+      () => !live && document.documentElement.scrollWidth <= 390,
+    ),
+  );
+  await demo.close();
   await practice();
   await Promise.all([play(5, 3), play(2, 3)]);
   assert.deepEqual(errors, []);

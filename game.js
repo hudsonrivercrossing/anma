@@ -116,13 +116,23 @@ function settings() {
       B("玩法", "rules()") +
       (live
         ? B("离开房间", "exitRoom()", "leave")
-        : B("回到首页", "location.reload()")) +
+        : B(
+            "回到首页",
+            previewStyle
+              ? "location.assign(location.pathname)"
+              : "location.reload()",
+          )) +
       "</div>"
     : "";
   popup(
     "设置",
     '<div class="prefs">' +
       preferences() +
+      ($("matrix")
+        ? "<label><input type=checkbox " +
+          (aux ? "checked" : "") +
+          ' onchange="aux=this.checked;grid()">自动推理</label>'
+        : "") +
       feedbackOptions() +
       actions +
       "</div>",
@@ -139,7 +149,10 @@ function historyView() {
   if ($("reveal")) return rules();
   popup(
     name(v) + " · 情报记录",
-    "<div class=logs>" + journal(P[v].log) + "</div>" || "暂无记录",
+    "<div class=logs>" +
+      journal(P[v].log) +
+      (P[v].bad.length ? "已猜错 " + P[v].bad.join(" / ") : "") +
+      "</div>" || "暂无记录",
   );
 }
 function review() {
@@ -226,6 +239,7 @@ function launch() {
 }
 function start() {
   startedAt = Date.now();
+  previousHands.clear();
   lastEvidence.clear();
   seed = Date.now() >>> 0;
   H = 1;
@@ -295,22 +309,17 @@ function screen(s, stage = "action") {
     stage === "turn" && $("board").dataset.turn !== [r, i, v].join("/");
   if (stage === "turn") $("board").dataset.turn = [r, i, v].join("/");
   freeTurn = stage === "turn";
-  let p = P[v],
-    event = mask
-      ? "◇ R" + mask.r + " · " + name(mask.a) + " 抽到面具"
-      : expert
-        ? "◇ 面具待抽"
-        : "";
-  let latest = intel(p.log[0]) || "点格子看证据。";
+  const p = P[v];
+  $("badge").textContent = "R" + r;
   $("board").innerHTML = `
- <div class="status"><span>第 <strong>${String(r).padStart(2, "0")}</strong> 轮</span><small>${event}</small><span>${name(v)} · 我 <em>${T[v]} ${roleCode(T[v])}</em></span></div>
- <div class=bar><b>推理手册</b><label><input type=checkbox ${aux ? "checked" : ""} onchange="aux=this.checked;grid()">自动推理</label></div>
+ <div id="hand" class="status"></div>
  <div id=matrix></div>
- <button class=brief onclick="historyView()"><small>最近记录　↗</small><span>${latest}</span></button>
+ <section id=dispatch aria-live=polite></section>
  <div id=dock class="dock ${stage}" aria-live=polite>${s}</div>`;
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
+  showDispatch(p);
   scrollTo(0, 0);
   let m = $("matrix");
   if (newTurn) {
@@ -359,11 +368,13 @@ document.addEventListener("visibilitychange", () => {
 });
 function grid() {
   drawGrid();
-  if (live && w < 0)
+  handStatus();
+  if (w < 0)
     $("matrix").querySelector("table").rows[i + 1].classList.add("acting");
   const table = $("matrix").querySelector("table");
   table.className = "size" + letters.length;
   for (const a of seats) {
+    if (a === v) table.rows[a + 1].classList.add("mine");
     let th = table.rows[a + 1].cells[0];
     th.innerHTML = B(
       tag(a) + "<small>" + playerStatus(a) + "</small>",
@@ -380,6 +391,7 @@ function grid() {
     .querySelectorAll("td")
     .forEach((t) => {
       let btn = document.createElement("button");
+      if (letters[t.cellIndex - 1] === T[v]) t.classList.add("mineCol");
       btn.textContent = t.textContent;
       btn.setAttribute(
         "aria-label",
@@ -395,14 +407,7 @@ function grid() {
 function drawGrid() {
   let p = P[v];
   $("matrix").innerHTML =
-    (hidden && aux
-      ? "<p>隐藏牌候选　<b>" +
-        letters.filter((x) => p.k.some((s) => !s.includes(x))).join(" · ") +
-        "</b></p>"
-      : "") +
-    "<small>" +
-    (aux ? "剩 " + p.k.length + " 种排列" : "只显示直接证据") +
-    "　✓ 确认　× 排除　· 未知</small><table><tr><th>席位</th>" +
+    "<table><tr><th></th>" +
     letters.map((x) => "<th>" + x + "</th>").join("") +
     "</tr>" +
     seats
@@ -425,9 +430,7 @@ function drawGrid() {
                 : a == 0
                   ? "<td class=n>×</td>"
                   : hist
-                    ? '<td style="color:#ffbb70;background:#523b27">' +
-                      (hist[2] ? "✓" : "×") +
-                      "</td>"
+                    ? '<td class="stale">◷</td>'
                     : "<td>·</td>";
             })
             .join("") +
@@ -435,12 +438,19 @@ function drawGrid() {
       )
       .join("") +
     "</table>" +
-    (mask
-      ? '<p class="oldHint">橙色为面具前记录，仅供参考。' +
-        (p.history.map((f) => intel(desc(f))).join("、") || "暂无旧记录") +
-        "</p>"
+    (hidden && aux
+      ? '<div class="reserve">隐藏牌候选　<b>' +
+        letters.filter((x) => p.k.some((s) => !s.includes(x))).join(" · ") +
+        "</b></div>"
       : "") +
-    (p.bad.length ? "已猜错 " + p.bad.join(" / ") : "");
+    (p.history?.length
+      ? '<div class="reserve">◷ ' +
+        pairText(
+          "面具前的线索，点格子查看",
+          "Before the Mask · tap a cell for details",
+        ) +
+        "</div>"
+      : "");
 }
 function menu() {
   if (live) return renderOnline();
@@ -563,6 +573,11 @@ function ask(j, x) {
   );
 }
 function receipt(cb = finish) {
+  if (H === 1) {
+    screen("<button id=done class=gold>结束回合</button>");
+    $("done").onclick = cb;
+    return;
+  }
   screen(
     "<div class=result>" +
       intel(P[v].log[0], true) +

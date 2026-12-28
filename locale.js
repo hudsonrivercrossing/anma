@@ -584,6 +584,9 @@ function roleCode(x) {
 }
 function person(j) {
   return (
+    (typeof previewStyle !== "undefined" && previewStyle
+      ? ["United", "Mai", "Luo", "Yu", "Andy"][j]
+      : null) ||
     live?.players[j]?.nick ||
     (j === 0 && H === 1 ? (en ? "You" : "你") : agents[j][+en])
   );

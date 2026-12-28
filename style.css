@@ -1516,3 +1516,106 @@ html[lang="zh-CN"] #home .pitch {
     transform: none;
   }
 }
+
+/* Keep the board in place while private results change. */
+html[lang="en"] [data-pair] [lang="zh"],
+html[lang="zh-CN"] [data-pair] [lang="en"] {
+  display: none !important;
+}
+#hand {
+  padding: 6px 0;
+  gap: 6px;
+}
+#hand small {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#remaining {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#remaining small {
+  color: var(--soft);
+}
+.closeCase {
+  color: var(--accent);
+  font-weight: bold;
+}
+#matrix .mine td.n,
+#matrix td.mineCol.n {
+  color: var(--soft);
+  background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+}
+#matrix td.stale:not(.lit) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+.reserve {
+  color: var(--soft);
+  font-size: 13px;
+  margin: 6px 0;
+}
+.reserve b {
+  color: var(--ink);
+}
+#dispatch {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 14px;
+}
+#dispatch:not(:empty) {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+#dispatch strong {
+  display: block;
+  font-size: 19px;
+  margin-top: 6px;
+}
+#dispatch summary {
+  color: var(--soft);
+  cursor: pointer;
+  padding: 10px 0;
+  min-height: 44px;
+}
+.revealLine,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--soft);
+}
+.choices b {
+  background: var(--panel);
+  border-radius: 5px;
+  padding: 5px 9px;
+  color: var(--ink);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrived .choices b {
+    animation: uncover 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .arrived strong,
+  .shift {
+    animation: clarify 0.3s ease-out both;
+  }
+  @keyframes uncover {
+    from {
+      transform: perspective(240px) rotateX(-88deg);
+      opacity: 0.1;
+    }
+    to {
+      transform: perspective(240px) rotateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes clarify {
+    from {
+      color: var(--accent);
+      transform: translateY(3px);
+    }
+  }
+}
