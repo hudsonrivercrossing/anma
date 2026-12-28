@@ -157,6 +157,17 @@ async function play(n, d) {
           ),
         );
         await p.locator("#pop > .bar button").click();
+        await p.locator(".tabs button").nth(2).click();
+        await p.locator("#caseRange").waitFor();
+        assert(
+          await p.evaluate(
+            () =>
+              caseReview.events.length === live.game.mine.trace.length &&
+              caseReview.events.at(-1).to === live.game.mine.k.length,
+          ),
+        );
+        await p.locator(".caseLog summary").click();
+        assert(await p.locator(".caseLog .logs").isVisible());
         await p.locator(".tabs button").nth(1).click();
         assert.equal(await p.locator("#standings .placing").count(), n);
       }

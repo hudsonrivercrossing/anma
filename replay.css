@@ -1,0 +1,213 @@
+.caseReview {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding-bottom: 16px;
+}
+.caseHead,
+.caseAxis,
+.caseChange,
+.caseJump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.caseHead {
+  color: var(--soft);
+  margin-top: 14px;
+  font-size: 14px;
+}
+.caseHead strong {
+  font: 600 26px var(--face);
+  color: var(--ink);
+}
+.caseGraph {
+  position: relative;
+  margin-top: 3px;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+.caseGraph svg {
+  width: 100%;
+  display: block;
+  color: var(--accent);
+  overflow: visible;
+}
+.caseGraph path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.caseGraph .guideLines {
+  stroke: var(--edge);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 5;
+}
+.caseGraph .up {
+  stroke: var(--accent);
+}
+.caseGraph .down {
+  stroke: var(--bad);
+}
+.caseGraph circle {
+  fill: var(--bg);
+  stroke-width: 2;
+}
+#caseMarker path {
+  stroke: var(--soft);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+#caseMarker circle {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.caseGraph:focus-within {
+  outline: 1px solid var(--edge);
+  border-radius: 6px;
+}
+#caseRange {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: ew-resize;
+  appearance: none;
+  touch-action: pan-y;
+}
+#caseRange::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+#caseRange::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+.caseAxis small {
+  font-size: 12px;
+}
+.caseNav {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: center;
+  text-align: center;
+  margin-top: 13px;
+  background: var(--panel);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.caseNav button {
+  font: 26px var(--face);
+  background: none;
+  min-height: 44px;
+  border: none;
+  padding: 0;
+}
+#caseTitle {
+  font-weight: 600;
+  font-size: 15px;
+}
+#caseDetail {
+  background: var(--panel);
+  padding: 3px 14px 14px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.caseChange {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0 5px;
+  font-size: 14px;
+}
+.caseChange strong {
+  font-size: 17px;
+}
+.caseClue {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.caseReview h3 {
+  font-size: 16px;
+  margin: 24px 0 8px;
+  letter-spacing: 0;
+}
+.caseReview .caseJump {
+  width: 100%;
+  background: none;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 15px;
+  text-align: left;
+}
+.caseJump small {
+  display: block;
+  margin-top: 4px;
+}
+.caseJump b {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.sourceLine {
+  display: grid;
+  grid-template-columns: 5.6em minmax(22px, 1fr) 3.2em 5em;
+  gap: 7px;
+  font-size: 14px;
+  align-items: center;
+  padding: 7px 0;
+}
+.sourceLine strong,
+.sourceLine small {
+  text-align: right;
+}
+.sourceTrack {
+  background: var(--panel);
+  height: 6px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.sourceTrack i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+}
+.caseReview p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+.caseReview .caseLoss {
+  color: var(--bad);
+}
+.caseReview summary {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.5;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.caseStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+.caseStats div {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0 0;
+}
+.caseStats strong {
+  font-size: 19px;
+  display: block;
+  margin-top: 4px;
+}
+.caseLog {
+  margin-top: 20px;
+  border-block: 1px solid var(--edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caseClue {
+    animation: settle 0.18s ease-out;
+  }
+}

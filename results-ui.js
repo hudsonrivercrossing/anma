@@ -115,25 +115,13 @@ function resultTab(n) {
             )
             .join("");
   if (n === 1) revealScores();
+  if (n === 2) {
+    activateReplay();
+    document
+      .querySelector(".finish .tabs")
+      ?.scrollIntoView?.({ block: "start" });
+  }
 }
-function replay() {
-  if (!live && H > 1) return B("查看各席位记录", "review()");
-  const p = P[live ? v : 0];
-  const trace = live ? p.trace : p.metrics?.trace;
-  return (
-    "<p class=sub>私人记录 · 候选数变化</p>" +
-    (trace || [])
-      .map(
-        ([turn, event, from, to]) =>
-          `<div class=bar>R${turn}　${event}<b>${from} → ${to}</b></div>`,
-      )
-      .join("") +
-    "<div class=logs>" +
-    journal(p.log) +
-    "</div>"
-  );
-}
-
 // Keep the personal award in second person and the table in neutral voice.
 function publicLine(a) {
   const [x, y] = a.line.match(/\d+/g) || [];

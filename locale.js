@@ -1,4 +1,7 @@
 const translations = {
+  推理进度: "Deduction progress",
+  上一步: "Previous event",
+  下一步: "Next event",
   "本轮不能破案。可查验或密谈。": "No solving this round. Check or whisper.",
   本轮不能破案: "No solving this round",
   "猜错了。下轮不能破案。": "Wrong guess. No solving next round.",
@@ -262,7 +265,7 @@ const translations = {
   你的头衔: "Your title",
   本局排名: "Results",
   房间排行: "Room ranks",
-  我的复盘: "My log",
+  我的复盘: "My replay",
   本局复盘: "Review",
   返回大厅: "Lobby",
   首页: "Home",

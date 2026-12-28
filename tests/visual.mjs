@@ -157,6 +157,42 @@ try {
         });
     }
   }
+  await page.goto("https://hudsonrivercrossing.github.io/anma/?replay=1");
+  await page.waitForSelector("#caseRange");
+  for (const [width, height, english, skin] of [
+    [320, 640, false, 1],
+    [390, 844, true, 0],
+    [430, 932, false, 2],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(
+      ([english, skin]) => {
+        if (en !== english) switchLang();
+        theme(skin);
+        sampleReplay();
+      },
+      [english, skin],
+    );
+    await page.locator("#caseNext").click();
+    await page.locator(".caseJump").last().click();
+    assert.equal(
+      await page.evaluate(() => caseReview.events[caseReview.selected].kind),
+      "面具",
+    );
+    await page.locator("#caseRange").press("End");
+    assert.equal(await page.evaluate(() => caseReview.selected), 7);
+    await page.locator(".caseJump").first().click();
+    await page.waitForTimeout(240);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.screenshot({
+      path: "visual/replay-" + width + ".png",
+      fullPage: true,
+    });
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
