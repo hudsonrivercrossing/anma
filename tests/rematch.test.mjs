@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { instance } from "../server/generated.mjs";
+
+test("host exit, ready gate, seat migration and replacement without bot fill", async () => {
+  const Room = runInNewContext(
+    readFileSync("server/worker.js", "utf8")
+      .replace(/^import .*$/gm, "")
+      .replace("export default", "const worker =")
+      .replace("export class", "class") + ";Room",
+    {
+      structuredClone,
+      instance,
+      DurableObject: class {
+        constructor(ctx) {
+          this.ctx = ctx;
+        }
+      },
+    },
+  );
+  for (const fill of [true, false]) {
+    let pending;
+    const sockets = Array.from({ length: 5 }, (_, seat) => ({
+      info: { seat },
+      readyState: 1,
+      send(raw) {
+        this.last = JSON.parse(raw);
+      },
+      close() {
+        this.readyState = 3;
+      },
+      serializeAttachment(info) {
+        this.info = info;
+      },
+      deserializeAttachment() {
+        return this.info;
+      },
+    }));
+    const room = new Room({
+      blockConcurrencyWhile: (fn) => (pending = fn()),
+      getWebSockets: () => sockets,
+      storage: { get() {}, put() {}, setAlarm() {} },
+    });
+    await pending;
+    const game = instance();
+    game.begin(5, 3);
+    await room.persist({
+      match: 1,
+      game: { ...game.snapshot(), w: 1 },
+      host: 0,
+      fill,
+      players: sockets.map((_, j) => ({
+        nick: "N" + j,
+        token: String(j).repeat(36),
+      })),
+      leaders: sockets.map((_, j) => ({ j, points: j })),
+    });
+    const send = (j, action, extra = {}) =>
+      room.webSocketMessage(
+        sockets[j],
+        JSON.stringify({ action, match: 1, ...extra }),
+      );
+    await send(0, "leave");
+    assert.equal(room.data.host, 1);
+    for (const j of [1, 2, 3]) await send(j, "ready");
+    await send(1, "start");
+    assert.equal(room.data.game.w, 1);
+    await send(4, "ready");
+    await send(2, "start");
+    assert.equal(room.data.match, 1);
+    await send(1, "start");
+    assert.equal(room.data.host, 0);
+    assert.equal(sockets[1].info.seat, 0);
+    assert.equal(room.data.leaders[0].points, 1);
+    assert.equal(room.data.players[0].nick, "N1");
+    assert(!room.data.players.some((p) => p.ready));
+    if (!fill) {
+      assert.equal(room.data.game, null);
+      sockets[0].readyState = 1;
+      await send(0, "hello", { token: "f".repeat(36), nick: "New" });
+      assert.equal(room.data.players.length, 5);
+      await send(1, "start");
+    }
+    assert.equal(room.data.match, 2);
+    assert.equal(room.data.game.humans, fill ? 4 : 5);
+    assert.equal(sockets[1].last.z, 0);
+    await send(1, "ready");
+    assert(!room.data.players[0].ready);
+  }
+});
