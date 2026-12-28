@@ -183,3 +183,18 @@
     display: none;
   }
 }
+#printroom .row + .row {
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stageDemo aside:not(.fly) {
+    animation: intro27 0.22s 1.28s ease-out both;
+  }
+  #stageDemo aside.fly {
+    top: 13%;
+    padding: 8px 12px;
+  }
+  #stageDemo .cascade {
+    animation-duration: 0.58s;
+  }
+}

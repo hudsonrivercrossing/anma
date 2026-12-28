@@ -155,12 +155,12 @@ function paintDossier() {
       "Five agents. Six names. Who can you trust?",
     ),
     540,
-    base + 207,
+    base + (tall ? 222 : 192),
     35,
     "Arial",
   );
   const sy = h - 316;
-  rect(76, sy - 85, 928, 2);
+  if (tall) rect(76, sy - 85, 928, 2);
   [
     [t("本局排名", "RANK"), "#" + d.rank],
     [t("轮次", "ROUND"), d.round],

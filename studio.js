@@ -199,6 +199,7 @@ function runScene(j) {
       : set.every((s) => s[a] !== x)
         ? "×"
         : "·";
+  $("scenes").selectedIndex = j;
   const label = $("scenes").options[j].text;
   const intro = [
     ["", ""],
