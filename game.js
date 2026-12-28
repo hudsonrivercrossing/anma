@@ -70,8 +70,8 @@ function cards(a, end = false) {
 }
 const themes = ["casino", "swiss", "noir"],
   titles = ["午夜牌桌", "瑞士极简", "谍影档案"],
-  names = ["Midnight Casino", "Swiss Logic", "Noir Intelligence"],
-  levels = ["经典", "困难 I", "困难 II", "专家"];
+  names = ["Midnight Casino", "Swiss Logic", "Noir Intelligence"];
+
 function read(k) {
   try {
     return localStorage.getItem("anma7." + k);
@@ -88,8 +88,7 @@ function theme(n) {
   if (n < 0) n = 0;
   document.documentElement.dataset.theme = themes[n];
   write("theme", themes[n]);
-  $("themeLabel").textContent =
-    names[n] + "　/　" + levels[$("rule").selectedIndex];
+  $("themeLabel").textContent = names[n];
   document
     .querySelectorAll(".skins")
     .forEach(
@@ -124,7 +123,7 @@ function settings() {
     "菜单",
     '<div class="nav">' +
       B("玩法", "rules()") +
-      B("本地多人 / 难度", "setup()") +
+      B("本地多人", "setup()") +
       ($("home").hidden ? B("回到首页", "location.reload()") : "") +
       preferences() +
       "</div>",
@@ -193,7 +192,7 @@ function enter() {
   $("home").hidden = true;
   $("board").hidden = false;
   $("historyBtn").textContent = "记录";
-  $("badge").textContent = "暗码 · " + levels[expert ? 3 : hidden];
+  $("badge").textContent = "暗码";
   scrollTo(0, 0);
 }
 function restore() {
@@ -209,7 +208,6 @@ function restore() {
   old = false;
   w = -1;
   $("hum").value = H;
-  $("rule").selectedIndex = o.d;
   enter();
   if (o.inv) ask(...o.inv);
   else loop();
@@ -233,9 +231,8 @@ function start() {
   lastEvidence.clear();
   seed = Date.now() >>> 0;
   H = +$("hum").value;
-  mode($("rule").selectedIndex);
+  mode(3);
   init();
-  write("difficulty", $("rule").selectedIndex);
   enter();
   loop();
 }
@@ -251,7 +248,6 @@ const dockSize =
       });
 function playerStatus(a) {
   if (a === v) return H === 1 && !live ? name(a) : "本人";
-  if (P[a].lock === r) return "冷却";
   if (P[a].used === r) return "已谈";
   if (mask?.a === a) return "面具";
   if (freeTurn && targets().includes(a)) return "可邀";
@@ -266,7 +262,7 @@ function playerPanel(a) {
   let details = [
     aux ? "候选身份　" + options.join(" · ") : "手动推理中",
     mask?.a === a ? "R" + mask.r + " 获得面具，选择保密" : "",
-    P[a].lock === r ? "本轮破案冷却" : "",
+    P[a].lock === r ? "本轮不能破案" : "",
     P[a].used === r ? "本轮已参加密谈" : "",
     a === v
       ? ""
@@ -307,7 +303,7 @@ function screen(s, stage = "action") {
       : expert
         ? "◇ 面具待抽"
         : "";
-  let latest = intel(p.log[0]) || "点玩家查看情报，点格子追溯证据。";
+  let latest = intel(p.log[0]) || "点格子看证据。";
   $("board").innerHTML = `
  <div class="status"><span>第 <strong>${String(r).padStart(2, "0")}</strong> 轮</span><small>${event}</small><span>${name(v)} · 我 <em>${T[v]} ${roleCode(T[v])}</em></span></div>
  <div class=bar><b>推理手册</b><label><input type=checkbox ${aux ? "checked" : ""} onchange="aux=this.checked;grid()">自动推理</label></div>
@@ -450,12 +446,12 @@ function menu() {
   let lock = P[i].lock == r;
   screen(
     (lock
-      ? "本轮强制查验，无可查身份则等待。"
+      ? "本轮不能破案。可查验或密谈。"
       : r == 1
         ? "你是 " + T[i] + "。先查验一位玩家。"
         : r == 2
           ? "密谈已开放，下轮可破案。"
-          : "抢先交出完整排列。") +
+          : "轮到你了") +
       row(
         B(P[i].k.length == 1 ? "等待" : "抽牌查验", "investigate()", "gold") +
           B(r < 2 ? "密谈 R2" : "密谈", "choose()", "", !targets().length) +
@@ -466,7 +462,7 @@ function menu() {
 }
 function maskPrompt(keep, swap) {
   return (
-    "<b>◇ 面具 · 现在换身份吗？</b><p>盲换会把你的身份与桌上的暗牌交换。面具仅限本次使用，选完即结束行动。</p><small>其他人只知道你抽到了面具。</small>" +
+    "<b>◇ 面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }
@@ -480,7 +476,7 @@ function investigate() {
       x +
       "</b> " +
       roleCode(x) +
-      " 查验谁持有这张牌？" +
+      " 查验谁？" +
       row(
         options(i, x)
           .map((a) => B(tag(a), "inspect(" + a + ",'" + x + "')"))
@@ -508,7 +504,7 @@ function inspect(a, x) {
 }
 function choose() {
   screen(
-    "选择一名本轮尚未密谈的玩家。" +
+    "找谁密谈？" +
       row(
         targets()
           .map((j) =>
@@ -527,13 +523,20 @@ function choose() {
     "pick",
   );
 }
+function whisperPrompt(who, inviter, history = "") {
+  return (
+    "<b>密谈 · " +
+    who +
+    "</b>" +
+    (history ? "<p>" + history + "</p>" : "") +
+    "<p>都合作，你最多收 " +
+    (inviter ? 2 : 1) +
+    " 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。</p><small>选定后无法更改。</small>"
+  );
+}
 function decision(j, cb) {
   screen(
-    (v == i ? "你发起" : "你受邀") +
-      " · 与 " +
-      tag(j) +
-      " 密谈。双合作发起者最多收 2 条，受邀者最多收 1 条。单方背叛者最多收 2 条。可能收到已知情报。双背叛将" +
-      (old ? "互曝身份。" : "各自向随机旁观者泄密。") +
+    whisperPrompt(tag(j), v === i) +
       row("<button id=yes>合作</button><button id=no>背叛</button>"),
   );
   $("yes").onclick = () => cb(true);
@@ -617,17 +620,14 @@ function renderGuess() {
   );
 }
 function submitAnswer() {
+  if (r < 3 || P[i].lock === r) return;
   if (live) return sendMove("solve", picks.join(""));
   if (!P[i].k.includes(picks.join(""))) return;
   solve(picks.join(""));
   if (w >= 0) finish();
-  else
-    screen(
-      "猜错了。下一轮只能查验，不能密谈或破案。" + row(B("继续", "finish()")),
-    );
+  else screen("猜错了。下轮不能破案。" + row(B("继续", "finish()")));
 }
 $("themes").classList.add("skins");
-$("rule").selectedIndex = Number(read("difficulty") || 0);
 theme(
   themes.indexOf(
     new URLSearchParams(location.search).get("theme") || read("theme"),

@@ -22,7 +22,7 @@ function showResults(rows, leaders = [], elapsed) {
   const seconds = Math.floor((elapsed || 0) / 1000);
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
- <div class="bar"><small>R${r}　·　${levels[expert ? 3 : hidden]}</small><small>${elapsed ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""}</small></div>
+ <div class="bar"><small>R${r}</small><small>${elapsed ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""}</small></div>
  <h2>${titleName(w)} 破案成功</h2>
  ${cards(w, true)}
  <div class=bar><small>${rows[0].left > 1 ? "从 " + rows[0].left + " 种可能中猜中" : "锁定唯一答案"}</small><small>${hidden ? "隐藏牌　" + letters.filter((x) => !T.includes(x)).join(" · ") : ""}</small></div>

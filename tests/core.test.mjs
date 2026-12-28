@@ -9,9 +9,9 @@ const src =
   readFileSync("engine/core.js", "utf8");
 test("deterministic strategy regression with independent leaks", () => {
   const baseline = [
-    [19, 23, 18, 20, 20],
-    [28, 25, 17, 17, 13],
-    [35, 15, 19, 15, 16],
+    [19, 22, 17, 21, 21],
+    [29, 25, 18, 16, 12],
+    [36, 15, 19, 14, 16],
     [33, 13, 23, 15, 16],
   ];
   for (let j = 0; j < 4; j++)
@@ -140,15 +140,42 @@ test("timeouts and bot takeover finish every mode and final data only appears at
     }
 });
 
-test("wrong solve forces next round check and blocks both sides of a whisper", () => {
-  for (let d = 0; d < 4; d++)
-    runInNewContext(
-      src +
-        `;mode(${d});init();r=3;
-    solve(P[i].k.find(k=>k!==T));r++;
-    countdown=1;
-    if(targets().length || hit())throw Error("forced check bypassed");
-    i=1;if(targets().includes(0))throw Error("invited while locked");
-    r++;if(!targets().includes(0))throw Error("lock outlasted one round");`,
-    );
+test("a miss prevents only solving next round", () => {
+  for (let d = 0; d < 4; d++) {
+    const g = instance();
+    g.begin(5, d);
+    const s = g.snapshot();
+    s.r = 3;
+    g.load(s);
+    const wrong = s.P[0].k.find((k) => k !== s.T);
+    const other = instance();
+    other.load(structuredClone(s));
+    other.act(0, {
+      action: "solve",
+      step: s.step,
+      value: s.P[0].k.find((k) => k !== s.T && k !== wrong),
+    });
+    g.act(0, { action: "solve", step: s.step, value: wrong });
+    const locked = g.snapshot();
+    locked.r++;
+    locked.i = 0;
+    assert.equal(locked.P[0].lock, 4);
+    function attempt(i, action, value) {
+      const x = instance();
+      x.load(structuredClone({ ...locked, i }));
+      x.act(i, { action, value, step: locked.step });
+      return x.snapshot().stage.kind;
+    }
+    assert.throws(() => attempt(0, "solve", locked.T));
+    assert.equal(attempt(0, "invite", 1), "whisper");
+    assert.equal(attempt(1, "invite", 0), "whisper");
+    locked.countdown = 1;
+    assert.equal(attempt(0, "draw"), d === 3 ? "mask" : "draw");
+    for (const z of [1, 2, 3, 4]) {
+      assert.deepEqual(g.view(z), other.view(z));
+      assert.equal(g.view(z).answer, undefined);
+    }
+    locked.r++;
+    assert.equal(attempt(0, "solve", locked.T), "end");
+  }
 });

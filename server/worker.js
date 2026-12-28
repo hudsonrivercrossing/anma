@@ -172,7 +172,7 @@ export class Room extends DurableObject {
             d = {
               players: [],
               code: info.code,
-              level: m.level,
+              level: 3,
               fill: m.fill,
               match: 0,
               host: 0,
@@ -235,6 +235,7 @@ export class Room extends DurableObject {
             d.started = Date.now();
             d.finished = null;
             d.results = null;
+            d.level = 3;
             g.begin(d.players.length, d.level);
             d.match++;
           } else {

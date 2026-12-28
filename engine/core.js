@@ -60,14 +60,7 @@ function flip(s, a) {
   return s.slice(0, a) + letters.find((x) => !s.includes(x)) + s.slice(a + 1);
 }
 function hit() {
-  return (
-    expert &&
-    !mask &&
-    r >= 2 &&
-    P[i].k.length > 1 &&
-    P[i].lock !== r &&
-    --countdown == 0
-  );
+  return expert && !mask && r >= 2 && P[i].k.length > 1 && --countdown == 0;
 }
 function change(take) {
   mask = { a: i, r };
@@ -128,7 +121,7 @@ function check(a, x) {
   say(i, "查验　" + desc(f));
 }
 function can(j) {
-  return r >= 2 && P[j].used != r && P[j].lock !== r;
+  return r >= 2 && P[j].used != r;
 }
 function targets() {
   return can(i) ? seats.filter((j) => j != i && can(j)) : [];

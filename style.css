@@ -1372,3 +1372,114 @@ html[lang="zh-CN"] #home .pitch {
     }
   }
 }
+
+#briefing .repeat {
+  width: auto;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+.steps,
+.demoChoices {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
+}
+.steps i {
+  height: 3px;
+  background: var(--edge);
+  border-radius: 3px;
+}
+.steps .done {
+  background: var(--accent);
+}
+#briefing h3 {
+  font-size: 21px;
+  margin: 14px 0 6px;
+  line-height: 1.25;
+}
+#briefing section {
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+#briefing aside {
+  margin-top: 20px;
+}
+.lesson {
+  padding: 12px 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.lesson .card {
+  font-size: clamp(9px, 2.6vw, 12px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson .cards {
+  gap: 3px;
+}
+.lesson table {
+  width: 100%;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.lesson :is(td, th) {
+  padding: 3px 0;
+  height: 30px;
+  min-width: 0;
+}
+.demoCheck {
+  margin: 6px 0;
+  line-height: 2;
+}
+.demoChoices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 6px;
+}
+.demoChoices button {
+  font-size: 14px;
+  padding: 4px;
+}
+.demoChoices [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.lesson .newMark {
+  color: var(--bad);
+  background: var(--panel);
+  font-weight: 700;
+}
+.lessonNote {
+  min-height: 3em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson .newMark {
+    animation:
+      light 650ms 260ms backwards,
+      markIn 240ms 260ms backwards;
+  }
+  .lesson .drawn:first-child,
+  .lessonNote,
+  .lesson4 .demoCheck {
+    animation: settle 200ms ease-out backwards;
+  }
+  .lessonNote {
+    animation-delay: 150ms;
+  }
+  .demoFlip {
+    animation: flipDemo 360ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  @keyframes markIn {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes flipDemo {
+    from {
+      transform: perspective(240px) rotateY(88deg);
+      opacity: 0;
+    }
+  }
+}

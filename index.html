@@ -4,12 +4,12 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · 午夜列车</title
-  ><link rel="stylesheet" href="style.css?v=18" />
+  ><link rel="stylesheet" href="style.css?v=20" />
   <body>
     <header>
       <button onclick="settings()" aria-label="菜单">☰</button
       ><b id="badge">暗码</b
-      ><button onclick="historyView()" id="historyBtn">规则</button>
+      ><button onclick="historyView()" id="historyBtn">玩法</button>
     </header>
     <main id="home">
       <small class="route">00:05　 ───　 午夜列车</small>
@@ -36,7 +36,7 @@
         </div>
         <button class="practice" onclick="launch(1)">单人练习</button>
         <div class="row secondary">
-          <button onclick="setup()">本地多人 / 难度</button
+          <button onclick="setup()">本地多人</button
           ><button class="langSwitch" onclick="switchLang()">切换语言</button>
         </div>
       </div>
@@ -61,15 +61,6 @@
             <option value="5">5 人</option>
           </select></label
         >
-        <label
-          >难度
-          <select id="rule">
-            <option>经典 · 五人五身份</option>
-            <option>困难 I · 五人六身份</option>
-            <option>困难 II · 五人七身份</option>
-            <option>专家 · 五人六身份 + 面具</option>
-          </select></label
-        >
         <button class="gold" onclick="launch(0)">开始游戏</button>
       </div>
       <article id="guide" hidden>
@@ -80,11 +71,11 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/results.js?v=18"></script>
-    <script src="results-ui.js?v=18"></script>
-    <script src="engine/core.js?v=18"></script>
-    <script src="game.js?v=18"></script>
-    <script src="locale.js?v=19"></script>
-    <script src="online.js?v=18"></script>
+    <script src="engine/results.js?v=20"></script>
+    <script src="results-ui.js?v=20"></script>
+    <script src="engine/core.js?v=20"></script>
+    <script src="game.js?v=20"></script>
+    <script src="locale.js?v=20"></script>
+    <script src="online.js?v=20"></script>
   </body>
 </html>

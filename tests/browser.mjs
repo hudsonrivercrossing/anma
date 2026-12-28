@@ -28,18 +28,37 @@ async function play(n, d) {
     "You picked the right answer out of 24 possibilities.",
   );
   assert.equal(await host.locator("#pen").count(), 0);
-  await host.getByRole("button", { name: "Rules", exact: true }).click();
+  await host.getByRole("button", { name: "How to play", exact: true }).click();
   await host.getByText("00:05 · The Night Express").waitFor();
+  for (let step = 1; step <= 4; step++) {
+    await host.getByRole("button", { name: "Next", exact: true }).click();
+    await host.locator(".lesson" + step).waitFor();
+    if (step === 2)
+      await host.getByRole("button", { name: "Betray / Betray" }).click();
+    if (step === 3)
+      await host.getByRole("button", { name: "Blind swap" }).click();
+    if (step === 4)
+      await host.getByRole("button", { name: "If you miss" }).click();
+    assert(
+      await host.evaluate(
+        () =>
+          document.querySelector("#pop").scrollWidth <=
+          document.querySelector("#pop").clientWidth,
+      ),
+    );
+  }
+  await host.getByText("Seat 1 guessed wrong.").waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#home .langSwitch").click();
   await host.getByText("创建房间", { exact: true }).click();
-  await host.locator("#level").selectOption(String(d));
+  assert.equal(await host.locator("#level, #rule").count(), 0);
   assert(await host.locator("#timed").isChecked());
   if (n === 2) await host.locator("#timed").uncheck();
   await host.fill("#nickname", "Host");
   await host.click("#roomForm button");
   await host.waitForSelector("#qr:not([hidden])");
   assert.equal(await host.evaluate(() => live.timed), n !== 2);
+  assert.equal(await host.evaluate(() => live.level), 3);
   const href = host.url();
   assert(href.includes("?room="));
   for (let j = 1; j < n; j++) {
@@ -185,7 +204,7 @@ async function play(n, d) {
   throw Error("too many turns");
 }
 try {
-  await Promise.all([play(5, 3), play(2, 1)]);
+  await Promise.all([play(5, 3), play(2, 3)]);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

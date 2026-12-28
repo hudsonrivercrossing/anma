@@ -20,7 +20,7 @@ function netForm(create, code = "") {
     create ? "创建房间" : "加入房间",
     `<form id=roomForm>
  <label>昵称 <input required maxlength=12 id=nickname placeholder="1–12 个字" value="${escapeText(read("nickname") || "")}"></label>
- ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label class=autoOption>自动托管<input id=timed type=checkbox role=switch aria-describedby=autoHelp checked onchange='autoHelpText()'></label><small id=autoHelp aria-live=polite></small>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
+ ${create ? "<label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label class=autoOption>自动托管<input id=timed type=checkbox role=switch aria-describedby=autoHelp checked onchange='autoHelpText()'></label><small id=autoHelp aria-live=polite></small>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
  <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage langSwitch" onclick="switchLang()">切换语言</button>`,
   );
   if (create) autoHelpText();
@@ -39,7 +39,7 @@ function netForm(create, code = "") {
       id,
       nick,
       token: read("token." + id) || crypto.randomUUID(),
-      level: create ? +$("level").value : 0,
+      level: 3,
       timed: create && $("timed").checked,
       fill: create && $("fill").checked,
     });
@@ -101,7 +101,7 @@ function connect(o) {
     v = d.z;
     H = d.players.length;
     $("board").hidden = false;
-    $("badge").textContent = d.code + " · " + levels[d.level];
+    $("badge").textContent = d.code;
     $("historyBtn").textContent = d.game ? "记录" : "房间";
     statusText(
       "● 在线　" +
@@ -336,7 +336,9 @@ function renderOnline() {
   switch (phase.kind) {
     case "turn":
       return screen(
-        (P[v].lock === r ? "本轮强制查验" : "轮到你了 · " + nick(v)) +
+        (P[v].lock === r
+          ? "本轮不能破案。可查验或密谈。"
+          : "轮到你了 · " + nick(v)) +
           row(
             move(P[v].k.length === 1 ? "等待" : "查验", "draw") +
               B("密谈", "netTargets()", "", !targets().length) +
@@ -363,14 +365,11 @@ function renderOnline() {
       );
     case "vote":
       return screen(
-        "<b>密谈 · " +
-          label(v === i ? phase.j : i) +
-          "</b><p>" +
-          lastTrade(v === i ? phase.j : i) +
-          "。双合作最多收到 " +
-          (v === i ? 2 : 1) +
-          " 条，单方背叛者最多收到 2 条。双背叛各自泄密。</p><small>选择后锁定，双方提交后揭晓</small>" +
-          row(move("合作", "vote", true) + move("背叛", "vote", false)),
+        whisperPrompt(
+          label(v === i ? phase.j : i),
+          v === i,
+          lastTrade(v === i ? phase.j : i),
+        ) + row(move("合作", "vote", true) + move("背叛", "vote", false)),
       );
     case "locked":
       return screen(
@@ -386,7 +385,7 @@ function renderOnline() {
       return screen(
         "<div class=pending>等待 " +
           label(i) +
-          " 行动</div><small>点矩阵中的格子，可以回看证据。</small>",
+          " 行动</div><small>点格子看证据。</small>",
       );
   }
 }

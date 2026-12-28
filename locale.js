@@ -1,4 +1,18 @@
 const translations = {
+  "本轮不能破案。可查验或密谈。": "No solving this round. Check or whisper.",
+  本轮不能破案: "No solving this round",
+  "猜错了。下轮不能破案。": "Wrong guess. No solving next round.",
+  "找谁密谈？": "Whisper with whom?",
+  "点格子看证据。": "Tap a cell for clues.",
+  "盲换会和暗牌交换身份。面具不能留。":
+    "Swap with the hidden card now or pass. No saving it.",
+  "只公开抽牌，不公开选择。": "Only the draw is public.",
+  "都合作，你最多收 2 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。":
+    "Both share? Get up to two clues. A lone betrayer gets up to two. Both betray? Both roles leak.",
+  "都合作，你最多收 1 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。":
+    "Both share? Get up to one clue. A lone betrayer gets up to two. Both betray? Both roles leak.",
+  "选定后无法更改。": "Your choice locks immediately.",
+
   自动托管: "Auto-play",
   自动托管已开: "Auto-play on",
   自动托管已关: "Auto-play off",
@@ -12,10 +26,6 @@ const translations = {
 
   切换语言: "Language",
   午夜列车: "NIGHT EXPRESS",
-  "下一轮只能查验，不能密谈或破案。":
-    "Next round you must check. No whispers or solves.",
-  "本轮强制查验，无可查身份则等待。":
-    "Check this round, or wait if no checks remain.",
 
   "与 ": "With ",
   "密谈。双合作发起者最多收":
@@ -110,7 +120,6 @@ const translations = {
   仅供参考: "for reference only",
   暂无旧记录: "No previous clues",
   已猜错: "Wrong guesses",
-  本轮强制查验: "Check required",
   无可查身份则等待: "wait if no checks remain",
   上次猜错: "Wrong last guess",
   本轮禁破案: "no solving this round",
@@ -363,7 +372,6 @@ const translations = {
   等待五人入座: "Waiting for five players",
   等待所有玩家上线: "Waiting for everyone to connect",
   操作无效: "Invalid action",
-  规则: "Rules",
   五名特工: "Five agents",
   一份错乱的名单: "One scrambled manifest",
   你能先认出所有人吗: "Can you identify everyone first",
@@ -382,7 +390,6 @@ const translations = {
   "空位由 Bot 补齐": "Fill empty seats with bots",
   "秒后由 Bot 暂代": "s until bot takeover",
   "等待 ": "Waiting for ",
-  "本地多人 / 难度": "Local & difficulty",
   "第 ": "Round ",
   你合作: "You shared",
   你背叛: "You betrayed",
@@ -624,102 +631,275 @@ new MutationObserver((ms) => {
   for (const m of ms) for (const el of m.addedNodes) localize(el);
 }).observe(document.body, { subtree: true, childList: true });
 applyLanguage();
-function briefing() {
-  const chapters = en
-    ? [
-        [
-          "00:05 · The Night Express",
-          "The lights go out. When they come back, the names on five agents’ files have vanished. Your ticket still has your own code. Match all five passengers to their codes before anyone else does. Each round, take one action in seat order.",
-        ],
-        [
-          "01　Check a lead",
-          "You draw B, Bear. Pick Mai. A miss rules out Bear for Mai alone. A hit confirms her identity. Only you see the answer. In round one, everyone checks.",
-        ],
-        [
-          "02　Whisper from round two",
-          "Mai offers a deal. Both secretly lock in Share or Betray. If both share, the initiator receives up to two clues and the guest up to one. If only one betrays, that player alone gets up to two. If both betray, each identity leaks independently to one of the other three. One bystander could get both.",
-        ],
-        [
-          "03　Solve from round three",
-          "Submit five distinct codes. Known positions are filled in. The first correct list wins immediately. A wrong guess is public, the list stays private. Next round you must check. You cannot whisper or solve. If no check is possible, wait.",
-        ],
-        [
-          "How the notebook works",
-          "✓ confirms a match, × rules it out. Tap a cell for evidence. Auto-deduction shows what follows from your clues. Turning it off hides inferences, but checks still filter impossible targets. With no check left you may wait.",
-        ],
-        [
-          "Whisper details",
-          "One whisper per round, including invitations. You must respond, but keep your own turn. Shared clues are real records excluding your own identity. Normally the most helpful go first. After a Mask, recent clues come first and old ones last. Known clues are marked. No extra clues are invented.",
-        ],
-        [
-          "Hidden roles and the Mask",
-          "Classic uses A–E. Hard I adds F, Hard II adds F and G. Extra roles stay hidden but may be drawn for checks. Expert uses A–F. Starting in round two, one of the first six ordinary checks across the table may draw the only Mask. Forced checks do not count. You cannot save the Mask for later. Keep your role or blindly swap with the hidden one. Both end your turn. Only the draw is public. Orange marks older evidence. Previous wrong guesses may become possible again.",
-        ],
-        [
-          "Rooms and scoring",
-          "With auto-play on, a bot handles the pending decision after 60 seconds per action stage or 30 per whisper. After 30 seconds offline a bot plays until you reconnect. With auto-play off, there are no timers and the table waits for disconnected players. Choosing Leave always hands your seat to a bot. After 60 seconds the host can change. Rooms and scores expire after 24 hours without a join or human action. Reconnection and bots do not extend this.",
-        ],
-        [
-          "Final standings",
-          "The solver ranks first. Others rank by fewest possibilities, ties shared. Progress measures uncertainty removed. Titles can reveal choices after play, including the Mask. Personal logs stay private online. With N humans (at least two), human scores are N, N−2, N−3 down to zero. Ties split points. An outright human win adds two points and a win. More than half of turns automated means no points or wins.",
-        ],
-      ]
-    : [
-        [
-          "00:05　午夜列车",
-          "灯突然灭了。再亮起时，五份特工档案上的姓名全被抹去。你手上的车票只留下自己的代号。按座位顺序，每轮每人行动一次。谁先把五个代号和乘客全部对上，谁就赢。",
-        ],
-        [
-          "01　查验一条线索",
-          "你抽到 B「黑熊」，决定查小麦。没查中，只能排除小麦是黑熊。查中了，就锁定她的身份。结果只有你能看见。首轮所有人都查验。",
-        ],
-        [
-          "02　第二轮起，可以密谈",
-          "小麦想跟你交换线索。两人各自秘密选择合作或背叛，提交即锁定。都合作，发起者最多收两条，受邀者最多收一条。只有一人背叛，背叛者独得最多两条。都背叛，两人的身份各自随机泄露给其余三人之一，可能落在同一人手里。",
-        ],
-        [
-          "03　第三轮起，可以破案",
-          "交出五个不重复的代号，已锁定的位置会自动填好。第一个全对的人立刻获胜。猜错会公开失败者，具体答案保密。下一轮只能查验，不能发起或接受密谈，也不能破案。无可查身份时等待。",
-        ],
-        [
-          "怎么看推理手册？",
-          "✓ 表示确认，× 表示排除。点格子追溯证据。关闭自动推理后只显示直接证据，查验时仍会过滤不可能的目标。没有可查身份时可以等待。",
-        ],
-        [
-          "密谈会送出什么？",
-          "每轮最多参与一次，受邀必须回应，不消耗你的主动行动。只交换已有的直接证据，可转述，不送自己身份。通常优先送最有用的线索，面具出现后按时间由近及远，旧身份情报放最后。已知线索照样标记，缺几条都不补。",
-        ],
-        [
-          "暗牌和面具怎么玩？",
-          "经典用 A–E，困难一加 F，困难二加 F、G。多余的牌暗置，查验可能抽到它们。专家用 A–F。第二轮起，全桌前六次普通查验中随机一次抽到面具，最多一次，强制查验不计。面具不能留到以后。现在选择不换身份，或与暗牌盲换，选完即结束行动。只公开谁抽到了面具。橙色表示旧证据，之前猜错的排列可能重新成立。",
-        ],
-        [
-          "联机和房间有效期",
-          "开启自动托管时，每个行动阶段限时 60 秒，密谈限时 30 秒，超时由电脑代做当前决定。掉线满 30 秒后，电脑代打至重连。关闭后不限时，掉线也会等玩家回来。主动离开始终由电脑接手，房主离线 60 秒可移交。连续 24 小时无人加入或真人操作，房间和排行自动清除。重连和电脑行动不续期。",
-        ],
-        [
-          "结算和积分",
-          "破案者第一，其余按剩余可能性从少到多排名，相同并列。进度反映排除了多少不确定性。头衔可能在结束后揭晓选择，包括面具，联机私人记录不公开。至少两名真人才计分。真人第一得真人数对应分数，第二从人数减二逐名递减至零，并列平分。真正破案再加两分及一胜。托管超过半数主动回合不计分和胜场。",
-        ],
-      ];
-  $("briefing").innerHTML =
-    chapters
-      .map(([h, p], i) =>
-        i < 4
-          ? "<section><h3>" + h + "</h3>" + p + "</section>"
-          : "<details><summary>" + h + "</summary><p>" + p + "</p></details>",
+
+// The walkthrough uses fictional evidence only. No reads from the current hand.
+function briefing(step = 0, variant = 0, replay = false) {
+  const t = (zh, eng) => (en ? eng : zh);
+  const players = en
+    ? ["You", "Mai", "Luo", "Yu", "Andy"]
+    : ["你", "小麦", "阿洛", "小雨", "安迪"];
+  const deck = (codes, focus) =>
+    '<div class="cards">' +
+    players
+      .map(
+        (p, j) =>
+          '<div class="card ' +
+          (j === focus ? "mine" : "") +
+          '">' +
+          p +
+          "<strong>" +
+          codes[j] +
+          "</strong>" +
+          (alias(codes[j]) || "·") +
+          "</div>",
       )
       .join("") +
-    "<p class=sub>" +
-    codenames
-      .map((a, i) => String.fromCharCode(65 + i) + " · " + a[+en])
-      .join("　") +
-    "</p>" +
-    (!$("home").hidden
-      ? B(
-          en ? "Play a practice game" : "单人练习",
-          "closePop();launch(1)",
-          "gold",
+    "</div>";
+  const pages = [
+    [
+      t("00:05 · 午夜列车", "00:05 · The Night Express"),
+      t(
+        "灯灭了。再亮起时，五份特工档案上的名字都不见了。你只记得自己的代号。",
+        "The lights go out. Five names vanish from the files. You remember only your own code.",
+      ),
+      t(
+        "六张身份牌，五人各一张。剩下一张暗置。先猜对五人身份就赢。",
+        "Five agents draw from six roles. One stays hidden. Identify all five first to win.",
+      ),
+    ],
+    [
+      t("第 1 轮 · 查验", "Round 1 · Check"),
+      t(
+        "按座位轮流行动。每次选一个动作。首轮只能查验。",
+        "Take one action in seat order. In round one, everyone checks.",
+      ),
+      t(
+        "抽到 B，查小麦。结果是 ×。只有你知道她不是黑熊。",
+        "You draw B and check Mai. Only you learn she isn’t Bear.",
+      ),
+    ],
+    [
+      t("第 2 轮起 · 密谈", "From round 2 · Whisper"),
+      t(
+        "你邀请小麦交换线索。两人秘密选择，锁定后一起揭晓。",
+        "Invite Mai to trade clues. Choose in secret. Both choices lock before the reveal.",
+      ),
+      "",
+    ],
+    [
+      t("第 2 轮起 · 面具", "From round 2 · Mask"),
+      t(
+        "全桌前六次查验中随机一次出现。抽到就要选。不能留到以后。",
+        "One of the first six checks from round two draws the Mask. Decide now. You can’t save it.",
+      ),
+      "",
+    ],
+    [
+      t("第 3 轮起 · 破案", "From round 3 · Solve"),
+      t(
+        "填入五个不同的代号。已确定的位置自动填好。暗牌不用猜。",
+        "Submit five different codes. Known roles fill in automatically. Leave out the hidden card.",
+      ),
+      t(
+        "大家只知道谁猜错了。身份和答案都保密。下轮不能破案，仍可查验、发起或接受密谈。",
+        "Others see who guessed wrong. Your role and guess stay private. Next round you can check or whisper, including by invitation. You can’t solve.",
+      ),
+    ],
+  ];
+  const [title, lead, caption] = pages[step];
+  const choice = (n, s) =>
+    '<button type="button" aria-pressed="' +
+    (variant === n) +
+    '" onclick="briefing(' +
+    step +
+    "," +
+    n +
+    ',true)">' +
+    s +
+    "</button>";
+  let visual = "",
+    note = caption;
+  if (step === 0)
+    visual =
+      deck("C????", 0) +
+      "<small>+ " +
+      t("一张暗牌", "One hidden card") +
+      "　◇</small>";
+  if (step === 1)
+    visual =
+      '<div class="demoCheck"><b class=drawn>B</b>　' +
+      t("黑熊 → 小麦", "Bear → Mai") +
+      "</div><table><tr><th></th>" +
+      [..."ABCDEF"].map((x) => "<th>" + x + "</th>").join("") +
+      "</tr>" +
+      ["××✓×××", "·××···"]
+        .map(
+          (s, j) =>
+            "<tr><th>" +
+            players[j] +
+            "</th>" +
+            [...s]
+              .map(
+                (x, k) =>
+                  '<td class="' +
+                  (j === 1 && k === 1 ? "newMark" : "") +
+                  '">' +
+                  x +
+                  "</td>",
+              )
+              .join("") +
+            "</tr>",
         )
-      : "");
+        .join("") +
+      "</table>";
+  if (step === 2) {
+    const share = t("合作", "Share"),
+      betray = t("背叛", "Betray");
+    visual =
+      "<small>" +
+      t("你 / 小麦 · 点选结果", "You / Mai · Try an outcome") +
+      "</small><div class=demoChoices>" +
+      [
+        share + " / " + share,
+        share + " / " + betray,
+        betray + " / " + share,
+        betray + " / " + betray,
+      ]
+        .map((a, j) => choice(j, a))
+        .join("") +
+      "</div>";
+    note = [
+      t(
+        "你最多收两条，小麦最多收一条。只交换已有线索。",
+        "You get up to two clues. Mai gets up to one. Only recorded clues count.",
+      ),
+      t(
+        "小麦最多收两条。你没收到线索。",
+        "Mai gets up to two clues. You get none.",
+      ),
+      t(
+        "你最多收两条。小麦没收到线索。",
+        "You get up to two clues. Mai gets none.",
+      ),
+      t(
+        "两人的身份各自随机泄露给其余三人之一。可能是同一人。",
+        "Each role leaks independently to one of the other three. One person could get both.",
+      ),
+    ][variant];
+  }
+  if (step === 3) {
+    visual =
+      "<div class=demoCheck><b class=drawn>C</b>　" +
+      (variant ? "⇄" : "→") +
+      '　<b class="drawn demoFlip">' +
+      (variant ? "F" : "C") +
+      "</b></div><div class=demoChoices>" +
+      choice(0, t("不换身份", "Keep my role")) +
+      choice(1, t("盲换身份", "Blind swap")) +
+      "</div>";
+    note = variant
+      ? t(
+          "示例：暗牌是 F。你换成赤狐，C 成为暗牌。别人只知道你抽到面具。",
+          "Example: the hidden card was F. You become Fox. C goes face down. Only the draw is public.",
+        )
+      : t(
+          "你仍是乌鸦。行动结束。别人不知道你换没换。",
+          "You stay Crow. Your turn ends. Others don’t know your choice.",
+        );
+  }
+  if (step === 4)
+    visual =
+      "<div class=demoChoices>" +
+      choice(0, t("提交示例", "Your guess")) +
+      choice(1, t("猜错后别人看到", "If you miss")) +
+      "</div>" +
+      (variant
+        ? "<div class=demoCheck>" +
+          t("1号猜错了。", "Seat 1 guessed wrong.") +
+          "</div>"
+        : deck("CDEAB", 0) +
+          "<small>" +
+          t("示例答案 · 不需要提交 F", "Example answer · Leave out F") +
+          "</small>");
+  const extras = [
+    [
+      t("查验与推理手册", "Checks and the notebook"),
+      t(
+        "从未锁定的代号中随机抽一张。暗牌也可能被抽到。✓ 确认，× 排除。点格子看证据。关闭自动推理只隐藏推导结果。无可查身份时可以等待。",
+        "Draw a random unresolved code. It could be the hidden card. ✓ confirms, × rules out. Tap a cell for evidence. Manual mode hides deductions. Wait if no checks remain.",
+      ),
+    ],
+    [
+      t("密谈次数与线索", "Whisper limits"),
+      t(
+        "每轮最多参与一次。受邀必须回应，不占主动行动。合作会送出已有证据，不送自己的身份。线索不足不补，重复会标记。",
+        "One whisper per round. You must answer invitations, but keep your turn. Sharing sends recorded clues, never your own role. No filler. Repeats are marked.",
+      ),
+    ],
+    [
+      t("抽到面具后", "After the Mask"),
+      t(
+        "全局最多一张。保留或盲换都结束行动。橙色标记旧证据。此前猜错的排列可能重新成立。",
+        "One Mask per game. Either choice ends the turn. Orange marks old clues. Previously rejected answers can become possible again.",
+      ),
+    ],
+    [
+      t("托管与房间", "Rooms and auto-play"),
+      t(
+        "开启托管后，每个行动阶段限时 60 秒，密谈 30 秒。超时电脑代选。掉线 30 秒后由电脑代打。关闭后等人重连。主动退出始终由电脑接手。房主离线 60 秒可移交。无人加入或操作满 24 小时，房间和排行清除。",
+        "Auto-play gives each action stage 60s and whispers 30s. A bot acts on timeout or after 30s offline. With it off, the table waits. Leaving always hands control to a bot. Hosting transfers after 60s offline. Rooms and scores expire after 24h without joins or human moves.",
+      ),
+    ],
+    [
+      t("排名与积分", "Standings"),
+      t(
+        "破案者第一。其余按剩余可能性从少到多排名。头衔可能透露面具选择。两名以上真人才计分。真人第一得真人数对应的分数，第二从人数减二逐名减到零。并列平分。破案另加两分和一胜。主动回合托管超过一半不计分和胜场。",
+        "Solver first, then fewest possibilities. Titles may reveal Mask choices. With at least two humans, human places score N, N−2, N−3 down to zero. Ties split points. A human solver adds two points and one win. Over half your turns automated means no points or wins.",
+      ),
+    ],
+  ];
+  const home = !$("home").hidden;
+  $("briefing").innerHTML =
+    "<div class=bar><small>" +
+    t("示例", "Demo") +
+    "　" +
+    (step + 1) +
+    " / 5</small>" +
+    B(
+      t("↻ 重播", "↻ Replay"),
+      "briefing(" + step + "," + variant + ",true)",
+      "repeat",
+    ) +
+    "</div><div class=steps>" +
+    pages
+      .map((_, j) => '<i class="' + (j <= step ? "done" : "") + '"></i>')
+      .join("") +
+    "</div><section aria-live=polite><h3>" +
+    title +
+    "</h3><p>" +
+    lead +
+    '</p><div class="lesson lesson' +
+    step +
+    '">' +
+    visual +
+    "</div><p class=lessonNote>" +
+    note +
+    "</p></section><div class=row>" +
+    B(t("上一步", "Back"), "briefing(" + (step - 1) + ")", "", step === 0) +
+    (step < 4
+      ? B(t("下一步", "Next"), "briefing(" + (step + 1) + ")", "gold")
+      : B(
+          home ? t("单人练习", "Practice") : t("返回牌桌", "Return"),
+          home ? "closePop();launch(1)" : "closePop()",
+          "gold",
+        )) +
+    "</div><aside>" +
+    extras
+      .map(
+        ([h, p]) =>
+          "<details><summary>" + h + "</summary><p>" + p + "</p></details>",
+      )
+      .join("") +
+    "</aside>";
+  if (!replay) $("pop").scrollTop = 0;
 }
