@@ -223,6 +223,47 @@ try {
     if (!en) switchLang();
   });
   await page.screenshot({ path: "visual/brand.png" });
+  await page.goto(
+    "https://hudsonrivercrossing.github.io/anma/recap-demo.html#b",
+  );
+  page.setDefaultTimeout(5000);
+  await page.waitForSelector("#front canvas");
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const mode of [0, 1, 2]) {
+      await page.locator("nav button").nth(mode).click();
+      if (mode === 1) {
+        await page.locator("#flip").click();
+        await page.waitForTimeout(500);
+        assert(await page.locator("#flip.flipped").count());
+      }
+      if (mode === 2) await page.locator("#grid button").nth(2).click();
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.screenshot({
+        path: "visual/cards-" + width + "-" + mode + ".png",
+        fullPage: true,
+      });
+      await page.locator("#export").click();
+      await page.waitForSelector("#save:enabled");
+      assert(await page.evaluate(() => file.size > 1000));
+      if (mode !== 2)
+        assert(
+          await page.evaluate(
+            () =>
+              document.querySelector("#preview canvas").toDataURL() ===
+              document.querySelector("#front canvas").toDataURL(),
+          ),
+        );
+      await page.locator("#sheet .line button").click();
+    }
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
