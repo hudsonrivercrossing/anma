@@ -478,9 +478,13 @@ function turnPanel(drawAction, talkAction) {
     "turn",
   );
 }
+function maskCard() {
+  return '<span class="flipMask" aria-hidden="true"><i>?</i><i>◈</i></span>';
+}
 function maskPrompt(keep, swap) {
   return (
-    "<b class=maskDraw>◇ 面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    maskCard() +
+    "<b class=maskDraw>面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }
@@ -645,7 +649,7 @@ function submitAnswer() {
   if (live) return sendMove("solve", picks.join(""));
   if (!P[i].k.includes(picks.join(""))) return;
   solve(picks.join(""));
-  if (H === 1 && w < 0) missVerdict();
+  if (H === 1 && w < 0) missVerdict(picks.join(""));
   if (H === 1 || w >= 0) finish();
   else screen("猜错了。下轮不能破案。" + row(B("继续", "finish()")));
 }

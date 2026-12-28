@@ -1,19 +1,38 @@
 // Verdict feedback lives outside the board. A single server update may contain
 // both the player's miss and a bot's winning move.
+let missedRoles = "",
+  verdictDue = 0,
+  verdictRemaining = 0;
+function armVerdict(ms) {
+  clearTimeout(verdictTimer);
+  verdictRemaining = ms;
+  if (document.hidden) return;
+  verdictDue = performance.now() + ms;
+  verdictTimer = setTimeout(nextVerdict, ms);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!verdictActive) return;
+  if (document.hidden) {
+    clearTimeout(verdictTimer);
+    verdictRemaining = Math.max(1000, verdictDue - performance.now());
+  } else armVerdict(verdictRemaining);
+});
 let verdictTimer,
   verdictQueue = [],
   verdictActive = null,
   missedAtEnd = false;
 function clearVerdict() {
   clearTimeout(verdictTimer);
+  missedRoles = "";
   verdictQueue = [];
   verdictActive = null;
   missedAtEnd = false;
   $("verdict")?.remove();
   document.body.classList.remove("caseClosing");
 }
-function missVerdict() {
+function missVerdict(guess = "") {
   clearVerdict();
+  missedRoles = guess;
   verdictQueue.push("miss");
   nextVerdict();
 }
@@ -83,10 +102,11 @@ function nextVerdict() {
           "nextVerdict()",
         )
       : "");
-  if (kind === "success" && T) {
+  const roles = kind === "success" ? T : kind === "miss" ? missedRoles : null;
+  if (roles) {
     const strip = document.createElement("div");
     strip.className = "verdictRoles";
-    Array.from(T).forEach((role, n) => {
+    Array.from(roles).forEach((role, n) => {
       const card = document.createElement("i");
       card.textContent = role;
       card.style.setProperty("--n", n);
@@ -97,10 +117,7 @@ function nextVerdict() {
   document.body.append(box);
   if (kind !== "end" && !repeatMiss) cue(kind === "miss" ? "miss" : "solve");
   if (closing) box.querySelector("button").focus({ preventScroll: true });
-  verdictTimer = setTimeout(
-    nextVerdict,
-    closing ? (kind === "miss" ? 1750 : 1500) : 2700,
-  );
+  armVerdict(closing ? (kind === "miss" ? 1750 : 1500) : 2700);
 }
 function onlineVerdict(before, after) {
   const current = after.game,
@@ -123,7 +140,7 @@ function onlineVerdict(before, after) {
       .slice(0, added)
       .some((x) => x.endsWith("　" + name(after.z) + " 破案失败"))
   )
-    missVerdict();
+    missVerdict(current.mine.bad?.at(-1));
   if (current.w >= 0) endVerdict(current.w, after.z);
 }
 
@@ -165,6 +182,6 @@ function previewVerdict() {
 function tryVerdict(n) {
   clearVerdict();
   w = n === 1 ? 0 : n === 2 ? -1 : 2;
-  if (n === 0 || n === 2) missVerdict();
+  if (n === 0 || n === 2) missVerdict("BAEFD");
   if (w >= 0) endVerdict(w, 0);
 }

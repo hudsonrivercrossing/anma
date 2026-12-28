@@ -145,7 +145,18 @@ function connect(o) {
       const dialog = $("pop");
       if (dialog.open && dialog.dataset.panel === "settings")
         updateSettingsNotice();
-      else if (!keepReading(dialog, previous, d)) closePop();
+      else if (!keepReading(dialog, previous, d)) {
+        if (
+          dialog.open &&
+          ["guide", "journal", "seat", "evidence"].includes(
+            dialog.dataset.panel,
+          ) &&
+          d.game?.w < 0 &&
+          (d.game.phase.kind === "vote" || d.game.i === v)
+        )
+          readingNotice(d.game.phase.kind === "vote");
+        else closePop();
+      }
     }
     if (d.game) {
       w = d.game.w;
@@ -425,6 +436,29 @@ function lastTrade(j) {
   const x = P[v].m[j];
   return x === undefined ? "第一次密谈" : x ? "对方上次合作" : "对方上次背叛";
 }
+let readingTimer;
+function endNotice() {
+  clearTimeout(readingTimer);
+  $("readingNotice")?.remove();
+}
+function readingNotice(invite) {
+  endNotice();
+  const notice = document.createElement("button");
+  notice.id = "readingNotice";
+  notice.className = "gold";
+  notice.innerHTML = invite
+    ? pairText("收到密谈邀请 · 去回应", "Whisper invitation · Respond")
+    : pairText("轮到你了 · 返回牌桌", "Your turn · Back to game");
+  notice.setAttribute("role", "button");
+  notice.onclick = closePop;
+  $("pop").prepend(notice);
+  notice.focus({ preventScroll: true });
+  $("pop").scrollTop = 0;
+  readingTimer = setTimeout(() => {
+    if (notice.isConnected) closePop();
+  }, 1300);
+}
+$("pop").addEventListener("close", endNotice);
 function keepReading(dialog, prev, next) {
   const g = next.game;
   if (

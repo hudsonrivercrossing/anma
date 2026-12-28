@@ -173,3 +173,80 @@
     }
   }
 }
+.flipMask {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: 36px;
+  height: 46px;
+  transform-style: preserve-3d;
+  margin-right: 10px;
+}
+.flipMask i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  font: 24px var(--face);
+  background: var(--accent);
+  color: var(--bg);
+  border: 1px solid var(--accent);
+}
+.flipMask i:first-child {
+  transform: rotateY(180deg);
+  background: var(--panel);
+  color: var(--accent);
+}
+#readingNotice {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 10;
+}
+#verdict[data-kind="miss"] .verdictRoles {
+  opacity: 0.46;
+}
+#verdict[data-kind="miss"] .verdictMark {
+  transform: rotate(-10deg);
+  border: 2px solid;
+  border-radius: 50%;
+  width: 1.4em;
+  height: 1.4em;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+#verdict[data-kind="miss"] .verdictRoles i {
+  animation: none;
+  font-size: 16px;
+  padding: 4px 7px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flipMask {
+    animation: turnMask 0.58s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes turnMask {
+    from {
+      transform: perspective(450px) rotateY(-180deg);
+    }
+    to {
+      transform: perspective(450px) rotateY(0deg);
+    }
+  }
+  #verdict[data-kind="miss"] .verdictRoles {
+    animation: fadeHand 0.4s ease-out;
+  }
+  @keyframes fadeHand {
+    from {
+      opacity: 1;
+    }
+  }
+  #verdict[data-kind="miss"] .verdictMark {
+    animation: verdictStamp 0.3s 0.22s backwards;
+  }
+  #readingNotice {
+    animation: verdictAppear 0.18s ease-out;
+  }
+}

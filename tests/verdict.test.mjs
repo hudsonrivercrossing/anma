@@ -116,3 +116,24 @@ test("reading survives other turns until personal decisions or settlement", () =
     win.close();
   }
 });
+test("hidden page holds a private miss and restores its timer", () => {
+  const win = setup();
+  try {
+    const doc = win.document;
+    Object.defineProperty(doc, "hidden", { value: false, configurable: true });
+    win.eval('launch();missVerdict("CABDF")');
+    assert.equal(doc.querySelector(".verdictRoles").textContent, "CABDF");
+    Object.defineProperty(doc, "hidden", { value: true, configurable: true });
+    doc.dispatchEvent(new win.Event("visibilitychange"));
+    assert(win.eval("verdictRemaining>=1000"));
+    Object.defineProperty(doc, "hidden", { value: false, configurable: true });
+    doc.dispatchEvent(new win.Event("visibilitychange"));
+    assert(win.eval("verdictDue>performance.now()"));
+    win.eval("readingNotice(true)");
+    assert(doc.getElementById("readingNotice"));
+    win.eval("endNotice()");
+    assert(!doc.getElementById("readingNotice"));
+  } finally {
+    win.close();
+  }
+});
