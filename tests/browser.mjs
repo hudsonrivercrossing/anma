@@ -93,12 +93,25 @@ async function play(n, d) {
     .getByText("开始游戏", { exact: true })
     .click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
+  const waiting = tabs[1];
+  await waiting.locator("#gear").click();
+  await waiting.locator("[data-pref=sound]").check();
   let recovered = false;
   for (let t = 0; t < 250; t++) {
     const g = await host.evaluate(() => live.game);
     await Promise.all(
       tabs.map((p) => p.waitForFunction((s) => live?.game?.step === s, g.step)),
     );
+    if (t === 1) {
+      assert(await waiting.locator("#pop[open] .prefs").isVisible());
+      assert(await waiting.locator("[data-pref=sound]").isChecked());
+      await waiting.locator("[data-pref=haptic]").check();
+    }
+    if (g.i === 1 && (await waiting.locator("#pop[open] .prefs").count())) {
+      assert.equal(await waiting.locator("#titlebar").innerText(), "Your turn");
+      await waiting.locator("#pop > .bar button").click();
+      assert(!(await waiting.locator("#pop").isVisible()));
+    }
     if (g.w >= 0) {
       for (const p of tabs)
         assert.equal(await p.evaluate(() => live.game.answer), g.answer);
@@ -218,7 +231,15 @@ async function practice() {
   await p.locator("#gear").click();
   await p.locator(".skins button").nth(1).click();
   assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
-  await p.locator(".feedback input").last().check();
+  for (const key of ["sound", "haptic"]) {
+    const control = p.locator("[data-pref=" + key + "]");
+    for (const enabled of [true, false, true]) {
+      await control.setChecked(enabled);
+      assert(await p.locator("#pop[open] .prefs").isVisible());
+      assert.equal(await control.isChecked(), enabled);
+      assert.equal(p.url(), url);
+    }
+  }
   assert(
     await p.evaluate(
       () =>
@@ -234,7 +255,7 @@ async function practice() {
   await p.locator("#resume").click();
   await p.waitForSelector("#matrix");
   await p.locator("#gear").click();
-  assert(await p.locator(".feedback input").last().isChecked());
+  assert.equal(await p.locator(".feedback input:checked").count(), 2);
   assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
   await p.close();
 }

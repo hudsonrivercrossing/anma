@@ -129,6 +129,7 @@ function settings() {
     "settings",
   );
   theme(themes.indexOf(document.documentElement.dataset.theme));
+  updateSettingsNotice();
 }
 function historyView() {
   if (live && !live.game) return roomMenu();

@@ -132,7 +132,12 @@ function connect(o) {
     )
       cue();
     lastKey = key;
-    if (d.game || previous?.game) closePop();
+    if (d.game || previous?.game) {
+      const dialog = $("pop");
+      if (dialog.open && dialog.dataset.panel === "settings")
+        updateSettingsNotice();
+      else closePop();
+    }
     renderOnline();
     updateTimer();
   };
@@ -425,22 +430,57 @@ function exitRoom() {
     ws.send(JSON.stringify({ action: "leave", match: live.match }));
   location.href = "./";
 }
+function updateSettingsNotice() {
+  const notice = $("titlebar");
+  if (!notice) return;
+  const g = live?.game;
+  const phase = g?.phase.kind;
+  let text = "";
+  if (g?.w >= 0) text = en ? "Game over" : "本局结束";
+  else if (phase === "vote")
+    text = en ? "Whisper invitation" : "等待你的密谈选择";
+  else if (g && g.i === live.z && ["draw", "turn", "mask"].includes(phase))
+    text = en ? "Your turn" : "轮到你了";
+  notice.textContent = text || "设置";
+}
 function feedbackOptions() {
-  return `<div class="feedback"><label>回合提示音<input type="checkbox" role="switch" ${read("sound") === "1" ? "checked" : ""} onchange="toggleTone(this.checked)"></label><label>回合振动（支持时）<input type="checkbox" role="switch" ${read("haptic") === "1" ? "checked" : ""} onchange="toggleHaptic(this.checked)"></label></div>`;
+  return (
+    '<div class="feedback">' +
+    [
+      ["sound", "回合提示音"],
+      ["haptic", "回合振动（支持时）"],
+    ]
+      .map(
+        ([key, label]) =>
+          `<label>${label}<input type="checkbox" role="switch" data-pref="${key}" ${read(key) === "1" ? "checked" : ""}></label>`,
+      )
+      .join("") +
+    "</div>"
+  );
 }
-function toggleHaptic(on) {
-  write("haptic", on ? 1 : 0);
-  if (on) navigator.vibrate?.(24);
-}
-function toggleTone(on) {
-  write("sound", on ? 1 : 0);
-  if (on) cue();
+$("pop").addEventListener("change", (event) => {
+  const control = event.target;
+  if (!control.matches(".feedback input[data-pref]")) return;
+  const key = control.dataset.pref;
+  write(key, control.checked ? "1" : "0");
+  if (!control.checked) return;
+  if (key === "sound") playTone();
+  else vibrateOnce();
+});
+function vibrateOnce() {
+  try {
+    navigator.vibrate?.(24);
+  } catch {}
 }
 function cue() {
-  if (read("haptic") === "1") navigator.vibrate?.(24);
+  if (read("haptic") === "1") vibrateOnce();
+  playTone();
+}
+function playTone() {
   if (read("sound") !== "1" || !window.AudioContext) return;
   try {
     audioCtx ??= new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     let o = audioCtx.createOscillator(),
       g = audioCtx.createGain(),
       t = audioCtx.currentTime;
