@@ -174,6 +174,14 @@ try {
       [english, skin],
     );
     await page.locator("#caseNext").click();
+    assert(
+      await page.evaluate(
+        () =>
+          $("caseProgress").textContent ===
+            Number(caseReview.events[caseReview.selected].progress.toFixed(1)) +
+              "%" && !$("caseBits").textContent.includes("<span"),
+      ),
+    );
     await page.locator(".caseJump").last().click();
     assert.equal(
       await page.evaluate(() => caseReview.events[caseReview.selected].kind),

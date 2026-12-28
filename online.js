@@ -118,6 +118,20 @@ function connect(o) {
     if (d.game && d.players.every((p) => p.online || p.out))
       $("network").hidden = true;
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
+    if (
+      d.game?.w >= 0 &&
+      lastKey === key &&
+      d.host === previous?.host &&
+      document.querySelector(".guestRoom")
+    ) {
+      const ranks = document.querySelector(".guestRoom details");
+      const open = ranks.open,
+        y = window.scrollY;
+      guestRoom();
+      document.querySelector(".guestRoom details").open = open;
+      scrollTo(0, y);
+      return;
+    }
     if (d.game && lastKey === key && d.host === previous?.host) {
       if (d.game.w >= 0 && $("standings")) {
         finalState.leaders = d.leaders;
@@ -131,7 +145,7 @@ function connect(o) {
       const dialog = $("pop");
       if (dialog.open && dialog.dataset.panel === "settings")
         updateSettingsNotice();
-      else closePop();
+      else if (!keepReading(dialog, previous, d)) closePop();
     }
     if (d.game) {
       w = d.game.w;
@@ -155,7 +169,7 @@ function connect(o) {
       );
       $("board").hidden = false;
       $("board").inert = false;
-      $("board").innerHTML = B("回首页", "location.href='./'");
+      $("board").innerHTML = B("返回首页", "location.href='./'");
       return;
     }
     $("board").inert = true;
@@ -212,6 +226,22 @@ function people() {
         "</small></div>",
     )
     .join("");
+}
+function guestRoom() {
+  if (!live?.game || live.game.w < 0 || live.host === v) return;
+  $("board").innerHTML =
+    '<section class="guestRoom"><div class="bar"><h2>房间 ' +
+    live.code +
+    "</h2>" +
+    B("离开房间", "exitRoom()", "leave") +
+    "</div>" +
+    people() +
+    '<details class="roomRanks"><summary>房间排行</summary>' +
+    ladder(live.leaders) +
+    '</details></section><div class="dock"><div class="pending">等待房主开局</div>' +
+    B("返回结果", "renderOnline()") +
+    "</div>";
+  scrollTo(0, 0);
 }
 function roomMenu() {
   popup(
@@ -395,8 +425,23 @@ function lastTrade(j) {
   const x = P[v].m[j];
   return x === undefined ? "第一次密谈" : x ? "对方上次合作" : "对方上次背叛";
 }
+function keepReading(dialog, prev, next) {
+  const g = next.game;
+  if (
+    !dialog.open ||
+    !["guide", "journal", "seat", "evidence"].includes(dialog.dataset.panel) ||
+    !g ||
+    g.w >= 0 ||
+    !prev?.game ||
+    prev.match !== next.match ||
+    prev.code !== next.code
+  )
+    return false;
+  return g.phase.kind !== "vote" && g.i !== next.z;
+}
 function exitRoom() {
   if (
+    live?.game?.w < 0 &&
     !confirm(
       en
         ? "Leave the room and let a bot take over?"
@@ -405,6 +450,7 @@ function exitRoom() {
   )
     return;
   active = false;
+  if (read("last") === live.code) write("last", "");
   if (ws?.readyState === 1)
     ws.send(JSON.stringify({ action: "leave", match: live.match }));
   location.href = "./";

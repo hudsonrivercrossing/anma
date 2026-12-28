@@ -236,8 +236,8 @@ function buildReplay(trace, log, base, seat) {
     .join("　");
   return (
     '<section class="caseReview"><div class="caseHead"><span>' +
-    t("揭晓前的推理进度", "Before the reveal") +
-    "</span><strong>" +
+    t("此时推理进度", "Progress at this point") +
+    '</span><strong id="caseProgress">' +
     Number(last.progress.toFixed(1)) +
     "%</strong></div>" +
     graph +
@@ -246,7 +246,9 @@ function buildReplay(trace, log, base, seat) {
     "</small><small>" +
     t("按事件顺序 · 拖动查看", "Drag to explore events") +
     "</small><small>" +
-    t("揭晓前", "Final") +
+    t("最终 ", "Final ") +
+    Number(last.progress.toFixed(1)) +
+    "%" +
     "</small></div>" +
     '<div class="caseNav"><button id="casePrev" onclick="selectReplayEvent(caseReview.selected-1)" aria-label="上一步">‹</button><div id="caseTitle"></div><button id="caseNext" onclick="selectReplayEvent(caseReview.selected+1)" aria-label="下一步">›</button></div><div id="caseDetail" aria-live="polite"></div>' +
     (peak || drop
@@ -256,9 +258,9 @@ function buildReplay(trace, log, base, seat) {
         (peak ? jump(peak, t("最大信息增益", "Biggest gain")) : "") +
         (drop ? jump(drop, t("最大回退", "Biggest setback")) : "")
       : "") +
-    "<h3>" +
-    t("信息来源", "Information sources") +
-    "</h3>" +
+    '<details class="metrics"><summary>' +
+    t("信息来源与比特", "Sources and bits") +
+    '</summary><p id="caseBits"></p>' +
     (breakdown || t("没有新增信息", "No information gained")) +
     (loss
       ? '<p class="caseLoss">' +
@@ -283,7 +285,7 @@ function buildReplay(trace, log, base, seat) {
       "候选数减半，记作获得 1 比特。占比只统计正向变化，回退另列。密谈包含受邀。收益反映结果，不评判当时的选择。",
       "Halving the possibilities gives one bit. Shares use positive gains only. Losses are separate. Whispers include invitations. These figures measure outcomes, not decision quality.",
     ) +
-    "</p></details>" +
+    "</p></details></details>" +
     "<h3>" +
     t("我的行动", "My actions") +
     '</h3><div class="caseStats">' +
@@ -306,6 +308,7 @@ function selectReplayEvent(index, focus = false) {
   const e = events[index];
   if (!e) return;
   caseReview.selected = index;
+  $("caseProgress").textContent = Number(e.progress.toFixed(1)) + "%";
   $("caseRange").value = index;
   $("caseRange").setAttribute(
     "aria-valuetext",
@@ -328,6 +331,11 @@ function selectReplayEvent(index, focus = false) {
   marker.querySelector("circle").setAttribute("cy", 119 - e.progress * 1.08);
   $("caseTitle").innerHTML = eventName(e);
   const signed = e.gain > 0 ? "+" : e.gain < 0 ? "−" : "";
+  $("caseBits").innerHTML =
+    pairText("所选事件 ", "Selected event ") +
+    signed +
+    Math.abs(e.gain).toFixed(2) +
+    pairText(" 比特", " bits");
   const body = e.detail?.body || e.detail;
   let text = body ? intel(body, true) : "";
   if (e.kind === "密谈" && e.detail?.who != null)
@@ -336,12 +344,8 @@ function selectReplayEvent(index, focus = false) {
     text +=
       (text ? "<br>" : "") +
       pairText(
-        "排除了当时 " +
-          Number(((1 - e.to / e.from) * 100).toFixed(1)) +
-          "% 的候选排列。",
-        "Eliminated " +
-          Number(((1 - e.to / e.from) * 100).toFixed(1)) +
-          "% of the remaining orders.",
+        "排除了 " + (e.from - e.to) + " 种可能。",
+        "Ruled out " + (e.from - e.to) + " possibilities.",
       );
   if (e.kind === "破案失败")
     text = pairText("排除了提交的排列。", "The submitted order was ruled out.");
@@ -359,14 +363,7 @@ function selectReplayEvent(index, focus = false) {
     e.to +
     " " +
     pairText("种", "orders") +
-    '</strong><span class="' +
-    (e.gain < 0 ? "no" : "yes") +
-    '">' +
-    signed +
-    Math.abs(e.gain).toFixed(2) +
-    " " +
-    pairText("比特", "bits") +
-    '</span></div><div class="caseClue">' +
+    '</strong></div><div class="caseClue">' +
     text +
     "</div>";
   if (focus) $("caseRange").focus({ preventScroll: true });

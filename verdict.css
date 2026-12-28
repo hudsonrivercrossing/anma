@@ -96,23 +96,13 @@
     animation: verdictAppear 0.26s ease-out both;
   }
   #verdict[data-kind="miss"] .verdictMark {
-    animation: verdictShake 0.32s ease-out;
+    animation: verdictStamp 0.32s ease-out;
   }
   #verdict[data-kind="success"] .verdictMark {
     animation: verdictStamp 0.36s ease-out;
   }
   #verdict[data-kind="end"] .verdictMark {
     animation: flipDemo 0.4s ease-out;
-  }
-  @keyframes verdictShake {
-    25%,
-    65% {
-      transform: translateX(-4px);
-    }
-    45%,
-    85% {
-      transform: translateX(4px);
-    }
   }
   @keyframes verdictStamp {
     from {
@@ -155,4 +145,31 @@
 }
 .verdictDemo small {
   margin-bottom: 16px;
+}
+#verdict:not([data-kind="end"]) .verdictFace {
+  pointer-events: auto;
+}
+.verdictRoles {
+  display: flex;
+  gap: 6px;
+  margin: 18px auto 0;
+  justify-content: center;
+}
+.verdictRoles i {
+  font: 700 22px var(--face);
+  padding: 9px 11px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .verdictRoles i {
+    animation: roleIn 0.28s calc(var(--n) * 110ms) ease-out backwards;
+  }
+  @keyframes roleIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px) rotateY(65deg);
+    }
+  }
 }

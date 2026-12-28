@@ -103,12 +103,32 @@ function tutorialStep(step) {
   drawLesson();
 }
 function drawLesson() {
+  const root = $("briefing"),
+    key = document.activeElement?.getAttribute("onclick");
+  const y = $("pop").scrollTop;
+  const section = lesson.step + ":" + lesson.ref;
+  const same = root.dataset.section === section;
+  root.dataset.section = section;
+  function restoreLesson() {
+    if (!$("pop").open || $("pop").dataset.panel !== "guide") return;
+    const target =
+      Array.from(root.querySelectorAll("button:not(:disabled)")).find(
+        (b) => b.getAttribute("onclick") === key,
+      ) || root.querySelector(".guideHint, h3, .guideTop button");
+    if (target) {
+      target.tabIndex = target.matches("button") ? 0 : -1;
+      target.focus({ preventScroll: true });
+    }
+    $("pop").scrollTop = same ? y : 0;
+    if (same && target?.matches(".guideHint"))
+      target.scrollIntoView?.({ block: "nearest" });
+  }
   const s = lesson,
     k = s.step;
   const t = (z, e) => (en ? e : z);
   const persons = en
     ? ["You", "Max", "Iris", "Leo", "Cole"]
-    : ["你", "小麦", "阿洛", "小雨", "安迪"];
+    : ["你", "麦克斯", "艾瑞丝", "里奥", "科尔"];
   const titles = [
     t("00:05 · 午夜列车", "00:05 · The Night Express"),
     t("第 1 轮 · 查验", "Round 1 · Check"),
@@ -133,7 +153,7 @@ function drawLesson() {
     "</div>";
   if (s.ref) {
     $("briefing").innerHTML = header + fieldGuide(t);
-    $("pop").scrollTop = 0;
+    restoreLesson();
     return;
   }
   const deck = (codes, focus) =>
@@ -250,7 +270,7 @@ function drawLesson() {
   }
   if (k === 2) {
     lead = t(
-      "小麦靠过来问：“交换线索吗？”从这轮起，你可以发起密谈。双方秘密选择，提交后锁定。",
+      "麦克斯靠过来问：“交换线索吗？”从这轮起，你可以发起密谈。双方秘密选择，提交后锁定。",
       "Max leans in. “Trade clues?” Whispers are now open. Choose in secret. Both decisions lock before the reveal.",
     );
     const share = t("合作", "Share"),
@@ -258,11 +278,11 @@ function drawLesson() {
     if (s.share === null) {
       visual =
         "<small>" +
-        t("你邀请了小麦", "You invited Max") +
+        t("你邀请了麦克斯", "You invited Max") +
         "</small>" +
         row(action(share, "share=true") + action(betray, "share=false"));
       note = t(
-        "合作会交出已有线索。背叛会扣下线索。你猜小麦会怎么选？",
+        "合作会交出已有线索。背叛会扣下线索。你猜麦克斯会怎么选？",
         "Share to send recorded clues. Betray to hold them back. What will Max do?",
       );
     } else {
@@ -286,14 +306,14 @@ function drawLesson() {
         note = answer(
           t("身份泄露", "Identities leaked"),
           t(
-            "你和小麦的身份各自随机泄露给其余三人之一。可能是同一人。",
+            "你和麦克斯的身份各自随机泄露给其余三人之一。可能是同一人。",
             "Each role leaks independently to one of the other three. Someone could learn both.",
           ),
         );
       else
         note = answer(
           (s.partner
-            ? t("收到 · 阿洛 = E 苍鹰", "Received · Iris = E Eagle")
+            ? t("收到 · 艾瑞丝 = E 苍鹰", "Received · Iris = E Eagle")
             : t("没有收到线索", "No clues received")) +
             "<br>" +
             (s.share
@@ -311,7 +331,7 @@ function drawLesson() {
         );
       visual += action(
         t(
-          "如果小麦" + (s.partner ? "背叛" : "合作") + "呢？",
+          "如果麦克斯" + (s.partner ? "背叛" : "合作") + "呢？",
           "What if Max " + (s.partner ? "betrayed" : "shared") + "?",
         ),
         "partner=!lesson.partner",
@@ -357,7 +377,7 @@ function drawLesson() {
       miss = s.result === "miss",
       safe = s.result === "checked" || s.result === "waited";
     lead = t(
-      "第 3 轮起就能破案。几轮后，暗牌已确定，只差小麦和小雨。已知身份自动填好。",
+      "第 3 轮起就能破案。几轮后，暗牌已确定，只差麦克斯和里奥。已知身份自动填好。",
       "Solve from round three. You’ve deduced the hidden card. Known roles fill in, leaving Max and Leo.",
     );
     visual =
@@ -402,7 +422,7 @@ function drawLesson() {
       visual +=
         "<small>" +
         t(
-          "小麦是谁？选定后，另一张归小雨。",
+          "麦克斯是谁？选定后，另一张归里奥。",
           "Who is Max? Leo gets the other role.",
         ) +
         "</small>" +
@@ -412,7 +432,7 @@ function drawLesson() {
             .join(""),
         );
       visual += action(
-        t("先查验小麦", "Check Max first"),
+        t("先查验麦克斯", "Check Max first"),
         'pick="D";lesson.result="checked"',
         "repeat",
       );
@@ -424,8 +444,8 @@ function drawLesson() {
       if (safe)
         note = answer(
           s.result === "waited"
-            ? t("排除错误答案 · 小麦 = D", "By elimination · Max = D")
-            : t("查验确认 · 小麦 = D", "Confirmed · Max = D"),
+            ? t("排除错误答案 · 麦克斯 = D", "By elimination · Max = D")
+            : t("查验确认 · 麦克斯 = D", "Confirmed · Max = D"),
           t(
             "又轮到你了。现在可以破案。",
             "It’s your turn again. You can solve now.",
@@ -485,7 +505,7 @@ function drawLesson() {
     "</section><div class=guideActions>" +
     controls +
     "</div>";
-  $("pop").scrollTop = 0;
+  restoreLesson();
 }
 if (
   new URLSearchParams(location.search).get("guide") === "1" &&

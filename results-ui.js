@@ -20,18 +20,31 @@ function showResults(rows, leaders = [], elapsed) {
   finalState = { rows, leaders, elapsed };
   const me =
     live || H === 1 ? rows.find((x) => x.j === (live ? v : 0)) : rows[0];
+  const personal = live ? P[v]?.trace : H === 1 ? P[0]?.metrics?.trace : [];
+  const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
+  const share =
+    (live || H === 1) && T[me.j] <= "F"
+      ? B(
+          pairText("分享 ↗", "Share ↗"),
+          "openDossier(false,true)",
+          "shareEntry",
+        )
+      : "";
   const seconds = Math.floor((elapsed || 0) / 1000);
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
+ <div class="bar resultNav">${live ? B("离开房间", "exitRoom()", "leave") : ""}${share}</div>
  <div class="bar"><small>R${r}</small><small>${elapsed ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : ""}</small></div>
- ${missedAtEnd ? '<div class="verdictNote">' + pairText("你提交的答案有误", "Your guess was incorrect") + "</div>" : ""}
+ ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
  <h2>${titleName(w)} 破案成功</h2>
  ${cards(w, true)}
  <div class=bar><small>${rows[0].left > 1 ? "从 " + rows[0].left + " 种可能中猜中" : "锁定唯一答案"}</small><small>${hidden ? "隐藏牌　" + letters.filter((x) => !T.includes(x)).join(" · ") : ""}</small></div>
- <div class=award><b>${me.j === w ? "胜者头衔" : "你的头衔"}　/　${me.title}</b><div>${!live && H > 1 ? publicLine(me) : me.line}</div>${(live || H === 1) && T[me.j] <= "F" ? B(pairText("分享本局 ↗", "Share game ↗"), "openDossier(false,true)", "shareEntry") : ""}</div>
+ <div class=award><b>${me.j === w ? "胜者头衔" : "你的头衔"}　/　${me.title}</b><div>${!live && H > 1 ? publicLine(me) : me.line}</div></div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ")")).join("")}</div>
  <div id=standings></div></section>
- <div class=dock>${live ? (v === live.host ? row(B("返回大厅", "sendMove('lobby')") + B("再来一局", "sendMove('start')", "gold")) : row(B("房间", "roomMenu()") + "<span>等待房主开局</span>")) : row(B("首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+ <div class=dock>${live ? (v === live.host ? row(B("返回房间", "sendMove('lobby')") + B("再来一局", "sendMove('start')", "gold")) : row(B("返回房间", "guestRoom()") + "<span>等待房主开局</span>")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+  if (!live && H === 1)
+    document.querySelectorAll(".tabs button")[1].hidden = true;
   resultTab(0);
   scrollTo(0, 0);
 }

@@ -302,7 +302,7 @@ try {
   await demo.waitForSelector("#dispatch strong");
   assert.match(
     await demo.locator("#dispatch strong").innerText(),
-    /安迪.*苍鹰/,
+    /科尔.*苍鹰/,
   );
   await demo.locator("#dock button").nth(1).click();
   assert.equal(await demo.locator(".choices b").count(), 2);

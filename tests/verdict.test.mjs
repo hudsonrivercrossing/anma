@@ -35,7 +35,7 @@ test("practice guess resolves before a bot victory, including a lasting miss not
     assert(w.document.querySelector(".verdictNote"));
     w.document.querySelector("#verdict button").click();
     assert.equal(w.eval("verdictActive"), "end");
-    assert.match(w.document.querySelector("#verdict").textContent, /小麦/);
+    assert.match(w.document.querySelector("#verdict").textContent, /麦克斯/);
     w.eval("nextVerdict()");
     assert(!w.document.body.classList.contains("caseClosing"));
     assert(w.document.querySelector("#standings"));
@@ -67,5 +67,52 @@ test("one socket update may include both a personal miss and a winner", () => {
     assert(!w.document.body.classList.contains("caseClosing"));
   } finally {
     w.close();
+  }
+});
+test("personal miss persists after feedback expires, including restored results", () => {
+  const win = setup();
+  try {
+    win.eval(
+      "launch();r=4;P[1].k=[T];picks=[...P[0].k.find(s=>s!==T)];submitAnswer();clearVerdict();showResults(finalState.rows)",
+    );
+    assert.match(
+      win.document.querySelector(".verdictNote").textContent,
+      /4.*破案失败/,
+    );
+    assert(win.document.querySelectorAll(".tabs button")[1].hidden);
+    win.eval(
+      'live={host:0,players:[{nick:"A"}]};v=0;P[0].trace=P[0].metrics.trace;showResults(finalState.rows)',
+    );
+    assert.match(
+      win.document.querySelector(".verdictNote").textContent,
+      /4.*破案失败/,
+    );
+    assert.match(win.document.querySelector(".dock").textContent, /返回房间/);
+    assert(win.document.querySelector(".resultNav .leave"));
+  } finally {
+    win.close();
+  }
+});
+test("reading survives other turns until personal decisions or settlement", () => {
+  const win = setup();
+  try {
+    for (const [kind, i, w, expected] of [
+      ["turn", 1, -1, true],
+      ["draw", 1, -1, true],
+      ["vote", 1, -1, false],
+      ["turn", 0, -1, false],
+      ["wait", 1, 2, false],
+    ]) {
+      assert.equal(
+        win.eval(
+          'keepReading({open:true,dataset:{panel:"guide"}},{game:{}},{z:0,game:' +
+            JSON.stringify({ phase: { kind }, i, w }) +
+            "})",
+        ),
+        expected,
+      );
+    }
+  } finally {
+    win.close();
   }
 });

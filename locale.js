@@ -267,7 +267,9 @@ const translations = {
   房间排行: "Room ranks",
   我的复盘: "My replay",
   本局复盘: "Review",
-  返回大厅: "Lobby",
+  返回房间: "Back to room",
+  返回首页: "Home",
+  返回结果: "Back to results",
   首页: "Home",
   房间内至少两位真人完成一局后开始计分:
     "Scoring starts after a match with at least two humans",
@@ -571,11 +573,11 @@ const codenames = [
   ["壁虎", "Gecko"],
 ];
 const agents = [
-  ["阿岚", "Eve"],
-  ["小麦", "Max"],
-  ["阿洛", "Iris"],
-  ["小雨", "Leo"],
-  ["安迪", "Cole"],
+  ["伊芙", "Eve"],
+  ["麦克斯", "Max"],
+  ["艾瑞丝", "Iris"],
+  ["里奥", "Leo"],
+  ["科尔", "Cole"],
 ];
 function alias(x) {
   return codenames[x?.charCodeAt(0) - 65]?.[+en] || "";

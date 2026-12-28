@@ -117,7 +117,7 @@ function settings() {
       (live
         ? B("离开房间", "exitRoom()", "leave")
         : B(
-            "回到首页",
+            "返回首页",
             previewStyle
               ? "location.assign(location.pathname)"
               : "location.reload()",
@@ -153,6 +153,7 @@ function historyView() {
       journal(P[v].log) +
       (P[v].bad.length ? "已猜错 " + P[v].bad.join(" / ") : "") +
       "</div>" || "暂无记录",
+    "journal",
   );
 }
 function review() {
@@ -296,6 +297,7 @@ function playerPanel(a) {
       (canInvite
         ? B("邀请 " + tag(a) + " 密谈", "inviteFromPanel(" + a + ")", "gold")
         : ""),
+    "seat",
   );
 }
 function inviteFromPanel(a) {
@@ -353,6 +355,7 @@ function screen(s, stage = "action") {
             : "由其他证据推导或来自历史记录")) +
         "</p>" +
         hist.map((f) => "<p>面具前 · " + intel(note(f)) + "</p>").join(""),
+      "evidence",
     );
   };
   const prev = lastEvidence.get(v);
@@ -477,7 +480,7 @@ function turnPanel(drawAction, talkAction) {
 }
 function maskPrompt(keep, swap) {
   return (
-    "<b>◇ 面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    "<b class=maskDraw>◇ 面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }

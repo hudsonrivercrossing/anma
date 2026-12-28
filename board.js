@@ -215,6 +215,13 @@ function revealChanges(p, prior, state) {
     if (prior.cells?.[index] !== state.cells[index])
       cell.classList.add("deduced");
   });
+  for (const hit of cells.filter((c) => c.matches(".y.deduced"))) {
+    let n = 0;
+    for (const cell of hit.parentElement.querySelectorAll("td.n.deduced")) {
+      cell.classList.add("cascade");
+      cell.style.setProperty("--lag", 145 + 55 * n++ + "ms");
+    }
+  }
   const messages = [];
   const clue = (j, op, x) =>
     tag(j) + (op === "是" ? " = " : " ≠ ") + roleCode(x) + " " + x;

@@ -38,11 +38,11 @@ test("guided choices, private branches and reference leave practice untouched", 
       w.eval('JSON.stringify([read("state"),seed,T,P,i,r,v,mask])');
     const before = snapshot();
     press("开始试玩");
-    press("小麦");
+    press("麦克斯");
     assert.match(root.textContent, /96 种/);
     press("下一步");
     press("背叛");
-    press("如果小麦背叛呢？");
+    press("如果麦克斯背叛呢？");
     assert.match(root.textContent, /身份泄露/);
     press("玩法速查");
     press("试玩教学");

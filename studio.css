@@ -254,3 +254,76 @@
 #printroom .row button {
   min-width: 0;
 }
+.resultNav {
+  margin: 0 0 12px;
+}
+.resultNav button {
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.resultNav .shareEntry {
+  width: auto;
+  margin: 0 0 0 auto;
+  color: var(--accent);
+}
+#printroom > .nativeShare {
+  background: var(--accent);
+  color: var(--bg);
+  width: 100%;
+  margin: 8px 0;
+}
+#printroom details {
+  margin-top: 4px;
+}
+#printroom summary {
+  padding: 12px;
+  color: var(--soft);
+  cursor: pointer;
+}
+#printroom details .row {
+  margin-bottom: 8px;
+}
+#printroom canvas {
+  max-height: min(52dvh, max(180px, 96dvh - 290px));
+}
+#caseDetail {
+  min-height: 9em;
+}
+.caseReview .metrics {
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    transform: scale(0.975);
+    transition-duration: 100ms;
+  }
+  #matrix td.deduced.y {
+    animation: clueRing 800ms ease-out;
+  }
+  #matrix td.deduced.cascade {
+    animation: clueRing 680ms var(--lag) ease-out backwards;
+  }
+  #matrix td.deduced.stale {
+    animation: ageClue 640ms ease-out;
+  }
+  .maskDraw {
+    display: inline-block;
+    animation: maskTurn 450ms ease-out;
+  }
+  @keyframes maskTurn {
+    from {
+      transform: perspective(400px) rotateY(-85deg);
+      opacity: 0;
+    }
+  }
+  @keyframes ageClue {
+    from {
+      color: var(--ink);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+  }
+}

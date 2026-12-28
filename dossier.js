@@ -25,7 +25,31 @@ function openDossier(sample = false, story = false) {
 function paintDossier() {
   const d = portrait;
   const t = (a, b) => (en ? b : a);
-  $("printroom").innerHTML =
+  const root = $("printroom"),
+    y = $("pop").scrollTop,
+    expanded = root.querySelector("details")?.open;
+  const key = root.contains(document.activeElement)
+    ? document.activeElement.getAttribute("onclick")
+    : null;
+  const ratio = B(tall ? "9:16 ⇄" : "4:5 ⇄", "tall=!tall;paintDossier()");
+  root.innerHTML =
+    '<canvas id="print" width=1080 height=' +
+    (tall ? 1920 : 1350) +
+    "></canvas>" +
+    row(
+      (d.story && d.choices.length > 1
+        ? B(
+            t("换个片段", "Next scene"),
+            "portrait.scene=(portrait.scene+1)%portrait.choices.length;paintDossier()",
+          )
+        : "") + B(t("保存图片", "Save PNG"), "savePrint()"),
+    ) +
+    B(t("分享", "Share"), "sharePrint()", "gold nativeShare", true) +
+    "<div id=printStatus role=status></div><details " +
+    (expanded ? "open" : "") +
+    "><summary>" +
+    t("自定义卡片", "Customize card") +
+    "</summary>" +
     row(
       B(
         t("本局故事", "Story"),
@@ -45,33 +69,34 @@ function paintDossier() {
         )
         .join(""),
     ) +
-    '<canvas id="print" width=1080 height=' +
-    (tall ? 1920 : 1350) +
-    "></canvas>" +
     row(
-      B(tall ? "9:16 ⇄" : "4:5 ⇄", "tall=!tall;paintDossier()") +
-        (d.story
-          ? d.choices.length > 1
-            ? B(
-                t("换个片段", "Next scene"),
-                "portrait.scene=(portrait.scene+1)%portrait.choices.length;paintDossier()",
-              )
-            : ""
-          : d.sample
-            ? B(t("换身份", "Role"), "cycleCard()") +
-              B(t("换头衔", "Title"), "cycleTitle()")
-            : ""),
-    ) +
-    row(
-      B(t("保存图片", "Save PNG"), "savePrint()") +
-        B(t("分享", "Share"), "sharePrint()", "gold nativeShare", true),
+      ratio +
+        (!d.story && d.sample
+          ? B(t("换身份", "Role"), "cycleCard()") +
+            B(t("换头衔", "Title"), "cycleTitle()")
+          : ""),
     ) +
     '<button onclick="copyGame(this)">' +
     t("复制游戏链接", "Copy game link") +
-    "</button><div id=printStatus role=status></div>";
+    "</button></details>";
+  root
+    .querySelectorAll("details .row:nth-of-type(-n+2) button")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.classList.contains("gold"))),
+    );
+  const restore = Array.from(root.querySelectorAll("button")).find(
+    (b) => b.getAttribute("onclick") === key,
+  );
+  if (key)
+    (restore || root.querySelector("summary")).focus({ preventScroll: true });
+  $("pop").scrollTop = y;
   const c = $("print"),
     ctx = c.getContext("2d"),
     h = c.height;
+  c.setAttribute(
+    "aria-label",
+    alias(d.role) + " · " + (en ? english(d.title) : d.title),
+  );
   const [paper, ink, accent] = [
     ["#eee1bf", "#182e2d", "#a83c22"],
     ["#101724", "#faf4db", "#9ebbf8"],

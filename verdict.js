@@ -83,12 +83,23 @@ function nextVerdict() {
           "nextVerdict()",
         )
       : "");
+  if (kind === "success" && T) {
+    const strip = document.createElement("div");
+    strip.className = "verdictRoles";
+    Array.from(T).forEach((role, n) => {
+      const card = document.createElement("i");
+      card.textContent = role;
+      card.style.setProperty("--n", n);
+      strip.append(card);
+    });
+    box.querySelector(".verdictText").after(strip);
+  }
   document.body.append(box);
   if (kind !== "end" && !repeatMiss) cue(kind === "miss" ? "miss" : "solve");
   if (closing) box.querySelector("button").focus({ preventScroll: true });
   verdictTimer = setTimeout(
     nextVerdict,
-    closing ? (kind === "end" ? 1550 : 1750) : 2700,
+    closing ? (kind === "miss" ? 1750 : 1500) : 2700,
   );
 }
 function onlineVerdict(before, after) {
