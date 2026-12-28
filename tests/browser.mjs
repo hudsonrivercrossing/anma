@@ -182,6 +182,12 @@ async function play(n, d) {
           );
         }
       }
+      const guest = tabs.find((p) => p !== host);
+      await guest.locator(".dock button").first().click();
+      await guest.locator(".guestRoom").waitFor();
+      assert(await host.locator("#standings").isVisible());
+      await guest.locator(".dock button").click();
+      await guest.locator("#standings").waitFor();
       const scores = await host.locator("#standings").innerText();
       await host.reload();
       await host.locator(".tabs button").nth(1).click();

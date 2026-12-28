@@ -337,7 +337,12 @@ function selectReplayEvent(index, focus = false) {
     Math.abs(e.gain).toFixed(2) +
     pairText(" 比特", " bits");
   const body = e.detail?.body || e.detail;
-  let text = body ? intel(body, true) : "";
+  let text = body
+    ? intel(body, true).replace(
+        /（R[0-9]+）【(?:新|已知)】/g,
+        '<span style="white-space:nowrap">$&</span>',
+      )
+    : "";
   if (e.kind === "密谈" && e.detail?.who != null)
     text = tag(e.detail.who) + " · " + text;
   if (e.gain > 0)

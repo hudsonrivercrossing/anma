@@ -129,6 +129,7 @@ function onlineVerdict(before, after) {
 
 // Preview the same transition components without entering or saving a game.
 function previewVerdict() {
+  T = "BDEFA";
   H = 1;
   $("home").hidden = true;
   $("board").hidden = false;

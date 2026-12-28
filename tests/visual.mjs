@@ -212,7 +212,9 @@ try {
   for (const kind of ["miss", "end", "success"]) {
     if (kind === "success") await page.evaluate(() => tryVerdict(1));
     await page.waitForSelector('#verdict[data-kind="' + kind + '"]');
-    await page.waitForTimeout(450);
+    if (kind === "success")
+      assert.equal(await page.locator(".verdictRoles i").count(), 5);
+    await page.waitForTimeout(kind === "success" ? 800 : 450);
     await page.screenshot({ path: "visual/verdict-" + kind + ".png" });
     await page.locator("#verdict button").click();
   }
