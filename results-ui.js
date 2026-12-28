@@ -5,7 +5,7 @@ function formatPoints(x) {
   return Number(x.toFixed(2));
 }
 function titleName(a) {
-  return name(a) + " · " + (a >= H ? "Bot" : live ? nick(a) : "真人");
+  return tag(a) + (a >= H ? " · Bot" : live ? " · " + name(a) : " · 真人");
 }
 function finishLocal() {
   localRoom.match++;
@@ -129,7 +129,7 @@ function replay() {
       )
       .join("") +
     "<div class=logs>" +
-    p.log.map((t) => "<p>" + t + "</p>").join("") +
+    journal(p.log) +
     "</div>"
   );
 }

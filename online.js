@@ -13,7 +13,7 @@ const escapeText = (t) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const nick = (j) => escapeText(live.players[j]?.nick || "Bot");
+const nick = (j) => tag(j);
 const validCode = (c) => /^[A-HJ-NP-Z2-9]{6}$/.test(c);
 function netForm(create, code = "") {
   popup(
@@ -170,7 +170,7 @@ async function copyLink() {
     await navigator.clipboard.writeText(link());
     statusText("邀请链接已复制");
   } catch {
-    prompt("复制邀请链接", link());
+    prompt(en ? "Copy invite link" : "复制邀请链接", link());
   }
 }
 function people() {
@@ -205,17 +205,15 @@ function roomMenu() {
     people() +
       ladder(live.leaders) +
       feedbackOptions() +
-      '<div class="row skins"></div>' +
+      preferences() +
       row(B("玩法", "rules()") + B("离开房间", "exitRoom()")) +
       "<small>主动离开立即托管。掉线 30 秒后由 Bot 暂代，房主离线 60 秒后移交。原浏览器可重连。</small>",
   );
+  $("pop").classList.add("drawer");
   theme(themes.indexOf(document.documentElement.dataset.theme));
 }
 function onlineReview() {
-  popup(
-    "本局记录",
-    people() + P[v].log.map((t) => "<p>" + t + "</p>").join(""),
-  );
+  popup("本局记录", people() + journal(P[v].log));
 }
 function lobby() {
   const oldSeats = Array.from(
@@ -316,7 +314,7 @@ function renderOnline() {
   ) {
     screen(
       "<div class=result>" +
-        report.log.split("。").join("<br>") +
+        intel(report.log, true) +
         "</div>" +
         B("继续", "ackReport()", "gold"),
     );
@@ -337,10 +335,12 @@ function renderOnline() {
       return screen(
         "<b class=drawn>" +
           phase.x +
-          "</b> 查验谁？" +
+          "</b> " +
+          roleCode(phase.x) +
+          " 查验谁？" +
           row(
             options(v, phase.x)
-              .map((j) => move(name(j), "check", j))
+              .map((j) => move(tag(j), "check", j))
               .join(""),
           ),
       );
@@ -402,7 +402,14 @@ function lastTrade(j) {
   return x === undefined ? "第一次密谈" : x ? "对方上次合作" : "对方上次背叛";
 }
 function exitRoom() {
-  if (!confirm("离开后座位将由 Bot 接管，确定离开？")) return;
+  if (
+    !confirm(
+      en
+        ? "Leave the room and let a bot take over?"
+        : "离开后座位将由 Bot 接管，确定离开？",
+    )
+  )
+    return;
   active = false;
   if (ws?.readyState === 1)
     ws.send(JSON.stringify({ action: "leave", match: live.match }));

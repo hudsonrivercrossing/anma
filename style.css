@@ -1007,3 +1007,266 @@ button:focus-visible,
     animation: settle 150ms ease-out;
   }
 }
+
+/* Night Express */
+:lang(en) .pitch [lang="zh"],
+html[lang="zh-CN"] .pitch [lang="en"] {
+  display: none;
+}
+#home {
+  padding: clamp(8px, 3dvh, 32px) 4px 0;
+}
+#home .route {
+  font:
+    600 11px ui-monospace,
+    monospace;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+#home .fan {
+  height: clamp(130px, 25dvh, 235px);
+}
+#home .pitch {
+  max-width: 29ch;
+  min-height: 3em;
+  margin: 8px auto 0;
+  color: var(--soft);
+  text-wrap: balance;
+  line-height: 1.6;
+}
+.play {
+  display: grid;
+  gap: 10px;
+  max-width: 400px;
+  margin: clamp(16px, 4dvh, 38px) auto 0;
+}
+.play button {
+  min-height: 55px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.play .row {
+  gap: 10px;
+}
+.play .practice {
+  background: transparent;
+  border-color: var(--edge);
+  min-height: 50px;
+}
+.play .secondary button {
+  font-size: 14px;
+  min-height: 46px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  font-weight: 500;
+}
+.play .secondary {
+  position: relative;
+}
+.secondary:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 14px;
+  border-left: 1px solid var(--edge);
+}
+.play :is(#resume, #backRoom) {
+  color: var(--accent);
+  min-height: 44px;
+}
+#pop.drawer {
+  margin: 0 auto 0 0;
+  width: min(88vw, 365px);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: max(20px, env(safe-area-inset-top)) 20px
+    max(22px, env(safe-area-inset-bottom));
+}
+.drawer > .bar {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.drawer .nav > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  background: none;
+  min-height: 56px;
+  padding: 0;
+}
+.drawer .nav > button:after {
+  content: "›";
+  float: right;
+  color: var(--accent);
+}
+.drawer #content > p,
+.nav p {
+  color: var(--soft);
+  font-size: 13px;
+  margin-top: 24px;
+}
+.drawer .skins {
+  margin-bottom: 20px;
+  gap: 5px;
+}
+.drawer .skins button {
+  font-size: 13px;
+  padding: 5px 1px;
+}
+#briefing section {
+  font-size: 15px;
+  line-height: 1.72;
+  margin-bottom: 20px;
+}
+#briefing h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+#briefing details {
+  border-top: 1px solid var(--edge);
+}
+#briefing summary {
+  padding: 14px 0;
+  cursor: pointer;
+}
+#briefing button {
+  width: 100%;
+}
+#home h1:lang(en) {
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+#matrix th bdi,
+#dock button bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#matrix th bdi {
+  max-width: 50px;
+  font-size: 13px;
+}
+#dock button:has(bdi) {
+  min-width: 0;
+  padding-inline: 4px;
+}
+#dock .row button:has(bdi) {
+  overflow: hidden;
+}
+#dock:has(button[onclick^="assign"]) .row button {
+  min-width: 0;
+  padding-inline: 2px;
+}
+.brief span span,
+.brief span small {
+  display: inline;
+  font-size: inherit;
+}
+.yes,
+.logs h3 {
+  color: var(--good);
+}
+.no {
+  color: var(--bad);
+}
+.logs p {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.logs h3 {
+  font:
+    600 13px ui-monospace,
+    monospace;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 6px;
+}
+:lang(en) #dock.turn .row button {
+  font-size: 14px;
+  padding-inline: 3px;
+}
+html[lang="en"] #matrix > small {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+html[lang="en"] #dock .row {
+  gap: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pop.drawer[open] {
+    animation: drawerIn 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @keyframes drawerIn {
+    from {
+      transform: translateX(-28px);
+      opacity: 0;
+    }
+  }
+}
+@media (max-height: 680px) {
+  #home .fan {
+    height: 135px;
+  }
+  #home .pitch {
+    margin-top: 0;
+  }
+  .play {
+    gap: 6px;
+    margin-top: 12px;
+  }
+}
+.card bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.card {
+  min-width: 0;
+}
+.status em span {
+  font: 12px system-ui;
+}
+.status em {
+  white-space: nowrap;
+}
+.status em {
+  width: auto;
+  min-width: 34px;
+  height: auto;
+  min-height: 41px;
+  padding: 2px 6px;
+  font-size: 18px;
+}
+.status em span {
+  display: block;
+  font-size: 10px;
+}
+.status > span {
+  flex-shrink: 0;
+}
+.status small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card [data-role-code] {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+#home .fan i {
+  width: min(28%, 16dvh);
+  left: 50%;
+  translate: -50% 0;
+}
+#matrix th button bdi {
+  margin: auto;
+}
+#matrix th:first-child button {
+  overflow: hidden;
+}

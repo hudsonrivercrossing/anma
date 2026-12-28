@@ -4,33 +4,44 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · ANMA</title
-  ><link rel="stylesheet" href="style.css?v=14" />
+  ><link rel="stylesheet" href="style.css?v=15" />
   <body>
     <header>
       <button onclick="settings()" aria-label="菜单">☰</button
-      ><b id="badge">ANMA / 13</b
+      ><b id="badge">ANMA</b
       ><button onclick="historyView()" id="historyBtn">规则</button>
     </header>
     <main id="home">
-      <small>PRIVATE EYES　 /　 05 PLAYERS</small>
+      <small class="route">00:05　 ───　 NIGHT EXPRESS</small>
       <div class="fan" aria-hidden="true">
         <i style="--n: -2">A</i><i style="--n: 2">E</i><i style="--n: -1">B</i
         ><i style="--n: 1">D</i><i style="--n: 0">?</i>
       </div>
       <h1>暗码</h1>
-      <small>五个身份，谁先看穿全局？</small>
-      <div id="themes" class="row"></div>
-      <div class="row">
-        <button class="gold" onclick="netForm(true)">创建房间</button
-        ><button onclick="netForm(false)">加入房间</button>
+      <p class="pitch" data-pair>
+        <span lang="zh">五名特工，一份错乱的名单。你能先认出所有人吗？</span
+        ><span lang="en"
+          >Five agents. One scrambled manifest. Can you identify everyone
+          first?</span
+        >
+      </p>
+      <div class="play">
+        <button id="backRoom" hidden onclick="returnRoom()">
+          重连上次房间
+        </button>
+        <button id="resume" hidden onclick="restore()">继续上局</button>
+        <div class="row">
+          <button class="gold" onclick="netForm(true)">创建房间</button
+          ><button onclick="netForm(false)">加入房间</button>
+        </div>
+        <button class="practice" onclick="launch(1)">单人练习</button>
+        <div class="row secondary">
+          <button onclick="setup()">本地多人 / 难度</button
+          ><button translate="no" onclick="switchLang()">中文 / EN</button>
+        </div>
       </div>
-      <button id="backRoom" hidden onclick="returnRoom()">重连上次房间</button>
-      <button id="resume" class="gold" hidden onclick="restore()">
-        继续上局
-      </button>
-      <button onclick="launch(1)">单人练习　·　1 人 + 4 Bot</button>
-      <button onclick="setup()">自选难度 / 本地多人</button>
-      <p id="themeLabel" class="sub"></p>
+      <p id="themeLabel" class="sub" hidden></p>
+      <div id="themes" hidden></div>
     </main>
     <div id="network" hidden role="status"></div>
     <div id="board" hidden></div>
@@ -65,101 +76,18 @@
         ><button class="gold" onclick="launch(0)">开始游戏</button>
       </div>
       <article id="guide" hidden>
-        <section>
-          <h3>◇ 专家局 · 面具</h3>
-          第二轮起，全桌累计的前六次普通查验中随机一次抽到面具，全局最多一次。强制查验不计入。保留或盲换都会用掉本次行动。
-          <p>
-            例如你确认 P3 是 E，暗牌是 F。P3 抽到面具后，他可能是 E 或
-            F。其他四人的身份不会变。旧证据只描述当时的身份，橙色格表示尚未重新确认。事件前猜错的排列可能再次成立。
-          </p>
-          只需提交当前五位玩家的身份。传设备时请其他人移开视线。
-        </section>
-        <section>
-          <h3>01　五张身份，一份答案</h3>
-          经典局用 A–E。困难局用 A–F，随机一张扣在桌上，其余五张一人一张。困难
-          II 用 A–G，随机扣两张。专家局用
-          A–F，扣一张。所有模式都只交五人身份。隐藏的字母也可能被抽到，只能查玩家。按
-          P1 → P5
-          行动，各走一次算一轮。轮到你时选一个动作。首个交对完整排列的人立即获胜。真人占前几个座位，轮流传设备，其他人请移开视线。
-          <p>
-            第 1 轮只能查验。第 2 轮起可密谈。第 3
-            轮起可破案。公开信息包括面具抽取者、密谈双方和破案失败者。查验及密谈内容保密。
-          </p>
-        </section>
-        <section>
-          <h3>02　轮到你时</h3>
-          <b>查验</b
-          >　从未锁定的字母里等概率抽一个，抽后必须选一位可能持有者。系统私下告诉你对错。
-          <p>
-            <b>密谈</b
-            >　每人每轮至多参与一次，受邀必须回应，不消耗自己的主动行动。双方看不到对方选择，依次锁定合作或背叛。合作方自动送出已记录的直接证据，可转述，不含自己身份。面具事件后按最近记录优先，旧身份情报放在最后并标出时间，避免选牌顺序泄露选择。其他时候系统逐条选让对方候选数减少最多的证据，平手取先记录者。背叛方不送。
-          </p>
-          <table>
-            <tr>
-              <th>你 / 对方</th>
-              <th>合作</th>
-              <th>背叛</th>
-            </tr>
-            <tr>
-              <td>合作</td>
-              <td>双方互送</td>
-              <td>只有你送</td>
-            </tr>
-            <tr>
-              <td>背叛</td>
-              <td>只有你收</td>
-              <td>触发泄密</td>
-            </tr>
-          </table>
-          双合作时发起者最多收 2 条，受邀者最多收 1 条。单方背叛者最多收 2
-          条。只交换手中真实记录，只有一条就送一条。优先送新情报，重复或可推导的记录标为【已知】。双背叛时，两张身份分别随机泄露给其余三人之一，可能被同一人截获。双方不知道接收者。
-          <p>
-            <b>破案</b
-            >　填入五个不同字母。系统拒绝与已知证据矛盾的排列。猜错删除该排列，下轮默认只能查验，也不能受邀。取消强制查验后可密谈。破案时自动填入所有候选一致的位置。无可查身份时可以等待。手动模式隐藏推导结果，但查验目标仍会过滤。
-          </p>
-        </section>
-        <section>
-          <h3>03　经典局 · 跟着 P1 走一局</h3>
-          假设没有其他人提前获胜，其他回合没有给你额外情报。
-          <p><b>开局　24 种</b>　你是 C，只需排列 A、B、D、E。</p>
-          <p>
-            <b>R1　18 种</b>　抽 B，查 P2，结果不是。排除 P2=B 的 6 种排列。
-          </p>
-          <p>
-            <b>R2　4 种</b>　与 P4 合作。他只有一条 P3=E，你给出 P2≠B。P2 可以是
-            A 或 D，剩余两人各有两种排法。
-          </p>
-          <p>
-            <b>R3　2 种</b>　查中 P4=B。破案时将预填 C、E、B，留给你判断 P2 和
-            P5。
-          </p>
-          <p>
-            <b>R4　抉择</b>　可以抢答，也可以再查一次确认 A、D
-            的位置，下轮稳交。
-          </p>
-        </section>
-        <section>
-          <h3>房间有效期</h3>
-          连续 24
-          小时没有新玩家加入或真人操作，房间和房间排行会自动清除。自动重连和 Bot
-          行动不续期。
-          <h3>结算与积分</h3>
-          胜者第一，其他人按剩余候选数排序，相同并列。进度按已消除的不确定性计算。结算会公开行为头衔，可能揭晓面具决定，私人记录不公开。
-          <p>
-            同房至少两名真人才计分。真人第一得真人数对应分数，之后从人数减二逐名递减到零，并列平分。真正破案再加
-            2 分及 1 胜。超过一半主动回合由系统接管的席位当局不计积分和胜场。
-          </p>
-        </section>
+        <div id="briefing" translate="no"></div>
       </article>
     </dialog>
     <dialog id="veil">
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/results.js?v=14"></script>
-    <script src="results-ui.js?v=14"></script>
-    <script src="engine/core.js?v=14"></script>
-    <script src="game.js?v=14"></script>
-    <script src="online.js?v=14"></script>
+    <script src="engine/results.js?v=15"></script>
+    <script src="results-ui.js?v=15"></script>
+    <script src="engine/core.js?v=15"></script>
+    <script src="game.js?v=15"></script>
+    <script src="locale.js?v=15"></script>
+    <script src="online.js?v=15"></script>
   </body>
 </html>

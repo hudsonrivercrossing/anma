@@ -22,6 +22,11 @@ async function open(href) {
 async function play(n, d) {
   let host = await open(url);
   let tabs = [host];
+  await host.getByText("中文 / EN", { exact: true }).click();
+  await host.getByRole("button", { name: "Rules", exact: true }).click();
+  await host.getByText("00:05 · The Night Express").waitFor();
+  await host.getByRole("button", { name: "Close", exact: true }).click();
+  await host.getByText("中文 / EN", { exact: true }).click();
   await host.getByText("创建房间", { exact: true }).click();
   await host.locator("#level").selectOption(String(d));
   await host.fill("#nickname", "Host");
@@ -33,6 +38,12 @@ async function play(n, d) {
     const p = await open(href);
     await p.evaluate((j) => theme(j % 3), j);
     if (j === 1) await p.emulateMedia({ reducedMotion: "reduce" });
+    if (j === 1)
+      await p.evaluate(() => {
+        en = true;
+        write("lang", "en");
+        applyLanguage();
+      });
     tabs.push(p);
     await p.fill("#nickname", "Seat" + j);
     await p.click("#roomForm button");
@@ -97,7 +108,9 @@ async function play(n, d) {
       return;
     }
     for (const p of tabs) {
-      const btn = p.locator("#dock button").filter({ hasText: "继续" });
+      const btn = p
+        .locator("#dock button")
+        .filter({ hasText: /继续|Continue/ });
       if (await btn.count()) await btn.first().click();
     }
     const voters = [];
@@ -106,7 +119,9 @@ async function play(n, d) {
         voters.push(p);
     if (voters.length) {
       const p = voters[0];
-      await p.getByRole("button", { name: "合作", exact: true }).click();
+      await p
+        .getByRole("button", { name: /^(合作|Share)$/, exact: true })
+        .click();
       if (voters.length === 2) {
         await p.waitForFunction(() => live.game.phase.kind === "locked");
         if (!recovered) {
@@ -115,7 +130,7 @@ async function play(n, d) {
           recovered = true;
         }
         await voters[1]
-          .getByRole("button", { name: "背叛", exact: true })
+          .getByRole("button", { name: /^(背叛|Betray)$/, exact: true })
           .click();
       }
     } else {
@@ -129,7 +144,18 @@ async function play(n, d) {
       const click = (txt) =>
         p
           .locator("#dock")
-          .getByRole("button", { name: txt, exact: true })
+          .getByRole("button", {
+            name:
+              g.i === 1
+                ? {
+                    查验: "Check",
+                    破案: "Solve",
+                    等待: "Wait",
+                    密谈: "Whisper",
+                  }[txt]
+                : txt,
+            exact: true,
+          })
           .click();
       if (st[0] === "draw" || st[0] === "mask")
         await p.locator("#dock button").first().click();
@@ -138,7 +164,10 @@ async function play(n, d) {
         await p.locator("#dock button").first().click();
       } else if (st[1] === 1 && g.r >= 3) {
         await click("破案");
-        await p.locator("#dock button").filter({ hasText: "提交" }).click();
+        await p
+          .locator("#dock button")
+          .filter({ hasText: /提交|Submit/ })
+          .click();
       } else await click(st[1] === 1 ? "等待" : "查验");
     }
     await host.waitForFunction((s) => live.game.step > s, g.step);
