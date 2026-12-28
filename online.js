@@ -243,6 +243,7 @@ function guestRoom() {
     (j) => live.players[j].online && live.players[j].ready,
   ).length;
   const host = live.host === v;
+  const invite = !live.fill && roster.length < 5;
   const old = document.querySelector(".guestRoom details");
   $("board").innerHTML =
     `<section class="guestRoom"><small>${t("房间", "Room")} · ${live.code}</small>
@@ -253,9 +254,9 @@ function guestRoom() {
       return `<div class="bar seat"><strong>${tag(j)} ${j === live.host ? t("· 房主", "· Host") : ""}</strong><span>${!p.online ? t("离线", "Offline") : p.ready ? t("已准备", "Ready") : t("查看结算", "Viewing results")}</span></div>`;
     })
     .join("")}
-  ${roster.length < 5 ? `<p>${t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
+  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
   <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room ranking")}</summary>${ladder(live.leaders)}</details></section>
-  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(t("开始游戏", "Start game"), "sendMove('start')", "gold", ready !== roster.length) : "<span>" + t("等待房主开局", "Waiting for host") + "</span>"))}</div>`;
+  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(invite ? t("邀请补位", "Invite players") : t("开始游戏", "Start game"), "sendMove('start')", "gold", ready !== roster.length) : "<span>" + t("等待房主开局", "Waiting for host") + "</span>"))}</div>`;
   if (!old) scrollTo(0, 0);
 }
 function roomMenu() {

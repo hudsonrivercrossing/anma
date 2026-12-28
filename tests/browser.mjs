@@ -155,6 +155,42 @@ async function play(n, d) {
           await p.evaluate(() => live.results),
           await host.evaluate(() => live.results),
         );
+        if (p === host && n === 5) {
+          await p.waitForSelector("#verdict", { state: "detached" });
+          await p.evaluate(() => scrollTo(0, 0));
+          await p.screenshot({ path: "visual/ticket.png" });
+          const touch = await p.context().newCDPSession(p);
+          const swipe = (type, x) =>
+            touch.send("Input.dispatchTouchEvent", {
+              type,
+              touchPoints: x ? [{ x, y: 230 }] : [],
+            });
+          await swipe("touchStart", 305);
+          for (let x = 290; x >= 80; x -= 15) {
+            await swipe("touchMove", x);
+            await wait(18);
+          }
+          await swipe("touchEnd");
+          await p.waitForSelector(
+            ".ticketIndex button:nth-child(2)[aria-pressed=true]",
+          );
+          await wait(350);
+          await p.screenshot({ path: "visual/role.png" });
+          await p.evaluate(() => {
+            navigator.canShare = () => true;
+            navigator.share = async ({ files }) =>
+              (window.sharedFile = files[0]);
+          });
+          await p.locator(".ticketShare").nth(1).tap();
+          assert(
+            await p.evaluate(
+              () =>
+                window.sharedFile?.size > 1000 &&
+                window.sharedFile.name === "ANMA-role.png",
+            ),
+          );
+          await p.evaluate(() => (navigator.canShare = () => false));
+        }
         const first = p.locator("details.placing").first();
         await first.locator("summary").click();
         assert(await first.locator("p").isVisible());
@@ -214,6 +250,7 @@ async function play(n, d) {
       await host.locator(".dock .gold").click();
       await host.locator(".guestRoom").waitFor();
       if (n > 2) {
+        await host.screenshot({ path: "visual/ready.png" });
         assert(await host.locator(".dock .gold").isDisabled());
         await host.evaluate(() => sendMove("start"));
         await host.waitForFunction(() => !busy && live.game.w >= 0);

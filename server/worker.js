@@ -249,6 +249,13 @@ export class Room extends DurableObject {
                 const seat = remaining.indexOf(info.seat);
                 socket.serializeAttachment(seat < 0 ? {} : { ...info, seat });
               }
+              if (!d.fill && d.players.length < 5) {
+                d.game = null;
+                d.results = null;
+                await this.persist(d);
+                this.broadcast();
+                return;
+              }
             } else {
               assert(d.fill || d.players.length === 5, "等待五人入座");
               assert(
