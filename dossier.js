@@ -2,7 +2,7 @@ const publicURL = "https://hudsonrivercrossing.github.io/anma/";
 let portrait,
   edition = 0,
   tall = false;
-function openDossier(sample = false) {
+function openDossier(sample = false, story = false) {
   const me = sample
     ? { title: "独行侠", rank: 2, progress: 71, left: 4 }
     : finalState.rows.find((a) => a.j === (live ? v : 0));
@@ -11,9 +11,12 @@ function openDossier(sample = false) {
     role: sample ? "F" : T[me.j],
     round: sample ? 7 : r,
     sample,
+    story,
+    scene: 0,
+    choices: sample ? scenesByEvent : storyOptions(P[me.j].log),
   };
   popup(
-    en ? "My dossier" : "我的档案",
+    en ? "Share" : "分享",
     '<div id="printroom" translate=no></div>',
     "dossier",
   );
@@ -24,7 +27,19 @@ function paintDossier() {
   const t = (a, b) => (en ? b : a);
   $("printroom").innerHTML =
     row(
-      [t("档案", "File"), t("极简", "Minimal"), t("版画", "Print")]
+      B(
+        t("本局故事", "Story"),
+        "portrait.story=true;paintDossier()",
+        d.story ? "gold" : "",
+      ) +
+        B(
+          t("个人档案", "Dossier"),
+          "portrait.story=false;paintDossier()",
+          d.story ? "" : "gold",
+        ),
+    ) +
+    row(
+      [t("复古", "Classic"), t("极简", "Minimal"), t("版画", "Print")]
         .map((x, j) =>
           B(x, "edition=" + j + ";paintDossier()", edition === j ? "gold" : ""),
         )
@@ -35,10 +50,17 @@ function paintDossier() {
     "></canvas>" +
     row(
       B(tall ? "9:16 ⇄" : "4:5 ⇄", "tall=!tall;paintDossier()") +
-        (d.sample
-          ? B(t("换身份", "Role"), "cycleCard()") +
-            B(t("换头衔", "Title"), "cycleTitle()")
-          : ""),
+        (d.story
+          ? d.choices.length > 1
+            ? B(
+                t("换个片段", "Next scene"),
+                "portrait.scene=(portrait.scene+1)%portrait.choices.length;paintDossier()",
+              )
+            : ""
+          : d.sample
+            ? B(t("换身份", "Role"), "cycleCard()") +
+              B(t("换头衔", "Title"), "cycleTitle()")
+            : ""),
     ) +
     row(
       B(t("保存图片", "Save PNG"), "savePrint()") +
@@ -86,7 +108,9 @@ function paintDossier() {
   }
   textAt("ANMA", 76, 121, 58, "Georgia", ink, "left");
   textAt(
-    t("午夜列车   /   私人档案", "NIGHT EXPRESS   /   PRIVATE FILE"),
+    d.story
+      ? t("午夜列车   /   车厢逸闻", "NIGHT EXPRESS   /   FIELD NOTES")
+      : t("午夜列车   /   私人档案", "NIGHT EXPRESS   /   PRIVATE FILE"),
     1004,
     114,
     29,
@@ -95,81 +119,106 @@ function paintDossier() {
     "right",
   );
   rect(76, 151, 928, 3);
-  const y = tall ? 603 : 449;
-  ctx.save();
-  ctx.translate(540, y);
-  const scale = tall ? 1.37 : 1;
-  ctx.scale(scale, scale);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.arc(0, 0, 223, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = paper;
-  for (let j = -215; j < 220; j += edition === 2 ? 9 : 21) {
-    let l = Math.sqrt(223 * 223 - j * j);
-    rect(-l, j, l * 2, edition === 2 ? 3 : 2, paper);
-  }
-  const paths = {
-    A: "M-310 -120 L-170 -105 -45 -30 0 -68 55 -30 178 -115 310 -125 220 -65 247 -63 146 -10 166 -9 32 34 14 120 40 164 0 151 -40 164 -14 120 -32 34 -166 -9 -146 -10 -247 -63 -220 -65Z",
-    B: "M-145 -80 C-252 -155 -117 -239 -78 -137 Q0 -164 78 -137 C117 -239 252 -155 145 -80 L175 41 108 130 0 174 -108 130 -175 41Z",
-    C: "M-140 173 L-113 34 Q-162 -190 33 -153 L104 -96 234 -36 94 -15 43 42 104 177 8 146 -15 170 -63 138Z",
-    D: "M-50 -44 L-163 -112 -185 -215 -155 -144 -106 -111 -111 -217 -70 -81 0 -68 70 -81 111 -217 106 -111 155 -144 185 -215 163 -112 50 -44 182 -60 125 2 87 10 44 143 0 185 -44 143 -87 10 -125 2 -182 -60Z",
-    E: "M-202 -133 L-7 -91 Q118 -128 158 -42 Q245 -15 205 71 L158 32 78 63 -21 189 -49 122 -118 163 -98 90 -185 113 -131 25 -198 12 -116 -27Z",
-    F: "M-193 -200 L-43 -103 43 -103 193 -200 147 -14 190 51 98 78 0 192 -98 78 -190 51 -147 -14Z",
-  };
-  const fill = (path, color) => {
-    ctx.fillStyle = color;
-    ctx.fill(new Path2D(path));
-  };
-  fill(paths[d.role], ink);
-  if ("BDF".includes(d.role)) {
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      fill(
-        d.role === "D" ? "M17 33 L58 12 47 38Z" : "M30 10 L113 -18 73 23Z",
-        paper,
-      );
-      if (d.role === "F") fill("M24 135 L76 39 160 41 86 73Z", paper);
-      ctx.restore();
+  if (d.story) {
+    const scene = d.choices[d.scene];
+    const [headline, ...body] = scene[en ? 2 : 1];
+    ticketArt(ctx, h, [paper, ink, accent], scenesByEvent.indexOf(scene));
+    const top = tall ? 1114 : 783;
+    textAt(headline, 540, top, 83, "Georgia", ink);
+    body.forEach((line, j) =>
+      textAt(
+        line,
+        540,
+        top + (tall ? 145 : 97) + j * (tall ? 100 : 74),
+        en ? 42 : 46,
+        "Georgia",
+        ink,
+      ),
+    );
+    c.setAttribute("aria-label", [headline, ...body].join(" "));
+  } else {
+    const y = tall ? 603 : 449;
+    ctx.save();
+    ctx.translate(540, y);
+    const scale = tall ? 1.37 : 1;
+    ctx.scale(scale, scale);
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(0, 0, 223, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = paper;
+    for (let j = -215; j < 220; j += edition === 2 ? 9 : 21) {
+      let l = Math.sqrt(223 * 223 - j * j);
+      rect(-l, j, l * 2, edition === 2 ? 3 : 2, paper);
     }
-    fill("M-23 115 L23 115 0 141Z", paper);
-  } else if (d.role !== "A") {
-    fill("M-16 -76 L90 -58 45 -35Z", paper);
-    fill("M92 -24 L191 -14 82 0Z", accent);
+    const paths = {
+      A: "M-310 -120 L-170 -105 -45 -30 0 -68 55 -30 178 -115 310 -125 220 -65 247 -63 146 -10 166 -9 32 34 14 120 40 164 0 151 -40 164 -14 120 -32 34 -166 -9 -146 -10 -247 -63 -220 -65Z",
+      B: "M-145 -80 C-252 -155 -117 -239 -78 -137 Q0 -164 78 -137 C117 -239 252 -155 145 -80 L175 41 108 130 0 174 -108 130 -175 41Z",
+      C: "M-140 173 L-113 34 Q-162 -190 33 -153 L104 -96 234 -36 94 -15 43 42 104 177 8 146 -15 170 -63 138Z",
+      D: "M-50 -44 L-163 -112 -185 -215 -155 -144 -106 -111 -111 -217 -70 -81 0 -68 70 -81 111 -217 106 -111 155 -144 185 -215 163 -112 50 -44 182 -60 125 2 87 10 44 143 0 185 -44 143 -87 10 -125 2 -182 -60Z",
+      E: "M-202 -133 L-7 -91 Q118 -128 158 -42 Q245 -15 205 71 L158 32 78 63 -21 189 -49 122 -118 163 -98 90 -185 113 -131 25 -198 12 -116 -27Z",
+      F: "M-193 -200 L-43 -103 43 -103 193 -200 147 -14 190 51 98 78 0 192 -98 78 -190 51 -147 -14Z",
+    };
+    const fill = (path, color) => {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(path));
+    };
+    fill(paths[d.role], ink);
+    if ("BDF".includes(d.role)) {
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        fill(
+          d.role === "D" ? "M17 33 L58 12 47 38Z" : "M30 10 L113 -18 73 23Z",
+          paper,
+        );
+        if (d.role === "F") fill("M24 135 L76 39 160 41 86 73Z", paper);
+        ctx.restore();
+      }
+      fill("M-23 115 L23 115 0 141Z", paper);
+    } else if (d.role !== "A") {
+      fill("M-16 -76 L90 -58 45 -35Z", paper);
+      fill("M92 -24 L191 -14 82 0Z", accent);
+    }
+    ctx.restore();
+    const base = h - (tall ? 855 : 597);
+    textAt(
+      d.role + "   /   " + (en ? alias(d.role).toUpperCase() : alias(d.role)),
+      540,
+      base,
+      41,
+      "Arial",
+      accent,
+    );
+    textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+    textAt(
+      t(
+        "五个人，六个名字。你能先认出所有人吗？",
+        "Five agents. Six names. Who can you trust?",
+      ),
+      540,
+      base + (tall ? 222 : 192),
+      35,
+      "Arial",
+    );
+    const sy = h - 316;
+    if (tall) rect(76, sy - 85, 928, 2);
+    [
+      [t("本局排名", "RANK"), "#" + d.rank],
+      [t("轮次", "ROUND"), d.round],
+      [t("推理进度", "DEDUCTION"), d.progress + "%"],
+    ].forEach(([label, val], j) => {
+      textAt(label, 218 + j * 322, sy - 23, 29, "Arial", accent);
+      textAt(val, 218 + j * 322, sy + 46, 58);
+    });
   }
-  ctx.restore();
-  const base = h - (tall ? 855 : 597);
-  textAt(
-    d.role + "   /   " + (en ? alias(d.role).toUpperCase() : alias(d.role)),
-    540,
-    base,
-    41,
-    "Arial",
-    accent,
-  );
-  textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
-  textAt(
-    t(
-      "五个人，六个名字。你能先认出所有人吗？",
-      "Five agents. Six names. Who can you trust?",
-    ),
-    540,
-    base + (tall ? 222 : 192),
-    35,
-    "Arial",
-  );
-  const sy = h - 316;
-  if (tall) rect(76, sy - 85, 928, 2);
-  [
-    [t("本局排名", "RANK"), "#" + d.rank],
-    [t("轮次", "ROUND"), d.round],
-    [t("推理进度", "DEDUCTION"), d.progress + "%"],
-  ].forEach(([label, val], j) => {
-    textAt(label, 218 + j * 322, sy - 23, 29, "Arial", accent);
-    textAt(val, 218 + j * 322, sy + 46, 58);
-  });
-  rect(76, h - 221, 928, 2);
+  for (let x = 76; x < 1004; x += 24) rect(x, h - 221, 14, 3);
+  for (const x of [76, 1004]) {
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(x, h - 221, 7, 0, 2 * Math.PI);
+    ctx.fill();
+  }
   textAt(
     t("暗码   /   扫码开局", "ANMA   /   SCAN TO PLAY"),
     76,
@@ -207,7 +256,9 @@ function cycleTitle() {
 function savePrint() {
   const a = document.createElement("a");
   a.href = $("print").toDataURL();
-  a.download = "ANMA-" + portrait.role + ".png";
+  a.download = portrait.story
+    ? "ANMA-story.png"
+    : "ANMA-" + portrait.role + ".png";
   a.click();
 }
 async function sharePrint() {

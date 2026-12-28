@@ -1,25 +1,4 @@
 const studio = new URLSearchParams(location.search).get("studio");
-function gauge(n, initial = all.length / letters.length, style = 0) {
-  const pct = Math.max(
-    0,
-    Math.round(1000 * (1 - Math.log(n) / Math.log(initial))) / 10,
-  );
-  return (
-    '<div class="gauge g' +
-    style +
-    '" style="--fill:' +
-    pct +
-    "%;--tone:" +
-    (n === 1
-      ? "var(--good)"
-      : pct >= 75
-        ? "var(--accent)"
-        : pct >= 50
-          ? "#42a798"
-          : "var(--soft)") +
-    '"><i></i></div>'
-  );
-}
 function boardDemo() {
   $("home").hidden = true;
   $("board").hidden = false;
@@ -59,8 +38,8 @@ function boardDemo() {
         ? "Sample · Six roles, three editions"
         : "样张 · 六种身份，三种版本") +
       "</p>" +
-      B(en ? "Open dossier" : "打开档案", "openDossier(true)", "gold");
-    openDossier(true);
+      B(en ? "Preview cards" : "预览分享卡", "openDossier(true,true)", "gold");
+    openDossier(true, true);
   } else if (studio === "meter") meterDemo();
   else motionDemo();
 }
@@ -268,7 +247,7 @@ function runScene(j) {
   notice.setAttribute("aria-hidden", "true");
   notice.className = "fly";
   $("stageDemo").append(notice);
-  setTimeout(() => notice.remove(), 1600);
+  setTimeout(() => notice.remove(), 3100);
   const el = $("sampleMeter").lastChild,
     tmp = document.createElement("div");
   tmp.innerHTML = gauge(after.length, 120);

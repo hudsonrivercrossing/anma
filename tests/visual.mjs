@@ -49,6 +49,22 @@ try {
       );
     }
   }
+  await page.evaluate(() => {
+    replayBoard("b");
+    if (!$("remaining").querySelector(".g1")) throw Error("missing segments");
+    P[0].log.unshift("R4　截获　P3 是 D", "R4　截获　P5 是 F");
+    P[0].k = P[0].k.filter((s) => s[2] === "D" && s[4] === "F");
+    turnPanel("void 0", "void 0");
+    if (
+      !document.querySelector(".intelFlash")?.textContent.includes("Andy") ||
+      !$("dispatch").textContent.includes("Luo")
+    )
+      throw Error("leaks");
+    aux = false;
+    grid();
+    if ($("remaining").querySelector(".gauge")) throw Error("manual mode");
+    aux = true;
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => {
     replayBoard("b");
@@ -80,7 +96,11 @@ try {
     if (key === "meter") await page.evaluate(() => setMeter(5));
     if (key === "card")
       await page.evaluate(() => {
+        if (!portrait.story || !$("print").getAttribute("aria-label"))
+          throw Error("Story");
+        portrait.story = false;
         for (let j = 0; j < 6; j++) cycleCard();
+        portrait.story = true;
         tall = true;
         paintDossier();
         if ($("print").height !== 1920) throw Error("ratio");

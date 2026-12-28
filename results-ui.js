@@ -26,7 +26,7 @@ function showResults(rows, leaders = [], elapsed) {
  <h2>${titleName(w)} 破案成功</h2>
  ${cards(w, true)}
  <div class=bar><small>${rows[0].left > 1 ? "从 " + rows[0].left + " 种可能中猜中" : "锁定唯一答案"}</small><small>${hidden ? "隐藏牌　" + letters.filter((x) => !T.includes(x)).join(" · ") : ""}</small></div>
- <div class=award><b>${me.j === w ? "胜者头衔" : "你的头衔"}　/　${me.title}</b><div>${!live && H > 1 ? publicLine(me) : me.line}</div>${(live || H === 1) && T[me.j] <= "F" ? B(pairText("分享我的档案 ↗", "Share dossier ↗"), "openDossier()", "shareEntry") : ""}</div>
+ <div class=award><b>${me.j === w ? "胜者头衔" : "你的头衔"}　/　${me.title}</b><div>${!live && H > 1 ? publicLine(me) : me.line}</div>${(live || H === 1) && T[me.j] <= "F" ? B(pairText("分享本局 ↗", "Share game ↗"), "openDossier(false,true)", "shareEntry") : ""}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ")")).join("")}</div>
  <div id=standings></div></section>
  <div class=dock>${live ? (v === live.host ? row(B("返回大厅", "sendMove('lobby')") + B("再来一局", "sendMove('start')", "gold")) : row(B("房间", "roomMenu()") + "<span>等待房主开局</span>")) : row(B("首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;

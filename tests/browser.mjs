@@ -135,6 +135,8 @@ async function play(n, d) {
         assert(
           await p.evaluate(
             () =>
+              portrait.story &&
+              !/\d/.test($("print").getAttribute("aria-label")) &&
               portrait.role === T[v] &&
               !portrait.sample &&
               !$("printroom").textContent.includes(live.code),

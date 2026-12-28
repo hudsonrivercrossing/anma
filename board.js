@@ -33,6 +33,7 @@ function handStatus() {
     (aux && count <= 12 ? "closeCase" : "") +
     '">' +
     (aux ? "剩 " + count + " 种排列" : "只显示直接证据") +
+    (aux ? gauge(count, all.length / letters.length, 1) : "") +
     "</div>";
 }
 // Read only the private journal already supplied to this seat. Unknown formats
@@ -50,7 +51,9 @@ function showDispatch(p) {
   const entry = p.log[idx] || p.log[0] || "";
   const changed = prior && prior.entry !== entry;
   const expanded = prior?.entry === entry && prior.open;
-  previousHands.set(key, { invite, entry, count: p.k.length, open: expanded });
+  const state = { invite, entry, count: p.k.length, open: expanded };
+  previousHands.set(key, state);
+  revealChanges(p, prior, state);
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
@@ -94,7 +97,16 @@ function showDispatch(p) {
     /^(R\d+)　你(合作|背叛)，对方(合作|背叛)。收到 (.*?)。送出 (.*)$/,
   );
   if (!talk) {
-    panel.innerHTML = intel(entry);
+    const leaks = entry.includes("截获　")
+      ? p.log
+          .slice(idx, idx + 2)
+          .filter(
+            (x) =>
+              x.includes("截获　") && x.split("　")[0] === entry.split("　")[0],
+          )
+      : [];
+    panel.innerHTML =
+      leaks.length > 1 ? leaks.map((x) => intel(x)).join("<br>") : intel(entry);
     if (changed) panel.className = "arrived clueLine";
     return signal;
   }
@@ -176,4 +188,118 @@ function showDispatch(p) {
     if (panel.isConnected) previousHands.get(key).open = e.target.open;
   };
   return signal;
+}
+
+// Compare only snapshots already visible to this seat. Rebuilding the action
+// panel or reconnecting to the same step must not replay an old event.
+function revealChanges(p, prior, state) {
+  const cells = Array.from($("matrix").querySelectorAll("td"));
+  state.cells = cells.map((c) => c.textContent);
+  state.logSize = p.log.length;
+  state.masked = !!mask;
+  if (!prior || prior.logSize == null) return;
+  const delta = p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
+  const hand = $("remaining").querySelector(".gauge i");
+  if (hand && prior.count !== state.count && !matchMediaSafe()) {
+    const from =
+      100 * (1 - Math.log(prior.count) / Math.log(all.length / letters.length));
+    hand.animate?.(
+      [
+        { width: from + "%" },
+        { width: hand.parentElement.style.getPropertyValue("--fill") },
+      ],
+      { duration: 440, easing: "ease-out" },
+    );
+  }
+  cells.forEach((cell, index) => {
+    if (prior.cells?.[index] !== state.cells[index])
+      cell.classList.add("deduced");
+  });
+  const messages = [];
+  const clue = (j, op, x) =>
+    tag(j) + (op === "是" ? " = " : " ≠ ") + roleCode(x) + " " + x;
+  const justMasked = mask && !prior.masked;
+  if (justMasked)
+    messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
+  for (const line of delta) {
+    const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-G])/);
+    if (m) {
+      const [, kind, n, op, x] = m;
+      if (
+        justMasked &&
+        +n - 1 === mask.a &&
+        delta.findIndex((a) => a.includes("抽到面具牌")) < delta.indexOf(line)
+      )
+        continue;
+      messages.push(
+        (kind === "截获"
+          ? pairText("截获", "Intercepted")
+          : op === "是"
+            ? pairText("确认", "Confirmed")
+            : pairText("排除", "Excluded")) +
+          " · " +
+          clue(n - 1, op, x),
+      );
+    }
+    const talk = line.match(/　你(合作|背叛)，对方(合作|背叛)/);
+    if (talk) {
+      const [, mine, other] = talk;
+      messages.push(
+        mine === other
+          ? mine === "合作"
+            ? pairText("双方合作", "Both shared")
+            : pairText(
+                "双方背叛 · 身份已泄露",
+                "Both betrayed · Identity leaked",
+              )
+          : mine === "合作"
+            ? pairText("对方背叛了你", "They betrayed you")
+            : pairText("你背叛了对方", "You betrayed them"),
+      );
+      for (const [, seat, cmp, role, source] of line.matchAll(
+        /P([1-5]) (是|≠) ([A-G])（([^）]*)）【新】/g,
+      )) {
+        if (!source.includes("面具前") && !(justMasked && seat - 1 === mask.a))
+          messages.push(clue(seat - 1, cmp, role));
+      }
+    }
+  }
+  if (aux && state.count === 1 && prior.count > 1)
+    messages.unshift(pairText("已锁定唯一解", "Only one solution left"));
+  if (!messages.length || $("done") || matchMediaSafe()) return;
+  const bubble = document.createElement("aside");
+  bubble.className = "intelFlash";
+  bubble.setAttribute("role", "status");
+  bubble.innerHTML = messages
+    .slice(0, 4)
+    .map((m) => "<div>" + m + "</div>")
+    .join("");
+  const duration = messages.length === 1 ? 2650 : 3800;
+  bubble.style.setProperty("--hold", duration + "ms");
+  $("board").append(bubble);
+  setTimeout(() => bubble.remove(), duration);
+}
+function matchMediaSafe() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+}
+function gauge(n, initial = all.length / letters.length, style = 0) {
+  const pct = Math.max(
+    0,
+    Math.round(1000 * (1 - Math.log(n) / Math.log(initial))) / 10,
+  );
+  return (
+    '<div class="gauge g' +
+    style +
+    '" style="--fill:' +
+    pct +
+    "%;--tone:" +
+    (n === 1
+      ? "var(--good)"
+      : pct >= 75
+        ? "var(--accent)"
+        : pct >= 50
+          ? "#42a798"
+          : "var(--soft)") +
+    '"><i></i></div>'
+  );
 }

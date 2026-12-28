@@ -160,15 +160,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #stageDemo aside.fly {
-    animation: fly27 1.55s ease both;
+    animation: fly27 3s ease both;
   }
   @keyframes fly27 {
     0% {
       opacity: 0;
       transform: translateY(12px) scale(0.94);
     }
-    15%,
-    60% {
+    7%,
+    84% {
       opacity: 1;
       transform: none;
     }
@@ -188,7 +188,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #stageDemo aside:not(.fly) {
-    animation: intro27 0.22s 1.28s ease-out both;
+    animation: intro27 0.22s 2.65s ease-out both;
   }
   #stageDemo aside.fly {
     top: 13%;
@@ -197,4 +197,60 @@
   #stageDemo .cascade {
     animation-duration: 0.58s;
   }
+}
+#remaining .gauge {
+  height: 6px;
+  margin: 5px 0 0;
+  background: var(--edge);
+  min-width: 106px;
+}
+#remaining .gauge.g1 {
+  -webkit-mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(10% - 2px),
+    transparent calc(10% - 2px) 10%
+  );
+  mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(10% - 2px),
+    transparent calc(10% - 2px) 10%
+  );
+}
+.intelFlash {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: 0 9px 28px #0003;
+  width: max-content;
+  max-width: 88vw;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 12px 18px;
+  z-index: 4;
+  line-height: 1.5;
+  font-weight: 600;
+  animation: fly27 var(--hold) ease-out both;
+}
+.intelFlash div + div {
+  font-size: 14px;
+  color: var(--soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #matrix td.deduced:not(.fresh) {
+    animation: clueRing 0.67s 0.38s ease-out backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intelFlash {
+    display: none;
+  }
+}
+#printroom .row button {
+  min-width: 0;
 }
