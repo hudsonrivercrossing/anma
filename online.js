@@ -21,7 +21,7 @@ function netForm(create, code = "") {
     `<form id=roomForm>
  <label>昵称 <input required maxlength=12 id=nickname placeholder="1–12 个字" value="${escapeText(read("nickname") || "")}"></label>
  ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label><input id=timed type=checkbox checked>行动限时 60 秒 · 密谈 30 秒</label>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
- <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form>`,
+ <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage" translate=no onclick="switchLang()">中文 / EN</button>`,
   );
   $("roomForm").onsubmit = (e) => {
     e.preventDefault();
@@ -185,7 +185,7 @@ function people() {
             (v === j ? " · 我" : "") +
             (j === live.host ? " · 房主" : "")
           : live.fill
-            ? "Bot"
+            ? tag(j) + " · Bot"
             : "空位") +
         "</span><small>" +
         (j < H
@@ -351,9 +351,9 @@ function renderOnline() {
       );
     case "vote":
       return screen(
-        "<b>与 " +
+        "<b>密谈 · " +
           label(v === i ? phase.j : i) +
-          " 密谈</b><p>" +
+          "</b><p>" +
           lastTrade(v === i ? phase.j : i) +
           "。双合作最多收到 " +
           (v === i ? 2 : 1) +

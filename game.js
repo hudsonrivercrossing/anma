@@ -21,6 +21,8 @@ function pass(a, cb) {
   if (H == 1) return cb();
   $("board").innerHTML =
     "<section><h3>请交给 " +
+    tag(a) +
+    " · " +
     name(a) +
     "</h3>其他玩家请移开视线。<p><button id=reveal>查看我的手牌</button></p></section>";
   $("reveal").onclick = cb;
@@ -147,6 +149,8 @@ function review() {
     P.map(
       (p, j) =>
         "<details><summary>" +
+        tag(j) +
+        " · " +
         name(j) +
         "　" +
         T[j] +
@@ -590,7 +594,7 @@ function renderGuess() {
       picks
         .map((x, a) =>
           B(
-            tag(a) + "<br>" + (x || "?"),
+            tag(a) + (x || "?"),
             "edit(" + a + ")",
             slot == a ? "gold" : "",
             !!fixed[a],

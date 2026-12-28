@@ -1270,3 +1270,11 @@ html[lang="en"] #dock .row {
 #matrix th:first-child button {
   overflow: hidden;
 }
+#content > .formLanguage {
+  display: block;
+  margin: 6px auto 0;
+  background: none;
+  border: none;
+  color: var(--soft);
+  font-size: 14px;
+}

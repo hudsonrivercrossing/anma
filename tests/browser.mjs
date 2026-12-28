@@ -38,12 +38,14 @@ async function play(n, d) {
     const p = await open(href);
     await p.evaluate((j) => theme(j % 3), j);
     if (j === 1) await p.emulateMedia({ reducedMotion: "reduce" });
-    if (j === 1)
-      await p.evaluate(() => {
-        en = true;
-        write("lang", "en");
-        applyLanguage();
-      });
+    if (j === 1) {
+      await p.locator(".formLanguage").click();
+      assert.equal(
+        await p.locator("#code").inputValue(),
+        new URL(href).searchParams.get("room"),
+      );
+      await p.getByRole("button", { name: "Join", exact: true }).waitFor();
+    }
     tabs.push(p);
     await p.fill("#nickname", "Seat" + j);
     await p.click("#roomForm button");

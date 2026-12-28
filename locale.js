@@ -1,4 +1,29 @@
 const translations = {
+  "与 ": "With ",
+  "密谈。双合作发起者最多收":
+    "Whisper. If both share, the initiator receives up to ",
+  "。双合作最多收到": ". If both share, you receive up to ",
+  公开: "Public",
+  只有一条: "One clue",
+  对方选择了合作: "they shared",
+  对方选择了背叛: "they betrayed",
+  你发起: "Your invitation",
+  "离线 30 秒后托管": "Bot takeover after 30s offline",
+  "主动离开立即托管。掉线 30 秒后由 Bot 暂代，房主离线 60 秒后移交。原浏览器可重连。":
+    "A bot takes over when you leave or after 30s offline. Hosting transfers after 60s offline. Rejoin in this browser.",
+  "行动限时 60 秒 · 密谈 30 秒": "60s turns · 30s whispers",
+  等待房主开始: "Waiting for the host",
+  "点矩阵中的格子，可以回看证据。": "Tap any cell to review its evidence.",
+  玩法说明: "How to play",
+  重连上次房间: "Rejoin last room",
+  上一轮: "Last round",
+  "上次和你密谈时，对方选择了合作": "They shared in your last whisper",
+  "上次和你密谈时，对方选择了背叛": "They betrayed you in your last whisper",
+  "已锁定 · 等待 ": "Locked · Waiting for ",
+  背叛将: "Betrayal",
+  "房间内至少两位真人完成一局后开始计分。":
+    "Finish a match with at least two humans to start scoring.",
+
   请交给: "Pass to",
   其他玩家请移开视线: "Other players, look away",
   查看我的手牌: "Reveal my hand",
@@ -363,6 +388,58 @@ const pattern = new RegExp(
 function english(s) {
   if (!/[一-龥]/.test(s)) return s;
   return s
+    .replace(/查验 (\d+) 次，命中 (\d+) 次。/g, "You hit $2 out of $1 checks.")
+    .replace(
+      /你把候选范围缩小到 (\d+) 种。/g,
+      "You narrowed it down to $1 possibilities.",
+    )
+    .replace(
+      /你合作了 (\d+) 次，也背叛了 (\d+) 次。/g,
+      "You shared $1 times and betrayed $2 times.",
+    )
+    .replace(
+      /(\d+) 局 · (\d+) 胜/g,
+      (_, n, w) =>
+        n +
+        (n === "1" ? " game" : " games") +
+        " · " +
+        w +
+        (w === "1" ? " win" : " wins"),
+    )
+    .replace(/从 (\d+) 种可能中猜中/g, "Correct guess from $1 possibilities")
+    .replace(
+      /剩 (\d+) 种排列/g,
+      (_, n) => n + (n === "1" ? " possibility" : " possibilities"),
+    )
+    .replace(/剩 (\d+) 种/g, "$1 left")
+    .replace(/你亲自查验了 (\d+) 次。/g, (_, n) =>
+      n === "1" ? "You ran one check." : "You ran " + n + " checks.",
+    )
+    .replace(
+      /你伸出橄榄枝，却被背叛了 (\d+) 次。/g,
+      "You shared in good faith and were betrayed $1 times.",
+    )
+    .replace(
+      /双合作最多收到 (\d+) 条，单方背叛者最多收到 2 条。/g,
+      (_, n) =>
+        "If both share, you get up to " +
+        (n === "1" ? "one clue. " : "two clues. ") +
+        "A lone betrayer gets up to two clues. ",
+    )
+    .replace(/需要 5 人全部在线/g, "All five must be online")
+    .replace(
+      /开局补齐 (\d+) 个 Bot/g,
+      (_, n) => "Starting with " + n + (n === "1" ? " bot" : " bots"),
+    )
+    .replace(
+      /(\d+) 人 \+ (\d+) Bot/g,
+      (_, n, b) =>
+        n +
+        (n === "1" ? " human" : " humans") +
+        " + " +
+        b +
+        (b === "1" ? " bot" : " bots"),
+    )
     .replace(
       /你成功背叛了(\s*\d+)\s*次，\s*被单方面背叛了\s*(\d+)\s*次/,
       "Successful betrayals $1, times betrayed $2",
@@ -424,7 +501,7 @@ function switchLang() {
   en = !en;
   write("lang", en ? "en" : "zh");
   applyLanguage();
-  if ($("pop").open) settings();
+  if ($("pop").classList.contains("drawer") && $("pop").open) settings();
 }
 function preferences() {
   return (
@@ -463,7 +540,7 @@ function roleCode(x) {
 function person(j) {
   return (
     live?.players[j]?.nick ||
-    (j < H ? (H === 1 ? (en ? "You" : "你") : name(j)) : agents[j][+en])
+    (j === 0 && H === 1 ? (en ? "You" : "你") : agents[j][+en])
   );
 }
 function tag(j) {
