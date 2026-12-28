@@ -175,7 +175,6 @@ function save(inv = null) {
         P,
         r,
         i,
-        hard,
         mask,
         countdown,
         inv,
@@ -202,7 +201,7 @@ function restore() {
   localRoom = o.localRoom || { match: 0 };
   startedAt = o.startedAt || Date.now();
   mode(o.d);
-  ({ seed, H, T, P, r, i, hard, mask, countdown, aux } = o);
+  ({ seed, H, T, P, r, i, mask, countdown, aux } = o);
   P.forEach((p) => {
     if (p.pre) p.pre = new Set(p.pre);
   });
@@ -211,7 +210,6 @@ function restore() {
   w = -1;
   $("hum").value = H;
   $("rule").selectedIndex = o.d;
-  $("pen").checked = hard;
   enter();
   if (o.inv) ask(...o.inv);
   else loop();
@@ -236,7 +234,7 @@ function start() {
   seed = Date.now() >>> 0;
   H = +$("hum").value;
   mode($("rule").selectedIndex);
-  init($("pen").checked, false);
+  init();
   write("difficulty", $("rule").selectedIndex);
   enter();
   loop();
@@ -253,7 +251,7 @@ const dockSize =
       });
 function playerStatus(a) {
   if (a === v) return H === 1 && !live ? name(a) : "本人";
-  if (P[a].lock === r && hard) return "冷却";
+  if (P[a].lock === r) return "冷却";
   if (P[a].used === r) return "已谈";
   if (mask?.a === a) return "面具";
   if (freeTurn && targets().includes(a)) return "可邀";
@@ -299,6 +297,9 @@ function inviteFromPanel(a) {
 }
 function screen(s, stage = "action") {
   const entering = !$("matrix");
+  const newTurn =
+    stage === "turn" && $("board").dataset.turn !== [r, i, v].join("/");
+  if (stage === "turn") $("board").dataset.turn = [r, i, v].join("/");
   freeTurn = stage === "turn";
   let p = P[v],
     event = mask
@@ -318,6 +319,7 @@ function screen(s, stage = "action") {
   grid();
   scrollTo(0, 0);
   let m = $("matrix");
+  if (newTurn) $("dock").classList.add("justArrived");
   if (entering) m.classList.add("entering");
   m.onclick = (e) => {
     let cell = e.target.closest("td,th");
@@ -448,9 +450,7 @@ function menu() {
   let lock = P[i].lock == r;
   screen(
     (lock
-      ? hard
-        ? "本轮强制查验，无可查身份则等待。"
-        : "上次猜错，本轮禁破案。"
+      ? "本轮强制查验，无可查身份则等待。"
       : r == 1
         ? "你是 " + T[i] + "。先查验一位玩家。"
         : r == 2
@@ -621,7 +621,10 @@ function submitAnswer() {
   if (!P[i].k.includes(picks.join(""))) return;
   solve(picks.join(""));
   if (w >= 0) finish();
-  else screen("猜错了。下一轮不能破案。" + row(B("继续", "finish()")));
+  else
+    screen(
+      "猜错了。下一轮只能查验，不能密谈或破案。" + row(B("继续", "finish()")),
+    );
 }
 $("themes").classList.add("skins");
 $("rule").selectedIndex = Number(read("difficulty") || 0);

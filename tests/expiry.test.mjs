@@ -51,6 +51,20 @@ test("room expires after 24 hours of human inactivity, including across results 
     token: "a".repeat(36),
   });
   await room.persist({ players: [], match: 0 });
+  for (const timed of [true, false]) {
+    const d = {
+      timed,
+      players: [{}],
+      game: { w: -1, stage: { kind: "turn" }, step: 1, i: 0 },
+    };
+    await room.persist(d);
+    assert.equal(room.due(d, 0), timed ? now + 60000 : Infinity);
+    d.players[0].away = now;
+    assert.equal(room.due(d, 0), timed ? now + 30000 : Infinity);
+    d.players[0].out = true;
+    assert.equal(room.due(d, 0), 1);
+  }
+  await room.persist({ players: [], match: 0 });
   const first = now;
   now += hour;
   await room.webSocketMessage(socket, hello);

@@ -1,4 +1,22 @@
 const translations = {
+  自动托管: "Auto-play",
+  自动托管已开: "Auto-play on",
+  自动托管已关: "Auto-play off",
+  等待重连: "Waiting for reconnection",
+  "行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。":
+    "A bot steps in after 60s per action, 30s per whisper or 30s offline.",
+  "不限时。掉线后全桌会等你回来。":
+    "No timers. If you disconnect, the table waits for you.",
+  "主动离开立即托管。房主离线 60 秒后移交。":
+    "Leaving hands your seat to a bot. Hosting transfers after 60s offline.",
+
+  切换语言: "Language",
+  午夜列车: "NIGHT EXPRESS",
+  "下一轮只能查验，不能密谈或破案。":
+    "Next round you must check. No whispers or solves.",
+  "本轮强制查验，无可查身份则等待。":
+    "Check this round, or wait if no checks remain.",
+
   "与 ": "With ",
   "密谈。双合作发起者最多收":
     "Whisper. If both share, the initiator receives up to ",
@@ -358,8 +376,7 @@ const translations = {
   五人五身份: "5 roles",
   五人六身份: "6 roles",
   五人七身份: "7 roles",
-  猜错后强制查验: "Check after a wrong guess",
-  取消勾选可密谈: "uncheck to allow whispers",
+
   牌桌已锁定: "Table locked",
   返回私人牌桌: "Return to my hand",
   "空位由 Bot 补齐": "Fill empty seats with bots",
@@ -367,7 +384,6 @@ const translations = {
   "等待 ": "Waiting for ",
   "本地多人 / 难度": "Local & difficulty",
   "第 ": "Round ",
-  "猜错后强制查验（取消勾选可密谈）": "Require a check after a wrong guess",
   你合作: "You shared",
   你背叛: "You betrayed",
   对方合作: "they shared",
@@ -388,6 +404,15 @@ const pattern = new RegExp(
     .join("|"),
   "g",
 );
+function chinese(s) {
+  return s
+    .replace(/\bBOT\b/gi, "电脑")
+    .replace(/\bR(\d+)\b/g, "第$1轮")
+    .replace(/\bP([1-5])\b/g, "$1号")
+    .replace(/困难 II/g, "困难二")
+    .replace(/困难 I/g, "困难一")
+    .replace(/^(\d+) s$/, "$1 秒");
+}
 function english(s) {
   if (!/[一-龥]/.test(s)) return s;
   return s
@@ -464,7 +489,7 @@ function localize(root) {
       return;
     const prev = original.get(root);
     const raw = prev?.shown === root.data ? prev.raw : root.data;
-    const shown = en ? english(raw) : raw;
+    const shown = en ? english(raw) : chinese(raw);
     if (root.data !== shown) {
       original.set(root, { raw, shown });
       root.data = shown;
@@ -481,7 +506,7 @@ function localize(root) {
     if (!attr) continue;
     const last = original.get(attr);
     const raw = last?.shown === attr.value ? last.raw : attr.value;
-    const shown = en ? english(raw) : raw;
+    const shown = en ? english(raw) : chinese(raw);
     if (attr.value !== shown) {
       original.set(attr, { raw, shown });
       attr.value = shown;
@@ -491,7 +516,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · Night Express" : "暗码 · ANMA";
+  document.title = en ? "ANMA · Night Express" : "暗码 · 午夜列车";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")
@@ -508,9 +533,11 @@ function switchLang() {
 }
 function preferences() {
   return (
-    "<p translate=no>Language / 语言</p><div class=row translate=no>" +
-    B("中文", en ? "switchLang()" : "", en ? "" : "on") +
-    B("English", en ? "" : "switchLang()", en ? "on" : "") +
+    "<p translate=no>" +
+    (en ? "Language" : "语言") +
+    "</p><div class=row translate=no>" +
+    B(en ? "Chinese" : "中文", en ? "switchLang()" : "", en ? "" : "on") +
+    B(en ? "English" : "英文", en ? "" : "switchLang()", en ? "on" : "") +
     "</div><p translate=no>" +
     (en ? "Table style" : "牌桌风格") +
     '</p><div class="row skins"></div>'
@@ -610,7 +637,7 @@ function briefing() {
         ],
         [
           "03　Solve from round three",
-          "Submit five distinct codes. Known positions are filled in. The first correct list wins immediately. A wrong guess is public, the list stays private. By default you must check next round and cannot whisper.",
+          "Submit five distinct codes. Known positions are filled in. The first correct list wins immediately. A wrong guess is public, the list stays private. Next round you must check. You cannot whisper or solve. If no check is possible, wait.",
         ],
         [
           "How the notebook works",
@@ -626,7 +653,7 @@ function briefing() {
         ],
         [
           "Rooms and scoring",
-          "Timed rooms allow 60 seconds per action stage and 30 per whisper. A bot takes over after 30 seconds offline. After 60 seconds the host can change. Rooms and scores expire after 24 hours without a join or human action. Reconnection and bots do not extend this.",
+          "With auto-play on, a bot handles the pending decision after 60 seconds per action stage or 30 per whisper. After 30 seconds offline a bot plays until you reconnect. With auto-play off, there are no timers and the table waits for disconnected players. Choosing Leave always hands your seat to a bot. After 60 seconds the host can change. Rooms and scores expire after 24 hours without a join or human action. Reconnection and bots do not extend this.",
         ],
         [
           "Final standings",
@@ -648,7 +675,7 @@ function briefing() {
         ],
         [
           "03　第三轮起，可以破案",
-          "交出五个不重复的代号，已锁定的位置会自动填好。第一个全对的人立刻获胜。猜错会公开失败者，具体答案保密。默认下一轮只能查验，也不能受邀密谈。",
+          "交出五个不重复的代号，已锁定的位置会自动填好。第一个全对的人立刻获胜。猜错会公开失败者，具体答案保密。下一轮只能查验，不能发起或接受密谈，也不能破案。无可查身份时等待。",
         ],
         [
           "怎么看推理手册？",
@@ -660,11 +687,11 @@ function briefing() {
         ],
         [
           "暗牌和面具怎么玩？",
-          "经典用 A–E，困难 I 加 F，困难 II 加 F、G。多余的牌暗置，查验可能抽到它们。专家用 A–F。第二轮起，全桌前六次普通查验中随机一次抽到面具，最多一次，强制查验不计。面具不能留到以后。现在选择不换身份，或与暗牌盲换，选完即结束行动。只公开谁抽到了面具。橙色表示旧证据，之前猜错的排列可能重新成立。",
+          "经典用 A–E，困难一加 F，困难二加 F、G。多余的牌暗置，查验可能抽到它们。专家用 A–F。第二轮起，全桌前六次普通查验中随机一次抽到面具，最多一次，强制查验不计。面具不能留到以后。现在选择不换身份，或与暗牌盲换，选完即结束行动。只公开谁抽到了面具。橙色表示旧证据，之前猜错的排列可能重新成立。",
         ],
         [
           "联机和房间有效期",
-          "限时房间每个行动阶段 60 秒，密谈 30 秒。掉线 30 秒由 Bot 接管，房主离线 60 秒可移交。连续 24 小时无人加入或真人操作，房间和排行自动清除。重连和 Bot 行动不续期。",
+          "开启自动托管时，每个行动阶段限时 60 秒，密谈限时 30 秒，超时由电脑代做当前决定。掉线满 30 秒后，电脑代打至重连。关闭后不限时，掉线也会等玩家回来。主动离开始终由电脑接手，房主离线 60 秒可移交。连续 24 小时无人加入或真人操作，房间和排行自动清除。重连和电脑行动不续期。",
         ],
         [
           "结算和积分",

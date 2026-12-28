@@ -28,11 +28,10 @@ function mode(h) {
   all = [...new Set(perms(letters).map((s) => s.slice(0, 5)))];
 }
 mode(0);
-let P, T, r, i, w, hard, old, order, stats;
-function init(h = false, o = false) {
+let P, T, r, i, w, old, order, stats;
+function init(o = false) {
   mask = null;
   countdown = expert ? pick([1, 2, 3, 4, 5, 6]) : 0;
-  hard = h;
   old = o;
   T = pick(all);
   order = shuffle(seats);
@@ -66,7 +65,7 @@ function hit() {
     !mask &&
     r >= 2 &&
     P[i].k.length > 1 &&
-    !(hard && P[i].lock == r) &&
+    P[i].lock !== r &&
     --countdown == 0
   );
 }
@@ -129,7 +128,7 @@ function check(a, x) {
   say(i, "查验　" + desc(f));
 }
 function can(j) {
-  return r >= 2 && P[j].used != r && !(hard && P[j].lock == r);
+  return r >= 2 && P[j].used != r && P[j].lock !== r;
 }
 function targets() {
   return can(i) ? seats.filter((j) => j != i && can(j)) : [];
@@ -260,7 +259,7 @@ function bot() {
     d = (z) => Math.abs(k.filter((s) => s[z] == x).length - k.length / 2);
   check(shuffle(a).sort((a, b) => d(a) - d(b))[0], x);
 }
-function sim(n, h, o) {
+function sim(n, o = false) {
   let wins = seats.map(() => 0),
     pos = wins.slice(),
     ss = wins.slice(),
@@ -268,7 +267,7 @@ function sim(n, h, o) {
     early = 0;
   for (let q = 0; q < n; q++) {
     seed = q + 12345;
-    init(h, o);
+    init(o);
     while (w < 0) {
       let j = bot();
       if (j != null) trade(j, share(i, j), share(j, i));

@@ -3,16 +3,16 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
-  /><title>暗码 · ANMA</title
-  ><link rel="stylesheet" href="style.css?v=17" />
+  /><title>暗码 · 午夜列车</title
+  ><link rel="stylesheet" href="style.css?v=18" />
   <body>
     <header>
       <button onclick="settings()" aria-label="菜单">☰</button
-      ><b id="badge">ANMA</b
+      ><b id="badge">暗码</b
       ><button onclick="historyView()" id="historyBtn">规则</button>
     </header>
     <main id="home">
-      <small class="route">00:05　 ───　 NIGHT EXPRESS</small>
+      <small class="route">00:05　 ───　 午夜列车</small>
       <div class="fan" aria-hidden="true">
         <i style="--n: -2">A</i><i style="--n: 2">E</i><i style="--n: -1">B</i
         ><i style="--n: 1">D</i><i style="--n: 0">?</i>
@@ -37,7 +37,7 @@
         <button class="practice" onclick="launch(1)">单人练习</button>
         <div class="row secondary">
           <button onclick="setup()">本地多人 / 难度</button
-          ><button translate="no" onclick="switchLang()">中文 / EN</button>
+          ><button class="langSwitch" onclick="switchLang()">切换语言</button>
         </div>
       </div>
       <p id="themeLabel" class="sub" hidden></p>
@@ -70,10 +70,7 @@
             <option>专家 · 五人六身份 + 面具</option>
           </select></label
         >
-        <label
-          ><input type="checkbox" id="pen" checked />
-          猜错后强制查验（取消勾选可密谈）</label
-        ><button class="gold" onclick="launch(0)">开始游戏</button>
+        <button class="gold" onclick="launch(0)">开始游戏</button>
       </div>
       <article id="guide" hidden>
         <div id="briefing" translate="no"></div>
@@ -83,11 +80,11 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/results.js?v=17"></script>
-    <script src="results-ui.js?v=17"></script>
-    <script src="engine/core.js?v=17"></script>
-    <script src="game.js?v=17"></script>
-    <script src="locale.js?v=17"></script>
-    <script src="online.js?v=17"></script>
+    <script src="engine/results.js?v=18"></script>
+    <script src="results-ui.js?v=18"></script>
+    <script src="engine/core.js?v=18"></script>
+    <script src="game.js?v=18"></script>
+    <script src="locale.js?v=18"></script>
+    <script src="online.js?v=18"></script>
   </body>
 </html>

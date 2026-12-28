@@ -70,10 +70,9 @@ export class Room extends DurableObject {
   }
   due(d, j) {
     let p = d.players[j];
-    return Math.min(
-      d.deadline || Infinity,
-      p.out ? 1 : p.away ? p.away + 30000 : Infinity,
-    );
+    if (p.out) return 1;
+    if (!d.timed) return Infinity;
+    return Math.min(d.deadline || Infinity, p.away ? p.away + 30000 : Infinity);
   }
   async persist(d, activity = true) {
     const now = Date.now(),

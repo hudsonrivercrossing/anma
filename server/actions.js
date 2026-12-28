@@ -8,7 +8,7 @@ function begin(n, level) {
   humans = n;
   d = level;
   mode(d);
-  init(true, false);
+  init();
   stage = { kind: "turn" };
   step = 1;
   report = {};
@@ -48,7 +48,6 @@ function load(state) {
     countdown,
     stats,
   } = state);
-  hard = true;
   old = false;
   mode(d);
 }

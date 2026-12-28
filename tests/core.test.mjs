@@ -16,9 +16,7 @@ test("deterministic strategy regression with independent leaks", () => {
   ];
   for (let j = 0; j < 4; j++)
     assert.deepEqual(
-      Array.from(
-        runInNewContext(src + ";mode(" + j + ");sim(100,true,false).wins"),
-      ),
+      Array.from(runInNewContext(src + ";mode(" + j + ");sim(100).wins")),
       baseline[j],
     );
 });
@@ -101,7 +99,7 @@ test("all modes and seat counts survive turn-by-turn rehydration", () => {
 test("two independent recipients and no public identity hints", () => {
   const counts = runInNewContext(
     src +
-      `;mode(0);let both=0;for(let q=0;q<12000;q++){init(true);trade(1,false,false);let n=P.map(p=>p.metrics.leaks);if(n[0]||n[1]||n.reduce((a,b)=>a+b)!==2)throw Error();if(n.includes(2))both++}both`,
+      `;mode(0);let both=0;for(let q=0;q<12000;q++){init();trade(1,false,false);let n=P.map(p=>p.metrics.leaks);if(n[0]||n[1]||n.reduce((a,b)=>a+b)!==2)throw Error();if(n.includes(2))both++}both`,
   );
   assert(Math.abs(counts / 12000 - 1 / 3) < 0.02);
   console.log("same recipient", counts);
@@ -140,4 +138,17 @@ test("timeouts and bot takeover finish every mode and final data only appears at
       assert.equal(room.results.length, 5);
       assert(room.results.every((x) => x.title && x.line));
     }
+});
+
+test("wrong solve forces next round check and blocks both sides of a whisper", () => {
+  for (let d = 0; d < 4; d++)
+    runInNewContext(
+      src +
+        `;mode(${d});init();r=3;
+    solve(P[i].k.find(k=>k!==T));r++;
+    countdown=1;
+    if(targets().length || hit())throw Error("forced check bypassed");
+    i=1;if(targets().includes(0))throw Error("invited while locked");
+    r++;if(!targets().includes(0))throw Error("lock outlasted one round");`,
+    );
 });

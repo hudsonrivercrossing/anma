@@ -20,9 +20,10 @@ function netForm(create, code = "") {
     create ? "创建房间" : "加入房间",
     `<form id=roomForm>
  <label>昵称 <input required maxlength=12 id=nickname placeholder="1–12 个字" value="${escapeText(read("nickname") || "")}"></label>
- ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label><input id=timed type=checkbox checked>行动限时 60 秒 · 密谈 30 秒</label>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
- <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage" translate=no onclick="switchLang()">中文 / EN</button>`,
+ ${create ? "<label>难度<select id=level>" + levels.map((t, j) => '<option value="' + j + '" ' + (j === 1 ? "selected" : "") + ">" + t + "</option>").join("") + "</select></label><label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label class=autoOption>自动托管<input id=timed type=checkbox role=switch aria-describedby=autoHelp checked onchange='autoHelpText()'></label><small id=autoHelp aria-live=polite></small>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
+ <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage langSwitch" onclick="switchLang()">切换语言</button>`,
   );
+  if (create) autoHelpText();
   $("roomForm").onsubmit = (e) => {
     e.preventDefault();
     const nick = $("nickname").value.trim(),
@@ -43,6 +44,11 @@ function netForm(create, code = "") {
       fill: create && $("fill").checked,
     });
   };
+}
+function autoHelpText() {
+  $("autoHelp").textContent = $("timed").checked
+    ? "行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。"
+    : "不限时。掉线后全桌会等你回来。";
 }
 function returnRoom() {
   let id = read("last");
@@ -103,7 +109,11 @@ function connect(o) {
         "/" +
         H +
         " 人" +
-        (d.players.some((p) => !p.online) ? " · 离线 30 秒后托管" : ""),
+        (d.players.some((p) => !p.online && !p.out)
+          ? d.timed
+            ? " · 离线 30 秒后托管"
+            : " · 等待重连"
+          : ""),
     );
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
     if (d.game && lastKey === key && d.host === previous?.host) {
@@ -207,7 +217,11 @@ function roomMenu() {
       feedbackOptions() +
       preferences() +
       row(B("玩法", "rules()") + B("离开房间", "exitRoom()")) +
-      "<small>主动离开立即托管。掉线 30 秒后由 Bot 暂代，房主离线 60 秒后移交。原浏览器可重连。</small>",
+      "<small>" +
+      (live.timed
+        ? "自动托管已开。行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。"
+        : "自动托管已关。不限时。掉线后全桌会等你回来。") +
+      "主动离开立即托管。房主离线 60 秒后移交。</small>",
   );
   $("pop").classList.add("drawer");
   theme(themes.indexOf(document.documentElement.dataset.theme));
@@ -236,7 +250,7 @@ function lobby() {
         ? "开局补齐 " + (5 - H) + " 个 Bot"
         : "需要 5 人全部在线") +
     " · " +
-    (live.timed ? "60 秒限时" : "不限时") +
+    (live.timed ? "自动托管已开" : "自动托管已关") +
     "</small>" +
     (v === live.host
       ? B(
@@ -277,7 +291,6 @@ function renderOnline() {
   i = g.i;
   r = g.r;
   w = g.w;
-  hard = true;
   mask = g.mask;
   P = g.publicSeats.map((s, j) => (j === v ? { ...s, ...g.mine } : s));
   T = g.answer || seats.map((j) => (j === v ? g.identity : "?")).join("");
@@ -463,7 +476,8 @@ function updateTimer() {
     0,
     Math.ceil((live.deadline + clockOffset - Date.now()) / 1000),
   );
-  counter.textContent = s + " s";
+  if (counter.textContent !== s + (en ? " s" : " 秒"))
+    counter.textContent = s + (en ? " s" : " 秒");
   counter.className = s <= 10 ? "urgent" : "";
 }
 setInterval(updateTimer, 1000);

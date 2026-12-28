@@ -22,16 +22,19 @@ async function open(href) {
 async function play(n, d) {
   let host = await open(url);
   let tabs = [host];
-  await host.getByText("中文 / EN", { exact: true }).click();
+  await host.locator("#home .langSwitch").click();
   await host.getByRole("button", { name: "Rules", exact: true }).click();
   await host.getByText("00:05 · The Night Express").waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
-  await host.getByText("中文 / EN", { exact: true }).click();
+  await host.locator("#home .langSwitch").click();
   await host.getByText("创建房间", { exact: true }).click();
   await host.locator("#level").selectOption(String(d));
+  assert(await host.locator("#timed").isChecked());
+  if (n === 2) await host.locator("#timed").uncheck();
   await host.fill("#nickname", "Host");
   await host.click("#roomForm button");
   await host.waitForSelector("#qr:not([hidden])");
+  assert.equal(await host.evaluate(() => live.timed), n !== 2);
   const href = host.url();
   assert(href.includes("?room="));
   for (let j = 1; j < n; j++) {
