@@ -1,0 +1,30 @@
+# 暗码 · ANMA
+
+[进入游戏](https://hudsonrivercrossing.github.io/anma/) · [独立教学](https://hudsonrivercrossing.github.io/anma/?guide=1) · [验收记录](PHASE2.md)
+
+## 本地开发
+
+使用 Node.js 24。在仓库根目录运行以下命令。
+
+```sh
+npm ci
+npm test
+python3 -m http.server 8000
+```
+
+打开 http://localhost:8000/ 进入练习。默认联机地址在 online.js 中，指向线上服务。测试时使用独立房间。改动后端前，请使用本地 Wrangler 环境并在本地副本中调整 WebSocket 地址。
+
+## 模块边界
+
+- engine/core.js 和 engine/results.js 是共享规则。build.mjs 将引擎和 server/actions.js 组合为临时模块，同时生成 qr.js。不要直接改生成文件。
+- server/worker.js 管理房间、会话、时钟与持久化。server/actions.js 的 view 只发送当前席位有权限查看的字段。
+- game.js 和 online.js 分别控制本地与联机流程。共用的查验界面在 game.js。确认抽牌前可以取消，抽牌后只能收起决策，不重新抽牌，不重置倒计时。
+- board.js 负责推理表及本席位情报反馈。onboarding.js 仅存提示编号与开关。guide.js 和 guide.css 管理独立教学，教学进度与正式牌局分开。
+- verdict.js、results-ui.js、replay.js、dossier.js 和 stories.js 分别处理揭晓、结算、复盘、卡片和故事。中英文及主题分别从 locale.js 和 style.css 维护。
+- tests/ui-fixture.mjs 供界面测试共用，按 index.html 中的真实顺序加载脚本。
+
+## 发布与回归
+
+前端改动同步更新 index.html 的资源版本。确认 Pages 已发布当前提交，再手动运行 rooms.yml。该工作流连接线上页面，测试单人、独立浏览器联机和模拟移动设备分享。视觉截图保存在 mobile-boards 构建产物。仅前端改动无需发布 Worker。
+
+真实手机、系统分享面板和首次玩家体验单独验收，见 [P2-CHECKS.md](P2-CHECKS.md)。

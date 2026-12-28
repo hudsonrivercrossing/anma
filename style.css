@@ -371,14 +371,16 @@ td.n {
   padding-bottom: 45px;
 }
 #dock button.foldCheck {
- color:var(--soft);
- font-size:14px;
- background:transparent;
- border:0;
- width:100%;
- min-height:44px;
+  color: var(--soft);
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  min-height: 44px;
 }
-#resumeCheck button {width:100%}
+#resumeCheck button {
+  width: 100%;
+}
 #dock .row:has(button:nth-child(6)) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1039,25 +1041,6 @@ html[lang="zh-CN"] .pitch [lang="en"] {
   color: var(--accent);
   min-height: 44px;
 }
-#briefing section {
-  font-size: 15px;
-  line-height: 1.72;
-  margin-bottom: 20px;
-}
-#briefing h3 {
-  font-size: 16px;
-  margin-bottom: 6px;
-}
-#briefing details {
-  border-top: 1px solid var(--edge);
-}
-#briefing summary {
-  padding: 14px 0;
-  cursor: pointer;
-}
-#briefing button {
-  width: 100%;
-}
 #home h1:lang(en) {
   letter-spacing: 0.12em;
   text-indent: 0.12em;
@@ -1293,117 +1276,6 @@ html[lang="zh-CN"] #home .pitch {
   @keyframes threshold {
     from {
       transform: scale(1.12);
-    }
-  }
-}
-
-#briefing .repeat {
-  width: auto;
-  background: none;
-  border: 0;
-  color: var(--accent);
-  font-size: 14px;
-}
-.steps,
-.demoChoices {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: repeat(5, 1fr);
-}
-.steps i {
-  height: 3px;
-  background: var(--edge);
-  border-radius: 3px;
-}
-.steps .done {
-  background: var(--accent);
-}
-#briefing h3 {
-  font-size: 21px;
-  margin: 14px 0 6px;
-  line-height: 1.25;
-}
-#briefing section {
-  margin-bottom: 12px;
-  line-height: 1.55;
-}
-#briefing aside {
-  margin-top: 20px;
-}
-.lesson {
-  padding: 12px 8px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  text-align: center;
-}
-.lesson .card {
-  font-size: clamp(9px, 2.6vw, 12px);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.lesson .cards {
-  gap: 3px;
-}
-.lesson table {
-  width: 100%;
-  font-size: 14px;
-  margin-top: 8px;
-}
-.lesson :is(td, th) {
-  padding: 3px 0;
-  height: 30px;
-  min-width: 0;
-}
-.demoCheck {
-  margin: 6px 0;
-  line-height: 2;
-}
-.demoChoices {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 6px;
-}
-.demoChoices button {
-  font-size: 14px;
-  padding: 4px;
-}
-.demoChoices [aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.lesson .newMark {
-  color: var(--bad);
-  background: var(--panel);
-  font-weight: 700;
-}
-.lessonNote {
-  min-height: 3em;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lesson .newMark {
-    animation:
-      light 650ms 260ms backwards,
-      markIn 240ms 260ms backwards;
-  }
-  .lesson .drawn:first-child,
-  .lessonNote,
-  .lesson4 .demoCheck {
-    animation: settle 200ms ease-out backwards;
-  }
-  .lessonNote {
-    animation-delay: 150ms;
-  }
-  .demoFlip {
-    animation: flipDemo 360ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-  }
-  @keyframes markIn {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes flipDemo {
-    from {
-      transform: perspective(240px) rotateY(88deg);
-      opacity: 0;
     }
   }
 }
@@ -1722,128 +1594,5 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
   }
   #dock:has(.pending) {
     padding-block: 8px max(10px, env(safe-area-inset-bottom));
-  }
-}
-#pop[data-panel="guide"] {
-  max-height: 96dvh;
-  padding-top: 8px;
-}
-.guideTop,
-.guideTargets,
-.guideHand,
-.maskPair {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.guideTop {
-  border-bottom: 1px solid var(--edge);
-}
-#briefing .guideTop button {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--soft);
-}
-#briefing .guideTop button[aria-pressed="true"] {
-  box-shadow: inset 0 -2px var(--accent);
-  color: var(--accent);
-  font-weight: 650;
-}
-#briefing button {
-  font-size: 15px;
-  min-height: 44px;
-  min-width: 0;
-  padding: 7px 4px;
-  line-height: 1.25;
-}
-#briefing .bar button.repeat {
-  width: auto;
-  font-size: 13px;
-}
-#briefing .lesson button.repeat {
-  width: auto;
-}
-#briefing .lesson .row,
-#briefing .guideTargets {
-  margin-top: 10px;
-}
-#briefing .lesson .choices,
-.maskPair {
-  justify-content: center;
-  gap: 12px;
-}
-.maskPair {
-  margin: 8px 0;
-}
-.maskPair .drawn {
-  width: 54px;
-  height: 68px;
-  font-size: 32px;
-}
-.guideHand > div {
-  width: 47%;
-  font-size: 13px;
-}
-.guideHand .gauge {
-  background: var(--edge);
-}
-#briefing .lesson1 table {
-  table-layout: fixed;
-  border-spacing: 3px;
-}
-#briefing .lesson1 th:first-child {
-  width: 45px;
-  font-size: 12px;
-}
-#briefing .lesson1 td.newMark {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-#briefing .lesson1 td.newMark.y {
-  color: var(--good);
-}
-#briefing .guideHint {
-  margin: 12px 0;
-  line-height: 1.5;
-}
-#briefing .guideHint .lessonNote {
-  min-height: 0;
-}
-#briefing .lessonNote b {
-  display: block;
-  margin-bottom: 4px;
-}
-#briefing .guideActions {
-  padding-bottom: 3px;
-}
-#briefing .lesson .card {
-  font-size: clamp(10px, 2.8vw, 13px);
-  overflow-wrap: normal;
-}
-#briefing .lesson4 .cards strong {
-  font-size: 27px;
-}
-@media (max-width: 355px), (max-height: 700px) {
-  #pop[data-panel="guide"] {
-    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
-  }
-  #briefing section {
-    font-size: 14px;
-    line-height: 1.38;
-  }
-  #briefing h3 {
-    margin: 8px 0;
-    font-size: 18px;
-  }
-  #briefing .lesson {
-    padding: 6px;
-  }
-  #briefing .lesson1 :is(th, td) {
-    height: 23px;
-    padding: 1px;
-  }
-  #briefing button {
-    font-size: 14px;
   }
 }

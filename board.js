@@ -53,7 +53,12 @@ function showDispatch(p) {
   const expanded = prior?.entry === entry && prior.open;
   const state = { invite, entry, count: p.k.length, open: expanded };
   previousHands.set(key, state);
-  revealChanges(p, prior, state);
+  const delta =
+    prior?.logSize == null
+      ? []
+      : p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
+  const log = delta.join("\n");
+  revealChanges(p, prior, state, delta);
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
@@ -81,7 +86,7 @@ function showDispatch(p) {
         "<small>" + prior.count + " → </small>",
       );
   }
-  if (!entry || $("dock").querySelector(".result")) return signal;
+  if (!entry || $("dock").querySelector(".result")) return { signal, log };
   const stale =
     idx > 0 && p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
   if (stale && entry.includes(name(mask.a) + " ")) {
@@ -91,7 +96,7 @@ function showDispatch(p) {
       "</summary>" +
       intel(entry, true) +
       "</details>";
-    return signal;
+    return { signal, log };
   }
   const talk = entry.match(
     /^(R\d+)　你(合作|背叛)，对方(合作|背叛)。收到 (.*?)。送出 (.*)$/,
@@ -108,7 +113,7 @@ function showDispatch(p) {
     panel.innerHTML =
       leaks.length > 1 ? leaks.map((x) => intel(x)).join("<br>") : intel(entry);
     if (changed) panel.className = "arrived clueLine";
-    return signal;
+    return { signal, log };
   }
   const [, round, mine, theirs, inbox, outbox] = talk;
   const fresh = inbox.split("、").filter((x) => x.includes("【新】"));
@@ -187,19 +192,18 @@ function showDispatch(p) {
   panel.querySelector("details").ontoggle = (e) => {
     if (panel.isConnected) previousHands.get(key).open = e.target.open;
   };
-  return signal;
+  return { signal, log };
 }
 
 // Compare only snapshots already visible to this seat. Rebuilding the action
 // panel or reconnecting to the same step must not replay an old event.
-function revealChanges(p, prior, state) {
+function revealChanges(p, prior, state, delta) {
   const cells = Array.from($("matrix").querySelectorAll("td"));
   state.cells = cells.map((c) => c.textContent);
   state.logSize = p.log.length;
   state.masked = !!mask;
   if (!prior || prior.logSize == null) return;
-  const delta = p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
-  $("dock").dataset.lessonLog = delta.join("\n");
+
   const hand = $("remaining").querySelector(".gauge i");
   if (hand && prior.count !== state.count && !matchMediaSafe()) {
     const from =

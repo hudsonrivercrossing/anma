@@ -323,7 +323,7 @@ function screen(s, stage = "action") {
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
-  const signal = showDispatch(p);
+  const { signal, log } = showDispatch(p);
   if (signal || newTurn) cue(signal || "turn");
   scrollTo(0, 0);
   let m = $("matrix");
@@ -366,7 +366,7 @@ function screen(s, stage = "action") {
         letters.indexOf(f[1]) + 1
       ].classList.add("fresh");
   lastEvidence.set(v, new Set(p.f.map(String)));
-  teachTurn(p, stage);
+  teachTurn(p, stage, log);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && !live && H > 1 && w < 0 && !$("veil").open)
@@ -549,7 +549,7 @@ function maskCard() {
 function maskPrompt(keep, swap) {
   return (
     maskCard() +
-    "<b class=maskDraw>面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    "<b>面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }

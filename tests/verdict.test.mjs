@@ -1,28 +1,7 @@
-import { JSDOM } from "jsdom";
-import { readFileSync } from "node:fs";
+import { setup } from "./ui-fixture.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-function setup() {
-  const dom = new JSDOM(readFileSync("index.html", "utf8"), {
-    url: "https://example.org/",
-    runScripts: "dangerously",
-  });
-  const w = dom.window;
-  w.scrollTo = () => {};
-  w.HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
-  for (const el of [...w.document.querySelectorAll("script[src]")]) {
-    const tag = w.document.createElement("script");
-    tag.textContent = readFileSync(
-      el.getAttribute("src").split("?")[0],
-      "utf8",
-    );
-    w.document.body.append(tag);
-  }
-  return w;
-}
 test("practice guess resolves before a bot victory, including a lasting miss note", () => {
   const w = setup();
   try {

@@ -65,11 +65,11 @@ function resetTips(btn) {
   $("hintToggle").checked = true;
   btn.innerHTML = pairText("提示已重置", "Hints reset");
 }
-function teachTurn(p, stage) {
+function teachTurn(p, stage, log) {
   if (previewStyle || (!live && H !== 1) || read("tips") === "off" || w >= 0)
     return;
   const dock = $("dock");
-  const log = dock.dataset.lessonLog || "";
+
   const turn = stage === "turn";
   const options = [
     [dock.querySelector(".incoming"), "invite"],
@@ -84,7 +84,7 @@ function teachTurn(p, stage) {
     [turn && r >= 3 && p.lock !== r, "solve"],
     [r === 1, "start"],
   ];
-  delete dock.dataset.lessonLog;
+
   const seen = new Set((read("learned") || "").split(",").filter(Boolean));
   const key = options.find(([ok, id]) => ok && !seen.has(id))?.[1];
   if (!key) return;

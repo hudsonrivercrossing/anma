@@ -1,29 +1,10 @@
-import { JSDOM } from "jsdom";
-import { readFileSync } from "node:fs";
+import { setup } from "./ui-fixture.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+
 test("guided choices, private branches and reference leave practice untouched", () => {
-  const dom = new JSDOM(readFileSync("index.html", "utf8"), {
-    url: "https://example.test/?guide=1",
-    runScripts: "dangerously",
-  });
-  const w = dom.window;
+  const w = setup("https://example.test/?guide=1");
   try {
-    w.scrollTo = () => {};
-    w.HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    w.HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
-    for (const source of [...w.document.querySelectorAll("script[src]")]) {
-      const script = w.document.createElement("script");
-      script.textContent = readFileSync(
-        source.getAttribute("src").split("?")[0],
-        "utf8",
-      );
-      w.document.body.append(script);
-    }
     const root = w.document.getElementById("briefing");
     const press = (label) => {
       const btn = [...root.querySelectorAll("button")].find(
