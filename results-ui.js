@@ -493,7 +493,7 @@ function mountTickets(sceneOnly = false) {
             "从 " + rows[0].left + " 种可能中猜中",
             "Solved from " + rows[0].left + " possibilities",
           )
-        : t("锁定唯一答案", "One solution left")) +
+        : t("锁定唯一答案", "Solved with one answer left")) +
       "</p>" +
       (hidden
         ? t("无人认领的身份 · ", "Unclaimed role · ") +

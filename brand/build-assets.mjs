@@ -38,7 +38,7 @@ await p.setContent(`<style>
  .foot svg{width:84px;height:84px;overflow:visible}
 </style><style>${read("brand/tokens.css")}</style><style>${read("finish.css").match(/\.animal\[data-role="A"\][\s\S]*?\.animal\[data-role="F"\] \{[^}]*\}/)[0]}</style>
 <div class="six" id="six"></div>
-<div class="foot"><div><h1>暗码<small>ANMA</small></h1><p>五名特工，六个身份。 Five agents. Six roles.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
+<div class="foot"><div><h1>暗码<small>ANMA</small></h1><p>五名特工，六个身份。别信任何人。 Trust no one.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
 <script>${read("emblems.js")};six.innerHTML=[..."ABCDEF"].map(x=>animal(x,true)).join("")</script>`);
 await p.screenshot({ path: root + "/express.png" });
 await b.close();

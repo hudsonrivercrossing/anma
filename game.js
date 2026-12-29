@@ -640,7 +640,7 @@ function maskCard() {
 function maskPrompt(keep, swap) {
   return (
     maskCard() +
-    "<b>面具 · 现在换身份吗？</b><p>盲换会换成无人认领的那个身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    "<b>面具 · 现在换身份吗？</b><p>盲换会换成无人认领的那个身份，换前看不到。面具只能现在用。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }

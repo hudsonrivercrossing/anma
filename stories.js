@@ -216,9 +216,9 @@ const scenesByEvent = [
     ["夜车", "列车驶进夜色。", "车票上写着目的地，", "偏偏没写，谁值得相信。"],
     [
       "Night Service",
-      "My ticket told me where to go.",
-      "It left out the important part.",
-      "Who could I trust?",
+      "The train pulled into the night.",
+      "My ticket named the destination.",
+      "It did not say who to trust.",
     ],
   ],
 ];

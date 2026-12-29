@@ -152,8 +152,8 @@ const roleMotto = {
   B: ["我等到最后一盏灯熄灭。", "I waited for the last light to fade."],
   C: ["沉默也会泄密。", "Silence gives things away."],
   D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
-  E: ["每个细节都有去处。", "No detail escapes me."],
-  F: ["你猜，我说了几句真话？", "How often did I tell the truth?"],
+  E: ["我在高处，每张桌子都看得见。", "From up here I can see every table."],
+  F: ["你猜，我说了几句真话？", "Guess how many true things I said."],
 };
 const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
@@ -193,12 +193,12 @@ const pairedMotto = {
     D: ["我还是愿意相信下一位。", "I’d still trust the next stranger."],
     E: ["我看见了陷阱，还是走了过去。", "I saw the trap and walked in."],
     F: [
-      "我知道谎言的价值，所以选择诚实。",
-      "I know what a lie is worth. I stayed honest.",
+      "我难得说一次真话，就被骗了。",
+      "The one time I was honest, I was robbed.",
     ],
   },
   千面人: {
-    A: ["换了一阵风，我还是我吗？", "New wind. Am I still me?"],
+    A: ["我换了航线，没通知任何人。", "I changed course and told no one."],
     B: ["我脱下一身毛，没人认出来。", "I took off the fur. Nobody knew me."],
     C: ["羽毛换了，嗓音没换。", "New feathers. Same voice."],
     D: ["我把角留在了上一站。", "I left my antlers at the last stop."],
@@ -207,9 +207,12 @@ const pairedMotto = {
   },
   神探: {
     A: ["风向变了，我第一个知道。", "The wind turned. I knew first."],
-    B: ["我等到了最后一盏灯熄灭。", "I waited out the last light."],
+    B: ["我一直醒着，只是没动。", "Awake the whole time. I just didn’t move."],
     C: ["不说话的人，我都听见了。", "I heard everyone who kept quiet."],
-    D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
+    D: [
+      "没人防着我，所以我都听见了。",
+      "Nobody guarded against me. I heard it all.",
+    ],
     E: ["没有一个细节逃得掉。", "Not one detail got away."],
     F: ["骗子最懂骗子。", "It takes one to know one."],
   },

@@ -501,7 +501,7 @@ function drawLesson() {
           action(t("盲换身份", "Blind swap"), "swap=true"),
       );
       note = t(
-        "盲换会换成无人认领的那个身份。面具不能留到以后。",
+        "盲换会换成无人认领的那个身份，换前看不到。面具只能现在用。",
         "A blind swap trades your role for the unclaimed one, unseen. The Mask can’t be saved for later.",
       );
     } else {
