@@ -179,7 +179,26 @@ function settings() {
   theme(themes.indexOf(document.documentElement.dataset.theme));
   updateSettingsNotice();
 }
+// The top-right button follows the screen: the room leaderboard while waiting
+// for the next game, the stamp album on the results, the log during play.
+function labelHeader() {
+  const b = $("historyBtn");
+  const waiting = document.querySelector(".guestRoom"),
+    done = document.querySelector("#board.ended .finish");
+  if (waiting) b.textContent = "排行";
+  else if (done) b.textContent = "印章册";
+  b.classList.toggle("fresh", !!(done && finalState?.freshStamps?.length));
+}
+function roomLadder() {
+  popup(
+    "房间排行",
+    ladder(live.leaders) + B("房间与规则", "roomMenu()"),
+    "room",
+  );
+}
 function historyView() {
+  if (document.querySelector(".guestRoom")) return roomLadder();
+  if (document.querySelector("#board.ended .finish")) return stampAlbum();
   if (live && !live.game) return roomMenu();
   if (live && w >= 0) return onlineReview();
   if (!$("home").hidden) return rules();
@@ -840,6 +859,12 @@ function assign(x) {
 }
 function renderGuess() {
   let valid = P[i].k.includes(picks.join("")) && slot < 0;
+  // Once the notebook has named the unclaimed role, nobody can hold it.
+  const out =
+    hidden && aux
+      ? letters.filter((x) => P[i].k.some((s) => !s.includes(x)))
+      : [];
+  const spare = out.length === 1 ? out[0] : "";
   screen(
     row(
       picks
@@ -857,7 +882,14 @@ function renderGuess() {
         ? row(
             letters
               .filter((x) => !picks.includes(x))
-              .map((x) => B(animal(x) + x, "assign('" + x + "')"))
+              .map((x) =>
+                B(
+                  animal(x) + x,
+                  "assign('" + x + "')",
+                  x === spare ? "unclaimed" : "",
+                  x === spare,
+                ),
+              )
               .join(""),
           )
         : valid

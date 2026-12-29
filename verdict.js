@@ -11,13 +11,15 @@ function armVerdict(ms) {
   verdictTimer = setTimeout(nextVerdict, ms);
 }
 document.addEventListener("visibilitychange", () => {
-  if (!verdictActive) return;
+  if (!verdictActive || verdictHeld) return;
   if (document.hidden) {
     clearTimeout(verdictTimer);
     verdictRemaining = Math.max(1000, verdictDue - performance.now());
   } else armVerdict(verdictRemaining);
 });
 let verdictTimer,
+  // The final reveal waits for a tap instead of a timer.
+  verdictHeld = false,
   verdictQueue = [],
   verdictActive = null,
   missedAtEnd = false;
@@ -52,6 +54,7 @@ function endVerdict(winner, me) {
 function nextVerdict() {
   const repeatMiss = verdictActive === "miss" && verdictQueue[0] === "miss";
   clearTimeout(verdictTimer);
+  verdictHeld = false;
   $("verdict")?.remove();
   const kind = (verdictActive = verdictQueue.shift());
   if (!kind) {
@@ -136,7 +139,9 @@ function nextVerdict() {
   // Roles are public from here on, so the winner's call may play.
   if (kind === "end" && w >= 0) roleCall(answer?.[w]);
   if (closing) box.querySelector("button").focus({ preventScroll: true });
-  armVerdict(closing ? (kind === "miss" ? 1750 : 1500) : 2700);
+  verdictHeld = closing && kind === "end";
+  if (!verdictHeld)
+    armVerdict(closing ? (kind === "miss" ? 1750 : 1500) : 2700);
 }
 function onlineVerdict(before, after) {
   const current = after.game,

@@ -152,7 +152,6 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
- <button class="albumLink" onclick="stampAlbum()"></button>
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
@@ -475,18 +474,18 @@ function ownedStamps() {
     return new Set();
   }
 }
-// Returns how many of these scenes are new to the album.
+// Returns the titles of the scenes that are new to the album.
 function collectStamps(scenes) {
   const owned = ownedStamps();
-  let fresh = 0;
+  const fresh = [];
   for (const scene of scenes) {
     const key = scene[1][0];
     if (!owned.has(key)) {
       owned.add(key);
-      fresh++;
+      fresh.push(key);
     }
   }
-  if (fresh) write("stamps", JSON.stringify([...owned]));
+  if (fresh.length) write("stamps", JSON.stringify([...owned]));
   return fresh;
 }
 function albumLabel(fresh = 0) {
@@ -502,24 +501,51 @@ function albumLabel(fresh = 0) {
     (fresh ? pairText(" · 新 ", " · new ") + fresh : "")
   );
 }
+function stampStory(n) {
+  const scene = scenesByEvent[n];
+  popup(
+    en ? scene[2][0] : scene[1][0],
+    '<div class="stampStory">' +
+      stampSVG(storyStamps[n]) +
+      scene[en ? 2 : 1]
+        .slice(1)
+        .map((x) => "<p>" + x + "</p>")
+        .join("") +
+      "</div>" +
+      B(pairText("返回印章册", "Back to stamps"), "stampAlbum()"),
+    "album",
+  );
+}
 function stampAlbum() {
   const owned = ownedStamps();
+  // Stamps earned in the game just finished, while its results are on screen.
+  const justEarned =
+    (document.querySelector("#board.ended .finish") &&
+      finalState?.freshStamps) ||
+    [];
   const seen = new Set();
   const cells = scenesByEvent
     .map((scene, n) => {
       const key = scene[1][0];
       if (seen.has(key)) return "";
       seen.add(key);
-      const have = owned.has(key);
-      return (
-        '<div class="stampCell' +
-        (have ? "" : " missing") +
-        '">' +
-        stampSVG(storyStamps[n]) +
-        "<small>" +
-        (have ? pairText(scene[1][0], scene[2][0]) : "?") +
-        "</small></div>"
-      );
+      const have = owned.has(key),
+        fresh = justEarned.includes(key);
+      // An earned stamp opens its story. A missing one is only a shape.
+      return have
+        ? '<button class="stampCell' +
+            (fresh ? " fresh" : "") +
+            '" onclick="stampStory(' +
+            n +
+            ')">' +
+            stampSVG(storyStamps[n]) +
+            (fresh ? "<em>" + pairText("新", "New") + "</em>" : "") +
+            "<small>" +
+            pairText(scene[1][0], scene[2][0]) +
+            "</small></button>"
+        : '<div class="stampCell missing">' +
+            stampSVG(storyStamps[n]) +
+            "<small>?</small></div>";
     })
     .join("");
   popup(
@@ -584,8 +610,24 @@ function storyForCard(me) {
 function ticketBacks(me, rows, story) {
   const t = (zh, eng) => (en ? eng : zh);
   return [
-    cards(w, true) +
-      "<p>" +
+    '<div class="cards ranked">' +
+      seats
+        .map(
+          (j) =>
+            '<div class="card ' +
+            (j === w ? "mine" : "") +
+            '">' +
+            tag(j) +
+            "<strong>#" +
+            (rows.find((x) => x.j === j)?.rank ?? "") +
+            "</strong>" +
+            animal(T[j]) +
+            "<bdi>" +
+            alias(T[j]) +
+            "</bdi></div>",
+        )
+        .join("") +
+      "</div><p>" +
       (rows[0].left > 1
         ? t(
             "从 " + rows[0].left + " 种可能中猜中",
@@ -781,9 +823,11 @@ function mountTickets(sceneOnly = false) {
   sceneControl(rail, story.scenes);
   // Samples and previews do not earn stamps.
   if (!sceneOnly && $("board").classList.contains("ended"))
-    finalState.freshStamps = collectStamps(story.scenes);
-  const album = document.querySelector(".finish .albumLink");
-  if (album) album.innerHTML = albumLabel(finalState.freshStamps);
+    finalState.freshStamps = [
+      ...(finalState.freshStamps || []),
+      ...collectStamps(story.scenes),
+    ];
+  labelHeader();
   if (sceneOnly) {
     // Changing the scene redraws the story ticket only.
     const card = rail.lastElementChild;
