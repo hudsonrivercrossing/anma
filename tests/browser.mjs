@@ -25,7 +25,7 @@ async function play(n, d) {
   let tabs = [host];
   assert.equal(await host.locator("#home .play button:visible").count(), 3);
   await host.locator("#gear").click();
-  assert.equal(await host.locator(".prefs .skins button").count(), 3);
+  assert.equal(await host.locator(".prefs .skins button").count(), 2);
   assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
   await host.getByRole("button", { name: "英文", exact: true }).click();
   await host.locator("#pop > .bar button").click();
@@ -73,7 +73,7 @@ async function play(n, d) {
   await host.getByText("Case solved", { exact: true }).waitFor();
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#gear").click();
-  assert.equal(await host.locator(".prefs .skins button").count(), 3);
+  assert.equal(await host.locator(".prefs .skins button").count(), 2);
   assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
   await host.getByRole("button", { name: "Chinese", exact: true }).click();
   await host.locator("#pop > .bar button").click();
@@ -94,7 +94,7 @@ async function play(n, d) {
   assert(href.includes("?room="));
   for (let j = 1; j < n; j++) {
     const p = await open(href);
-    await p.evaluate((j) => theme(j % 3), j);
+    await p.evaluate((j) => theme(j % 2), j);
     if (j === 1) await p.emulateMedia({ reducedMotion: "reduce" });
     if (j === 1) {
       await p.locator(".formLanguage").click();
@@ -233,7 +233,7 @@ async function play(n, d) {
       }
       for (const width of [320, 375, 430]) {
         await host.setViewportSize({ width, height: 760 });
-        for (let t = 0; t < 3; t++) {
+        for (let t = 0; t < 2; t++) {
           await host.evaluate((t) => theme(t), t);
           assert(
             await host.evaluate(
@@ -390,7 +390,7 @@ async function practice() {
   await p.setViewportSize({ width: 320, height: 640 });
   await p.locator("#gear").click();
   await p.locator(".skins button").nth(1).click();
-  assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
+  assert.equal(await p.locator(".skins .on").innerText(), "浅色");
   for (const key of ["sound", "haptic"]) {
     const control = p.locator("[data-pref=" + key + "]");
     for (const enabled of [true, false, true]) {
@@ -426,7 +426,7 @@ async function practice() {
     await p.locator(".feedback input[data-pref]:checked").count(),
     2,
   );
-  assert.equal(await p.locator(".skins .on").innerText(), "瑞士极简");
+  assert.equal(await p.locator(".skins .on").innerText(), "浅色");
   await p.close();
 }
 try {

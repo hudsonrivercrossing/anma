@@ -66,8 +66,13 @@ function highlight(me, d) {
     return [
       "别人互相背叛，你截获了 " + d.leaks + " 个身份。",
       "They double-crossed each other. You caught " +
-        times(d.leaks, "a name", " names") +
+        times(d.leaks, "a role", " roles") +
         ".",
+    ];
+  if (d.victim >= 2 && d.victim === d.talks)
+    return [
+      "你相信了 " + d.victim + " 次，" + d.victim + " 次都被骗了。",
+      "You trusted " + d.victim + " times. All " + d.victim + " lied.",
     ];
   if (d.victim >= 2)
     return [
@@ -129,7 +134,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 破案成功", " solved the case") + "</small>"}</div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
@@ -237,13 +242,94 @@ function resultTab(n) {
                 a,
               ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
- <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? a.line : publicLine(a)}</p></details>`,
+ <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p></details>`,
             )
             .join("");
   if (n === 1) revealScores();
   if (n === 2) {
     activateReplay();
   }
+}
+// The player's own title, told to them in the brand voice. Numbers come from
+// the rules' sentence, so this works with any server wording.
+function ownLine(a) {
+  const [x, y] = a.line.match(/\d+/g) || [];
+  const copy = {
+    赌神: [
+      `还剩 ${x} 种可能，你没有等。你猜对了。`,
+      `${x} possibilities left. You didn’t wait. You were right.`,
+    ],
+    神探: [
+      "只剩一个答案。你把它说了出来，比别人早。",
+      "One answer was left. You said it first.",
+    ],
+    一步之遥: [
+      "你知道答案。只是没轮到你说。",
+      "You knew the answer. It just wasn’t your turn.",
+    ],
+    老狐狸: [
+      `你背叛了 ${x} 次，对方都选了合作。自己被背叛 ${y} 次。`,
+      `You betrayed ${x} partners who cooperated. You were betrayed ${y} times.`,
+    ],
+    信任派: [
+      `你选了合作，被背叛 ${x} 次。下一次你大概还会合作。`,
+      `You cooperated and were betrayed ${x} times. You would probably do it again.`,
+    ],
+    天选之人: [
+      `别人互相背叛，${x} 个身份自己送上门。`,
+      `They betrayed each other. ${x} roles walked up to you.`,
+    ],
+    外交家: [
+      `你谈成 ${x} 次双向合作，全场最多。居然都是真话。`,
+      `${x} honest trades, the most at the table. All of it true, somehow.`,
+    ],
+    双面间谍: [
+      `合作 ${x} 次，背叛 ${y} 次。两种你都很认真。`,
+      `Cooperated ${x} times, betrayed ${y}. You meant it both ways.`,
+    ],
+    神枪手: [
+      `查验 ${x} 次，命中 ${y} 次。运气这个词你不爱听。`,
+      `${y} hits in ${x} checks. You would rather not call it luck.`,
+    ],
+    屡败屡战: [
+      `你猜错了 ${x} 次。每一次都很有把握。`,
+      `You guessed wrong ${x} times. Confidently, each time.`,
+    ],
+    绝不信任: [
+      `${x} 次密谈，${x} 次背叛。至少很稳定。`,
+      `${x} whispers, ${x} betrayals. Consistent, at least.`,
+    ],
+    老好人: [
+      `${x} 次密谈，你每次都合作。有人注意到了。`,
+      `${x} whispers. You cooperated every time. Someone noticed.`,
+    ],
+    千面人: [
+      "你换了身份，没看换成了谁。",
+      "You swapped roles without looking at the new one.",
+    ],
+    虚晃一枪: [
+      "你拿起面具，想了想，放下了。",
+      "You picked up the Mask, thought about it, and put it down.",
+    ],
+    独行侠: [
+      `查验 ${x} 次，一次密谈都没发起。`,
+      `${x} checks. You never started a whisper.`,
+    ],
+    迷雾之中: [
+      `揭晓时还剩 ${x} 种可能。雾一直没散。`,
+      `${x} possibilities left at the reveal. The fog never lifted.`,
+    ],
+    情报员: [`密谈给了你 ${x} 条新线索。`, `Whispers gave you ${x} new clues.`],
+    调查员: [
+      `你亲自查验了 ${x} 次。别人说的，你听听而已。`,
+      `You ran ${x} checks yourself. What others said was just talk.`,
+    ],
+    观察者: [
+      `你把范围缩到 ${x} 种，然后列车到站了。`,
+      `You narrowed it to ${x}. Then the train arrived.`,
+    ],
+  };
+  return copy[a.title] || [a.line, english(a.line)];
 }
 // Keep the personal award in second person and the table in neutral voice.
 function publicLine(a) {
@@ -269,7 +355,7 @@ function publicLine(a) {
       `选择合作，却被背叛 ${x} 次。`,
       `Trusted a partner and was betrayed ${x} times.`,
     ],
-    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${x} identity clues.`],
+    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${x} role clues.`],
     外交家: [
       `双方合作 ${x} 次，全场最多。`,
       `Led the table with ${x} mutual exchanges.`,
@@ -283,12 +369,12 @@ function publicLine(a) {
     绝不信任: [`${x} 次密谈，次次背叛。`, `Betrayed in all ${x} whispers.`],
     老好人: [`${x} 次密谈，始终合作。`, `Shared in all ${x} whispers.`],
     千面人: [
-      "选择盲换，将旧身份放回暗牌区。",
-      "Swapped blindly, leaving the old identity hidden.",
+      "选择盲换，旧身份从此无人认领。",
+      "Swapped blindly. The old role went unclaimed.",
     ],
     虚晃一枪: [
       "抽到面具，选择不换身份。",
-      "Drew the Mask and kept the same identity.",
+      "Drew the Mask and kept the same role.",
     ],
     独行侠: [
       `查验 ${x} 次，从未主动密谈。`,
@@ -383,7 +469,7 @@ function mountTickets(sceneOnly = false) {
         : t("锁定唯一答案", "One solution left")) +
       "</p>" +
       (hidden
-        ? t("无人认领的档案 · ", "The unclaimed file · ") +
+        ? t("无人认领的身份 · ", "Unclaimed role · ") +
           letters
             .filter((x) => !T.includes(x))
             .map(alias)
@@ -394,7 +480,7 @@ function mountTickets(sceneOnly = false) {
       " · " +
       (en ? english(me.title) : me.title) +
       "</h2><p>" +
-      (en ? english(me.line) : me.line) +
+      t(...ownLine(me)) +
       "</p>",
     "<h2>" +
       scene[en ? 2 : 1][0] +
@@ -442,6 +528,7 @@ function mountTickets(sceneOnly = false) {
   }
   const stage = rail.closest(".ticketStage");
   stage.classList.toggle("learned", read("flipped") === "1");
+  stage.style.setProperty("--mine", palette.dark.roles[T[me.j]] || "");
   let current = -1;
   const update = () => {
     const progress =
@@ -456,6 +543,11 @@ function mountTickets(sceneOnly = false) {
       body.style.setProperty("--light", String(1 - distance * 0.56));
     });
     if (n === current) return;
+    // The role ticket announces itself once. Roles are public by now.
+    if (n === 1 && current >= 0 && !finalState.called) {
+      finalState.called = true;
+      roleCall(T[me.j]);
+    }
     current = n;
     stage.dataset.ticket = n;
     nav.firstElementChild.disabled = n === 0;
@@ -529,7 +621,7 @@ function mountTickets(sceneOnly = false) {
       choices: [scene],
       scene: 0,
     });
-    drawTicket(c, ticket, false, [1, 0, 2][j]);
+    drawTicket(c, ticket, false);
     c.setAttribute(
       "aria-label",
       labels[j] +
@@ -617,7 +709,7 @@ function ticketRatio(btn, j) {
     p = $("print");
   const vertical = p.height === 1350;
   p.height = vertical ? 1920 : 1350;
-  if (vertical) drawTicket(p, c.ticketData, true, [1, 0, 2][j]);
+  if (vertical) drawTicket(p, c.ticketData, true);
   else p.getContext("2d").drawImage(c, 0, 0);
   btn.textContent = ratioLabel(vertical);
   const save = document.querySelector("#printroom .saveTicket");

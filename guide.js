@@ -3,8 +3,8 @@ function fieldGuide(t) {
     [
       t("怎样获胜", "How to win"),
       t(
-        "午夜列车上有五名特工、六份档案。一份档案无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
-        "Five agents board the Night Express. One of six files goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
+        "午夜列车上有五名特工、六个身份。一个身份无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
+        "Five agents board the Night Express. One of six roles goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
       ),
     ],
     [
@@ -17,8 +17,8 @@ function fieldGuide(t) {
     [
       t("破案与猜错", "Solving and mistakes"),
       t(
-        "已确定的身份自动填好，暗牌不用填。猜错只公开谁猜错了。下轮不能破案，可查验、发起或接受密谈。",
-        "Confirmed roles fill in automatically. Skip the hidden card. Only the name of the player who guessed wrong is public. Next round they can check, invite or accept a whisper, but cannot solve.",
+        "已确定的身份自动填好，无人认领的身份不用填。猜错只公开谁猜错了。下轮不能破案，可查验、发起或接受密谈。",
+        "Confirmed roles fill in automatically. Skip the unclaimed role. Only the name of the player who guessed wrong is public. Next round they can check, invite or accept a whisper, but cannot solve.",
       ),
     ],
     [
@@ -32,8 +32,8 @@ function fieldGuide(t) {
     [
       t("查验与推理手册", "Checks and the notebook"),
       t(
-        "从未锁定的代号中随机抽一张。暗牌也可能被抽到。✓ 确认，× 排除。点格子看证据。关闭自动推理只隐藏推导结果。无可查身份时可以等待。",
-        "Draw a random unresolved code. It could be the hidden card. ✓ confirms, × rules out. Tap a cell for evidence. Manual mode hides deductions. Wait if no checks remain.",
+        "从未锁定的身份中随机抽一张。无人认领的那个也可能被抽到。✓ 确认，× 排除。点格子看证据。关闭自动推理只隐藏推导结果。无可查身份时可以等待。",
+        "Draw a random unresolved role. It could be the unclaimed one. ✓ confirms, × rules out. Tap a cell for evidence. Manual mode hides deductions. Wait if no checks remain.",
       ),
     ],
     [
@@ -309,8 +309,8 @@ function drawLesson() {
     done = false;
   if (k === 0) {
     lead = t(
-      "隧道里，灯灭了。再亮起来时，乘客名单上的代号全被擦掉了。",
-      "The train enters a tunnel. When the lights return, every code on the passenger list is gone.",
+      "隧道里，灯灭了。再亮起来时，乘客名单上的身份全被擦掉了。",
+      "The train enters a tunnel. When the lights return, every role on the passenger list is gone.",
     );
     visual = s.revealed
       ? matrix() + gauge(120, 120, 1)
@@ -322,12 +322,12 @@ function drawLesson() {
         action(t("翻开我的身份", "Reveal my role"), "revealed=true");
     note = s.revealed
       ? t(
-          "你是 C 乌鸦。每个代号只用一次，其余四人不可能是 C。",
-          "You’re C, Crow. Each code is unique. Nobody else can be C.",
+          "你是 C 乌鸦。每个身份只有一人，其余四人不可能是 C。",
+          "You’re C, Crow. Each role has one holder. Nobody else can be C.",
         )
       : t(
-          "五名特工，六个代号。一张暗牌无人认领。最先认出五人的特工获胜。",
-          "Five agents. Six codes. One stays hidden. Identify all five first to win.",
+          "五名特工，六个身份。一个无人认领。最先认出五人的特工获胜。",
+          "Five agents. Six roles. One goes unclaimed. Identify all five first to win.",
         );
     done = true;
   }
@@ -364,7 +364,7 @@ function drawLesson() {
         persons[s.checked] + (s.checked === 4 ? " = " : " ≠ ") + matchRole("B"),
         t(
           (s.checked === 4
-            ? "命中！排除 96 种可能。"
+            ? "命中。排除 96 种可能。"
             : "未命中，也排除了 24 种可能。") + "只有你看得见。",
           (s.checked === 4
             ? "A hit eliminates 96 orders."
@@ -490,7 +490,7 @@ function drawLesson() {
       '<b class="drawn demoFlip">' +
       (s.swap ? "C" : "?") +
       "</b></div><small>" +
-      t("你的身份　 /　 暗牌", "Your role　 /　 Hidden card") +
+      t("你的身份　 /　 无人认领", "Your role　 /　 Unclaimed") +
       "</small>";
     if (s.swap === null) {
       visual += row(
@@ -498,7 +498,7 @@ function drawLesson() {
           action(t("盲换身份", "Blind swap"), "swap=true"),
       );
       note = t(
-        "盲换会和暗牌交换身份。面具不能留到以后。",
+        "盲换会换成无人认领的那个身份。面具不能留到以后。",
         "Swap with the face-down card without seeing it. You can’t save the Mask.",
       );
     } else {
@@ -522,12 +522,12 @@ function drawLesson() {
       miss = s.result === "miss",
       safe = s.result === "checked" || s.result === "waited";
     lead = t(
-      "第 3 轮起就能破案。几轮后，暗牌已确定，只差麦克斯和里奥。已知身份自动填好。",
-      "Solve from round three. You’ve deduced the hidden card. Known roles fill in, leaving Max and Leo.",
+      "第 3 轮起就能破案。几轮后，无人认领的身份已确定，只差麦克斯和里奥。已知身份自动填好。",
+      "Solve from round three. You’ve deduced the unclaimed role. Known roles fill in, leaving Max and Leo.",
     );
     visual =
       "<small>" +
-      t("已推断暗牌 · ", "Deduced hidden card · ") +
+      t("无人认领 · ", "Unclaimed · ") +
       matchRole(hiddenCode) +
       "</small>" +
       deck(
@@ -547,14 +547,14 @@ function drawLesson() {
         "</div>";
     if (solved) {
       lead = t(
-        "列车到站了。名单上的代号全部对上了。",
-        "The train pulls in. Every code on the list matches.",
+        "列车到站了。名单上的身份全部对上了。",
+        "The train pulls in. Every role on the list matches.",
       );
       note = answer(
         t("破案成功", "Case solved"),
-        t("暗牌是 ", "The hidden card was ") +
+        t("无人认领的是 ", "The unclaimed role was ") +
           matchRole(hiddenCode) +
-          t("。破案不用提交暗牌。", ". Leave it out of your answer."),
+          t("。破案不用提交它。", ". Leave it out of your answer."),
       );
     } else if (miss) {
       visual +=

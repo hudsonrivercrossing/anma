@@ -77,7 +77,7 @@ function nextVerdict() {
   } else if (kind === "success") {
     mark = "✓";
     title = t("破案成功", "Case solved");
-    caption = t("你猜对了全部身份。", "You matched every identity.");
+    caption = t("你猜对了全部身份。", "You matched every role.");
   } else {
     mark = "◇";
     title = t("本局结束", "Game over");
@@ -102,13 +102,15 @@ function nextVerdict() {
           "nextVerdict()",
         )
       : "");
-  const roles = kind === "success" ? T : kind === "miss" ? missedRoles : null;
+  const answer = live?.game?.answer || T;
+  const roles =
+    kind === "success" ? answer : kind === "miss" ? missedRoles : null;
   if (roles) {
     const strip = document.createElement("div");
     strip.className = "verdictRoles";
     Array.from(roles).forEach((role, n) => {
       const card = document.createElement("i");
-      card.textContent = role;
+      card.innerHTML = animal(role) + "<small>" + role + "</small>";
       card.style.setProperty("--n", n);
       strip.append(card);
     });
@@ -116,6 +118,8 @@ function nextVerdict() {
   }
   document.body.append(box);
   if (kind !== "end" && !repeatMiss) cue(kind === "miss" ? "miss" : "solve");
+  // Roles are public from here on, so the winner's call may play.
+  if (kind === "end" && w >= 0) roleCall(answer?.[w]);
   if (closing) box.querySelector("button").focus({ preventScroll: true });
   armVerdict(closing ? (kind === "miss" ? 1750 : 1500) : 2700);
 }

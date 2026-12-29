@@ -47,9 +47,8 @@ body:has(#home:not([hidden])) #badge {
   padding: 18px 0;
 }
 .roleFile .animal {
-  width: 126px;
-  height: 116px;
-  color: var(--accent);
+  width: 128px;
+  height: 128px;
 }
 #hand .myRole {
   border: none;
@@ -86,8 +85,8 @@ body:has(#home:not([hidden])) #badge {
 }
 .play #backRoom:not([hidden]),
 .play #backRoom[hidden] + #resume:not([hidden]) {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   font-weight: 700;
 }
 .play:has(> button:not([hidden]):is(#resume, #backRoom)) .row .gold {
@@ -513,24 +512,14 @@ body:has(#home:not([hidden])) #badge {
 #matrix tr:first-child th .animal {
   display: block;
   width: 20px;
-  height: 18px;
+  height: 20px;
   margin: 0 auto 1px;
-  color: var(--soft);
-}
-#matrix tr:first-child th.lit .animal,
-#matrix tr:first-child th.mineHead .animal {
-  color: var(--accent);
 }
 #dock .row button .animal {
   display: inline-block;
   margin-right: 3px;
 }
-.ticketStage {
-  --aura: #4fae90;
-}
-.ticketBody {
-  --reverse: #12302b;
-}
+
 .ticketBack .sixthMark {
   flex: none;
   opacity: 0.7;
@@ -571,8 +560,8 @@ body:has(#home:not([hidden])) #badge {
   min-height: 48px;
   font-size: 16px;
   font-weight: 700;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 #pop[data-panel="ticket"] #printroom .row {
   margin: 0;
@@ -671,7 +660,7 @@ body:has(#home:not([hidden])) #badge {
 #dispatch .animal,
 .intelFlash .animal {
   width: 18px;
-  height: 16px;
+  height: 18px;
   margin-right: 3px;
   --cut: var(--panel);
 }
@@ -684,4 +673,106 @@ body:has(#home:not([hidden])) #badge {
   #home .route {
     display: none;
   }
+}
+/* v51 • brand. Colours come from brand/tokens.css. Each role carries its own
+   accent wherever its emblem appears on the app's own surfaces. */
+.animal {
+  width: 22px;
+  height: 22px;
+}
+.animal[data-role="A"] {
+  color: var(--role-albatross);
+}
+.animal[data-role="B"] {
+  color: var(--role-bear);
+}
+.animal[data-role="C"] {
+  color: var(--role-crow);
+}
+.animal[data-role="D"] {
+  color: var(--role-deer);
+}
+.animal[data-role="E"] {
+  color: var(--role-eagle);
+}
+.animal[data-role="F"] {
+  color: var(--role-fox);
+}
+/* On a filled chip the emblem takes the chip's own text colour. */
+.gold .animal,
+.card.mine .animal,
+.homeFlip .animal,
+.drawn .animal,
+.ticketBack .animal {
+  color: inherit;
+}
+.homeFlip .animal {
+  width: 74%;
+}
+/* Ticket backs match the exported fronts, in both app themes. */
+.ticketStage {
+  --aura: var(--mine, var(--accent));
+}
+.ticketStage[data-ticket] {
+  --aura: var(--mine, var(--accent));
+}
+.ticketBody,
+.ticketSlide:nth-child(n) .ticketBody {
+  --reverse: #1b3632;
+  --letter: #efe8d4;
+}
+.ticketSlide:nth-child(2) .ticketBody {
+  --reverse: var(--mine, #f3cf8c);
+  --letter: #091917;
+}
+.ticketSlide:nth-child(3) .ticketBody {
+  --reverse: #efe8d4;
+  --letter: #112623;
+}
+.ticketBack .card,
+.ticketBack button {
+  color: var(--letter);
+  background: color-mix(in oklch, var(--letter) 12%, transparent);
+  border-color: color-mix(in oklch, var(--letter) 35%, transparent);
+}
+.ticketBack .card.mine {
+  color: var(--reverse);
+  background: var(--letter);
+}
+.sixRow {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 2px 0 12px;
+}
+.sixRow .animal {
+  width: 26px;
+  height: 26px;
+}
+.verdictRoles i {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 7px 8px 4px;
+  font-style: normal;
+}
+.verdictRoles i .animal {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+.verdictRoles i small {
+  font: 600 11px system-ui;
+  color: inherit;
+  opacity: 0.7;
+}
+/* Controls need a border that can be seen. Hairlines keep the quieter edge. */
+input:not([type="checkbox"]),
+#roomForm input:not([type="checkbox"]),
+select,
+:is(#fill, #timed, .feedback input) {
+  border-color: var(--line);
+}
+button:disabled {
+  border-color: var(--line);
 }

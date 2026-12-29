@@ -2,42 +2,13 @@
   box-sizing: border-box;
 }
 :root {
-  --bg: #0b211e;
-  --panel: #183530;
-  --ink: #f9f1db;
-  --soft: #afc4b9;
-  --accent: #efc581;
-  --edge: #406058;
+  /* Colours come from brand/tokens.css. */
   --radius: 14px;
   --face: Georgia, serif;
-  --good: #8fe4b8;
-  --bad: #dc9482;
   color-scheme: dark;
 }
-:root[data-theme="swiss"] {
-  --bg: #f4f2eb;
-  --panel: #e8e6dd;
-  --ink: #161817;
-  --soft: #565b56;
-  --accent: #bc390d;
-  --edge: #b9bab4;
-  --radius: 4px;
-  --face: Arial, sans-serif;
-  --good: #007053;
-  --bad: #974630;
+:root[data-theme="light"] {
   color-scheme: light;
-}
-:root[data-theme="noir"] {
-  --bg: #111621;
-  --panel: #212c40;
-  --ink: #e5edff;
-  --soft: #a7b5cf;
-  --accent: #ff8676;
-  --edge: #465573;
-  --radius: 3px;
-  --face: monospace;
-  --good: #93dabf;
-  --bad: #ed988a;
 }
 body {
   background: var(--bg);
@@ -83,8 +54,8 @@ h3 {
 }
 .gold,
 .on {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   border-color: transparent;
   font-weight: 650;
 }
@@ -182,7 +153,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #030709a6;
+  background: color-mix(in oklch, var(--green-950) 65%, transparent);
 }
 dialog[open],
 .dock {
@@ -323,8 +294,8 @@ td.n {
 }
 @keyframes light {
   from {
-    background: var(--accent);
-    color: var(--bg);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 }
 @media (min-width: 500px) {
@@ -562,8 +533,8 @@ td.n {
 }
 #reveal {
   width: 100%;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 #board section:has(#reveal) {
   margin-top: 26dvh;
@@ -924,37 +895,15 @@ button:focus-visible,
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-:root[data-theme="casino"] .award {
-  background: linear-gradient(120deg, #233e34, var(--panel));
-  box-shadow: inset 0 0 0 1px #efc58145;
+.award {
+  background: linear-gradient(120deg, var(--edge), var(--panel));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--accent) 27%, transparent);
 }
-:root[data-theme="casino"] .gold {
+.gold {
   box-shadow:
-    inset 0 1px #fff6,
-    inset 0 -2px #98601e40;
-}
-:root[data-theme="swiss"] .award {
-  border-left: 4px solid var(--accent);
-  border-radius: 0;
-}
-:root[data-theme="swiss"] .finish h2 {
-  font-weight: 800;
-  letter-spacing: -0.025em;
-}
-:root[data-theme="swiss"] .track {
-  border-radius: 0;
-  height: 4px;
-}
-:root[data-theme="noir"] .award {
-  border: 1px solid var(--edge);
-  border-top-color: var(--accent);
-}
-:root[data-theme="noir"]
-  :is(.movement, .gain, .placing[data-from] strong, .status strong) {
-  font-family: ui-monospace, monospace;
-}
-:root[data-theme="noir"] .seat {
-  border-bottom-style: dashed;
+    inset 0 1px color-mix(in oklch, white 22%, transparent),
+    inset 0 -2px color-mix(in oklch, black 20%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes settle {
@@ -1175,14 +1124,6 @@ html[lang="en"] #dock .row {
     "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "STSong",
     "Noto Serif CJK SC", serif;
 }
-:root[data-theme="swiss"] {
-  --face:
-    "Helvetica Neue", "Arial", "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-:root[data-theme="noir"] {
-  --face:
-    "SFMono-Regular", Consolas, "Courier New", "Kaiti SC", "KaiTi", monospace;
-}
 body,
 #matrix th button,
 #matrix th button small,
@@ -1214,7 +1155,7 @@ html[lang="zh-CN"] #home .pitch {
   line-height: 1.55;
   letter-spacing: 0;
 }
-:is(#fill,#timed, .feedback input) {
+:is(#fill, #timed, .feedback input) {
   appearance: none;
   position: relative;
   width: 46px;
@@ -1228,10 +1169,10 @@ html[lang="zh-CN"] #home .pitch {
   min-height: 0;
   padding: 0;
 }
-:is(#fill,#timed, .feedback input):checked {
-  background: var(--accent);
+:is(#fill, #timed, .feedback input):checked {
+  background: var(--primary);
 }
-:is(#fill,#timed, .feedback input):before {
+:is(#fill, #timed, .feedback input):before {
   content: "";
   position: absolute;
   top: 3px;
@@ -1241,16 +1182,16 @@ html[lang="zh-CN"] #home .pitch {
   border-radius: 50%;
   background: var(--ink);
 }
-:is(#fill,#timed, .feedback input):checked:before {
+:is(#fill, #timed, .feedback input):checked:before {
   transform: translateX(18px);
   background: var(--bg);
 }
-:is(#fill,#timed, .feedback input):focus-visible {
+:is(#fill, #timed, .feedback input):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(#fill,#timed, .feedback input):before {
+  :is(#fill, #timed, .feedback input):before {
     transition: transform 160ms ease-out;
   }
   #dock.turn.justArrived {
@@ -1312,8 +1253,8 @@ html[lang="zh-CN"] #home .pitch {
   background: transparent;
 }
 .prefs .row button.on {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .prefs .skins button {
   font-size: 13px;

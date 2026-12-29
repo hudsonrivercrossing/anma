@@ -1,0 +1,164 @@
+# 暗码 · Brand identity
+
+Draft 1, from the brand interview on 2026-12-28. Sections marked **Open** are not decided yet.
+
+## 1. Core idea
+
+暗码 is a party game for friends wearing a spy costume. It sits in the family of Avalon, but a round is shorter and lighter.
+
+- **Who plays:** friends who already know each other. Five seats, with bots filling any that are empty.
+- **Where:** anywhere a group has ten spare minutes. A subway ride, a restaurant queue, a home party, a late-night group chat.
+- **The feeling:** the contrast between "I'm so good at this" and "you lied to me", loud enough that someone says "one more round".
+
+The deduction grid is how players get to that feeling. The grid is the mechanism, and the feeling is what the brand sells.
+
+## 2. Name and wording
+
+- **Current names:** 暗码, ANMA, and the subtitle 第六个名字 / The Sixth Name. They stay as they are for now.
+- **Open:** the final name is a phase 3 research task, covering availability and trademarks.
+- **Rule that follows:** nothing in the identity may depend on the letters of the name. The emblems, colours, cards and voice must survive a rename.
+- **How friends say it:** "来一局暗码". On share cards, "上车" may be used as a second invitation.
+
+### One word for the hidden thing
+
+Players hide a **身份 / role**. Use that word wherever a player reads an instruction or presses a button.
+
+| Word | Status |
+|---|---|
+| 身份 / role | the only word in controls, rules and results |
+| 档案 / file | costume only, on cards |
+| 代号, 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role |
+
+## 3. World
+
+The spy story is costume. It adds flavour and never replaces a plain instruction.
+
+> 午夜零点零五分，列车驶离站台。五名特工登上列车，却有六份身份档案。有人交换秘密，有人故意撒谎。在列车到站前，认出每个人的真实身份。
+
+Buttons stay literal: 创建房间, 加入房间, 查验, 密谈, 破案.
+
+The train is background and wording only. It is not a logo, and the brand does not rely on the ticket shape.
+
+## 4. Voice
+
+Two registers, with a firm line between them.
+
+| Register | Used for | Style |
+|---|---|---|
+| Plain | anything a player must act on, plus errors | literal, short, no jokes |
+| Brand | anything read after acting: results, cards, waiting room, invitations | deadpan |
+
+Rules for the brand voice:
+
+- **Deadpan.** A narrator who reports betrayal as calmly as a timetable. The humour comes from understatement.
+- **No exclamation marks, no congratulations, no explaining the joke.**
+- **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
+- **Tease, never mock.** Lines as sharp as "你相信了三个人，三个人都骗了你" are fine. Losing should read as a story worth telling.
+- **Two voices to write for:** the bragger and the betrayed.
+- **Same personality in Chinese and English.**
+
+Tone references:
+
+- 《让子弹飞》 for people lying to each other politely across a table.
+- 《甲方乙方》 for warm, straight-faced pretending. Take the role-play and leave the dialect banter.
+- *The Grand Budapest Hotel* for the calm, formal narrator.
+- 王小波's essays for Chinese deadpan that stays clear of internet slang.
+
+## 5. The six
+
+The animals are the face of the game. All six are spies, and each deceives in a different way.
+
+| Letter | Animal | Kind of spy | Their trick |
+|---|---|---|---|
+| A | 信天翁 Albatross | The courier | crosses every border and leaves no trace |
+| B | 黑熊 Bear | The sleeper | does nothing until it matters |
+| C | 乌鸦 Crow | The informant | collects what others drop |
+| D | 白鹿 Deer | The innocent face | nobody suspects it |
+| E | 苍鹰 Eagle | The watcher | sees the whole table from above |
+| F | 赤狐 Fox | The con artist | tells you a lie you want to believe |
+
+- There are six roles. Five are held and one is unclaimed. There is no seventh.
+- The letters are the English initials. They are secondary, because the link is lost on Chinese readers. The emblem identifies the role.
+
+### Emblems
+
+Each animal is an emblem, closer to a seal, a stamp or a tattoo than to an illustrated character.
+
+- **One fixed mark each.** No expressions, poses or clothing.
+- **No frame.** Free-standing silhouettes.
+- **Solid shapes with cut-outs.** One colour plus negative space.
+- **One family.** Shared grid, weight and corner style.
+- **Told apart at a glance.** Each is built around one feature no other has.
+
+| Animal | View | The identifying feature |
+|---|---|---|
+| Fox | head, front | tall pointed ears and a narrow snout |
+| Bear | head, front | round head with round ears |
+| Deer | head, front | antlers |
+| Eagle | head, front | no ears, heavy brow, hooked beak down the centre |
+| Crow | whole bird, side, perched | straight heavy beak, body and tail |
+| Albatross | whole bird, in flight | full wingspan |
+
+Size rules:
+
+- Design at 20 pixels first. The six must be distinguishable there by silhouette alone.
+- Each emblem has two cuts from the same skeleton: a simplified one for small sizes and a fuller one for cards.
+- Shape must work without colour, for colour-blind players and single-colour uses.
+
+Originality:
+
+- Every emblem is drawn from scratch. None is traced or adapted from a reference.
+- **Open:** a similarity check against existing animal logos, in phase 3 with the name search.
+
+Look references, for direction only: Charley Harper, Hanafuda cards, *Root*, *Fantastic Mr. Fox*, Oink Games boxes.
+
+### Sound
+
+Each animal has a short stylised call, under half a second, generated in code like the game's existing tones.
+
+- A role sound plays only when roles are already public: the final reveal and the results cards. It never plays while a role is secret.
+- No third-party recordings.
+- Sound stays off by default.
+
+## 6. The mark
+
+The game's own mark is the sixth card: five cards fanned out behind one that stays face down. It is the rule of the game drawn as a picture, and it does not depend on the name.
+
+The animals lead on every surface. The mark signs off: icon, favicon, card footer, loading.
+
+## 7. Colour
+
+- **One base for everything:** deep green, cream and champagne gold, built as a tonal scale with contrast checked.
+- **One accent colour per animal.** A card's colour comes from whose card it is.
+- **Two themes, both from the same palette:** dark (the current Midnight Casino look) and light. Swiss and Noir are retired.
+- **Values:** `brand/tokens.css`, generated by `brand/build-colour.mjs`. Preview in `brand/colour.html`.
+- **Ramps:** green (hue 182), cream (hue 90) and gold (hue 82), eleven steps each on one hue.
+- **Accents:** albatross sky blue, bear stone, crow violet, deer green, eagle gold, fox red-orange. Each has one tone for dark surfaces and one for light.
+- **Contrast:** body text meets 7:1 and every other text or emblem pair meets 4.5:1, in both themes.
+- **Open:** the values are a first draft and have not been reviewed on real phones or applied to the game.
+
+## 8. Motion
+
+A quiet table with an occasional dramatic reveal. Frequent actions get short feedback, and only the final reveal is allowed to be long. Timing values live in the stylesheet as named tokens.
+
+## 9. Where the brand shows up
+
+In priority order:
+
+1. Share cards
+2. Link preview in chat apps
+3. Home screen
+4. App icon
+5. Store listing
+6. Physical card deck
+
+## 10. Work this creates
+
+- Redraw the six emblems on one grid, at both sizes.
+- Build the colour scale and choose the six accents.
+- Rebuild the share cards on the base palette with per-animal accents.
+- Replace Swiss and Noir with one light theme.
+- Unify the wording to 身份 / role.
+- Write the results, waiting-room and invitation copy in the brand voice.
+- Add the six role sounds at the reveal.
+- Retire or hide the seven-role mode and its seventh animal.

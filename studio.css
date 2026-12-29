@@ -271,8 +271,8 @@
   color: var(--accent);
 }
 #printroom > .nativeShare {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   width: 100%;
   margin: 8px 0;
 }
@@ -610,8 +610,8 @@
   background: var(--panel);
 }
 .ticketBack .card.mine {
-  color: var(--bg);
-  background: var(--accent);
+  color: var(--on-primary);
+  background: var(--primary);
 }
 .ticketIndex button {
   position: relative;

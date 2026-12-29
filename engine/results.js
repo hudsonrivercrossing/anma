@@ -134,7 +134,7 @@ function rankMatch(players, winner, n, initial) {
       "老好人",
       `${m.talks} 次密谈，你始终选择合作。`,
     );
-    title(m.mask === true, "千面人", "你选择了盲换，把旧身份放回暗牌区。");
+    title(m.mask === true, "千面人", "你选择了盲换，旧身份从此无人认领。");
     title(m.mask === false, "虚晃一枪", "你拿到了面具，最后保留了身份。");
     title(
       m.checks >= 3 && !m.invites,

@@ -61,7 +61,7 @@ test("the score ticket names one thing the player did", () => {
   };
   assert.match(line({ left: 1 }, base)[0], /列车已经到站/);
   assert.match(line({ left: 6 }, { ...base, fox: 2 })[1], /2 betrayals/);
-  assert.match(line({ left: 6 }, { ...base, leaks: 1 })[1], /caught a name/);
+  assert.match(line({ left: 6 }, { ...base, leaks: 1 })[1], /caught a role/);
   assert.match(
     line({ win: true, left: 1 }, { ...base, checks: 1, talks: 3 })[1],
     /^1 check, 3 whispers/,
@@ -108,6 +108,19 @@ test("the story leads with the most dramatic thing that happened", () => {
   assert.equal(pick(0, { offByOne: true })[0], "末班车·才发现写错了一个。");
   assert.equal(pick(0)[0], "抢答·才发现自己并不确定。");
   // Another seat's miss is not this player's story. Two leaks in one round are.
-  assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个名字。");
+  assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个身份。");
   assert.equal(pick(1, { oneLeft: true })[1], "到站铃·到站铃先响了。");
+});
+
+test("a player's own title is told in the brand voice in both languages", () => {
+  const rows = run(
+    `"赌神 神探 一步之遥 老狐狸 信任派 天选之人 外交家 双面间谍 神枪手 屡败屡战 绝不信任 老好人 千面人 虚晃一枪 独行侠 迷雾之中 情报员 调查员 观察者".split(" ").map((title) => ownLine({ title, line: "数字 3 和 2" }))`,
+  );
+  assert.equal(rows.length, 19);
+  for (const [zh, en] of rows) {
+    assert.doesNotMatch(zh + en, /[!！]|恭喜|undefined/);
+    assert.doesNotMatch(en, /[一-龥]/);
+  }
+  // An unknown title falls back to the rules' own sentence.
+  assert.equal(run(`ownLine({ title: "新头衔", line: "原句" })`)[0], "原句");
 });

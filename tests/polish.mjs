@@ -31,7 +31,8 @@ try {
           await p.goto(url);
           await p.evaluate(
             ([t, lang]) => {
-              theme(t);
+              // Two themes over three widths and two languages covers both.
+              theme((t + (lang === "en")) % 2);
               if (en !== (lang === "en")) switchLang();
             },
             [t, lang],
@@ -70,7 +71,7 @@ try {
                   for (const tall of [false, true]) {
                     c.height = tall ? 1920 : 1350;
                     boxes = [];
-                    drawTicket(c, { role, title }, tall, 0);
+                    drawTicket(c, { role, title }, tall);
                     if (
                       boxes.length !== 3 ||
                       boxes.some(

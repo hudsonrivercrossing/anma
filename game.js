@@ -68,8 +68,9 @@ function cards(a, end = false) {
     "</div>"
   );
 }
-const themes = ["casino", "swiss", "noir"],
-  titles = ["午夜牌桌", "瑞士极简", "谍影档案"];
+// Two themes from one palette. Older saved choices fall back to dark.
+const themes = ["dark", "light"],
+  titles = ["深色", "浅色"];
 
 function read(k) {
   try {
@@ -84,8 +85,11 @@ function write(k, x) {
   } catch {}
 }
 function theme(n) {
-  if (n < 0) n = 0;
+  if (!themes[n]) n = 0;
   document.documentElement.dataset.theme = themes[n];
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", palette[themes[n]].bg);
   write("theme", themes[n]);
   document.querySelectorAll(".skins button").forEach((button, j) => {
     button.classList.toggle("on", j === n);
@@ -489,7 +493,7 @@ function drawGrid() {
       .join("") +
     "</table>" +
     (hidden && aux
-      ? '<div class="reserve">隐藏牌候选　<b>' +
+      ? '<div class="reserve">无人认领的身份　<b>' +
         letters.filter((x) => p.k.some((s) => !s.includes(x))).join(" · ") +
         "</b></div>"
       : "") +
@@ -600,7 +604,7 @@ function maskCard() {
 function maskPrompt(keep, swap) {
   return (
     maskCard() +
-    "<b>面具 · 现在换身份吗？</b><p>盲换会和暗牌交换身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    "<b>面具 · 现在换身份吗？</b><p>盲换会换成无人认领的那个身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }
@@ -778,6 +782,7 @@ theme(
     new URLSearchParams(location.search).get("theme") || read("theme"),
   ),
 );
+$("sixRow").innerHTML = [..."ABCDEF"].map((x) => animal(x)).join("");
 $("resume").hidden = !read("state");
 try {
   if (!sessionStorage.getItem("anma-fan") && !location.search) {

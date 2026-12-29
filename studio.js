@@ -34,9 +34,7 @@ function boardDemo() {
   if (studio === "card") {
     $("sandbox").innerHTML =
       "<p>" +
-      (en
-        ? "Sample · Six roles, three editions"
-        : "样张 · 六种身份，三种版本") +
+      (en ? "Sample · Six roles" : "样张 · 六种身份") +
       "</p>" +
       B(en ? "Preview cards" : "预览分享卡", "openDossier(true,true)", "gold");
     openDossier(true, true);
@@ -190,7 +188,7 @@ function runScene(j) {
     ["里奥抽到了面具", "Leo drew the Mask"],
     ["真相已锁定", "Solution found"],
     ["背叛 · 合作", "Betray · Share"],
-    ["身份已泄露", "Identity leaked"],
+    ["身份已泄露", "Role leaked"],
   ][j][+en];
   $("stageDemo").innerHTML =
     '<div class="bar"><small>' +

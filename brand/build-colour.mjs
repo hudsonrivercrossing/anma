@@ -1,0 +1,363 @@
+import fs from "node:fs";
+// ---- OKLCH <-> sRGB
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const gam = (c) =>
+  c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+function toRGB([L, C, H]) {
+  const a = C * Math.cos((H * Math.PI) / 180),
+    b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+    s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+function fromHex(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) =>
+    lin(parseInt(hex.slice(i, i + 2), 16) / 255),
+  );
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
+    m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
+    s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [
+    L,
+    Math.hypot(A, B),
+    (Math.atan2(B, A) * 180) / Math.PI + (B < 0 ? 360 : 0),
+  ];
+}
+const inGamut = (c) => toRGB(c).every((v) => v >= -0.0005 && v <= 1.0005);
+function ceiling(L, H) {
+  let lo = 0,
+    hi = 0.4;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    inGamut([L, mid, H]) ? (lo = mid) : (hi = mid);
+  }
+  return lo;
+}
+const hex = (c) =>
+  "#" +
+  toRGB(c)
+    .map((v) =>
+      Math.round(255 * gam(Math.min(1, Math.max(0, v))))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+const css = ([L, C, H]) =>
+  `oklch(${+L.toFixed(3)} ${+C.toFixed(3)} ${+H.toFixed(1)})`;
+// ---- contrast
+const Yw = (c) => {
+  const [r, g, b] = toRGB(c).map((v) => Math.min(1, Math.max(0, v)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const wcag = (a, b) => {
+  const [x, y] = [Yw(a), Yw(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+function apca(txt, bg) {
+  const Y = (c) => {
+    const [r, g, b] = toRGB(c).map(
+      (v) => gam(Math.min(1, Math.max(0, v))) ** 2.4,
+    );
+    let y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+    return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
+  };
+  const t = Y(txt),
+    g = Y(bg);
+  if (g > t) {
+    const s = (g ** 0.56 - t ** 0.57) * 1.14;
+    return s < 0.1 ? 0 : (s - 0.027) * 100;
+  }
+  const s = (g ** 0.65 - t ** 0.62) * 1.14;
+  return s > -0.1 ? 0 : (s + 0.027) * 100;
+}
+// ---- existing brand values, measured
+const old = { green: "#0f2925", cream: "#f3e6c4", gold: "#edc67e" };
+const measured = Object.fromEntries(
+  Object.entries(old).map(([k, v]) => [k, fromHex(v)]),
+);
+// ---- base ramps: one hue each, chroma as a fraction of the sRGB ceiling
+const steps = {
+  50: 0.97,
+  100: 0.93,
+  200: 0.87,
+  300: 0.78,
+  400: 0.68,
+  500: 0.58,
+  600: 0.48,
+  700: 0.39,
+  800: 0.31,
+  900: 0.25,
+  950: 0.2,
+};
+const ramp = (H, frac) =>
+  Object.fromEntries(
+    Object.entries(steps).map(([k, L]) => [k, [L, ceiling(L, H) * frac, H]]),
+  );
+const H = {
+  green: +measured.green[2].toFixed(0),
+  cream: +measured.cream[2].toFixed(0),
+  gold: +measured.gold[2].toFixed(0),
+};
+// sage is the green hue at low chroma, for secondary text that should not glow.
+H.sage = H.green;
+const ramps = {
+  green: ramp(H.green, 0.6),
+  sage: ramp(H.green, 0.24),
+  cream: ramp(H.cream, 0.3),
+  gold: ramp(H.gold, 0.72),
+};
+// ---- six accents: one hue each, two tones (for dark and for light surfaces)
+// [name, hue, chroma share on dark, lightness on light, chroma share on light].
+// On light surfaces bear, deer and eagle get their own lightness and chroma so
+// the three earth tones stay apart.
+const animals = {
+  A: ["albatross", 228, 0.6, 0.44, 0.6],
+  B: ["bear", 55, 0.22, 0.38, 0.5],
+  C: ["crow", 285, 0.6, 0.44, 0.6],
+  D: ["deer", 160, 0.6, 0.46, 0.95],
+  E: ["eagle", 92, 0.8, 0.47, 1],
+  F: ["fox", 33, 0.8, 0.46, 0.85],
+};
+const tone = { dark: 0.77 };
+const accents = Object.fromEntries(
+  Object.entries(animals).map(([k, [n, h, f, lL, lf]]) => [
+    k,
+    {
+      name: n,
+      dark: [tone.dark, ceiling(tone.dark, h) * f, h],
+      light: [lL, ceiling(lL, h) * lf, h],
+    },
+  ]),
+);
+// ---- roles
+const g = ramps.green,
+  c = ramps.cream,
+  o = ramps.gold,
+  sg = ramps.sage;
+const at = (L, H, f) => [L, ceiling(L, H) * f, H];
+const themes = {
+  dark: {
+    bg: g[900],
+    panel: g[800],
+    edge: g[700],
+    ink: c[100],
+    soft: sg[300],
+    accent: o[200],
+    "on-accent": g[900],
+    line: g[500],
+    primary: o[200],
+    "on-primary": g[900],
+    good: at(0.85, 160, 0.6),
+    bad: at(0.76, 35, 0.6),
+  },
+  light: {
+    bg: c[100],
+    panel: c[200],
+    edge: c[300],
+    ink: g[900],
+    soft: g[700],
+    accent: o[600],
+    "on-accent": c[50],
+    line: c[600],
+    primary: g[800],
+    "on-primary": c[50],
+    good: at(0.42, 160, 0.9),
+    bad: at(0.44, 35, 0.9),
+  },
+};
+// ---- checks
+const rows = [];
+const check = (theme, what, fg, bg, need, kind) => {
+  const w = wcag(fg, bg),
+    a = Math.abs(apca(fg, bg));
+  rows.push({
+    theme,
+    what,
+    wcag: +w.toFixed(2),
+    apca: +a.toFixed(0),
+    need,
+    kind,
+    ok: w >= need,
+  });
+};
+for (const [name, t] of Object.entries(themes)) {
+  check(name, "ink on bg", t.ink, t.bg, 7, "body text");
+  check(name, "ink on panel", t.ink, t.panel, 7, "body text");
+  check(name, "soft on bg", t.soft, t.bg, 4.5, "secondary text");
+  check(name, "soft on panel", t.soft, t.panel, 4.5, "secondary text");
+  check(name, "accent on bg", t.accent, t.bg, 4.5, "text and icons");
+  check(
+    name,
+    "on-accent on accent",
+    t["on-accent"],
+    t.accent,
+    4.5,
+    "button label",
+  );
+  check(name, "edge on bg", t.edge, t.bg, 1.15, "hairline, decorative");
+  check(name, "line on bg", t.line, t.bg, 3, "control border");
+  check(name, "line on panel", t.line, t.panel, 3, "control border");
+  check(
+    name,
+    "on-primary on primary",
+    t["on-primary"],
+    t.primary,
+    7,
+    "main button label",
+  );
+  check(name, "primary on bg", t.primary, t.bg, 3, "main button fill");
+  check(name, "good on bg", t.good, t.bg, 4.5, "status text");
+  check(name, "good on panel", t.good, t.panel, 4.5, "status text");
+  check(name, "bad on bg", t.bad, t.bg, 4.5, "status text");
+  check(name, "bad on panel", t.bad, t.panel, 4.5, "status text");
+  for (const [k, a] of Object.entries(accents)) {
+    check(
+      name,
+      k + " " + a.name + " on bg",
+      a[name],
+      t.bg,
+      4.5,
+      "emblem and text",
+    );
+    check(
+      name,
+      k + " " + a.name + " on panel",
+      a[name],
+      t.panel,
+      4.5,
+      "emblem and text",
+    );
+  }
+}
+// accents must also be told apart from each other: OKLab distance
+const lab = ([L, C, h]) => [
+  L,
+  C * Math.cos((h * Math.PI) / 180),
+  C * Math.sin((h * Math.PI) / 180),
+];
+const pairs = [];
+for (const th of ["dark", "light"]) {
+  const ks = Object.keys(accents);
+  for (let i = 0; i < 6; i++)
+    for (let j = i + 1; j < 6; j++) {
+      const p = lab(accents[ks[i]][th]),
+        q = lab(accents[ks[j]][th]);
+      pairs.push({
+        th,
+        pair: ks[i] + ks[j],
+        d: +Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]).toFixed(3),
+      });
+    }
+}
+// ---- outputs
+let out = `/* 暗码 brand colour tokens. Generated by the colour script; do not hand-edit values.\n   Every ramp keeps one hue. Chroma is a fixed share of the sRGB ceiling at each step. */\n:root {\n`;
+for (const [n, r] of Object.entries(ramps)) {
+  out += `  /* ${n}, hue ${H[n]} */\n`;
+  for (const [k, v] of Object.entries(r)) out += `  --${n}-${k}: ${css(v)};\n`;
+}
+const role = (t) =>
+  Object.entries(themes[t])
+    .map(([k, v]) => {
+      const hit = Object.entries(ramps).flatMap(([n, r]) =>
+        Object.entries(r)
+          .filter(([, x]) => x === v)
+          .map(([s]) => `var(--${n}-${s})`),
+      )[0];
+      return `  --${k}: ${hit || css(v)};\n`;
+    })
+    .join("");
+const acc = (t) =>
+  Object.entries(accents)
+    .map(([k, a]) => `  --role-${a.name}: ${css(a[t])};\n`)
+    .join("");
+out += `\n  /* Dark theme (default) */\n${role("dark")}${acc("dark")}}\n[data-theme="light"] {\n${role("light")}${acc("light")}}\n`;
+const here = import.meta.dirname;
+fs.writeFileSync(here + "/tokens.css", out);
+// Canvas exports and meta tags need plain hex. Same values, same source.
+const flat = (t) => ({
+  ...Object.fromEntries(Object.entries(themes[t]).map(([k, v]) => [k, hex(v)])),
+  roles: Object.fromEntries(
+    Object.entries(accents).map(([k, a]) => [k, hex(a[t])]),
+  ),
+});
+fs.writeFileSync(
+  here + "/palette.js",
+  "// Generated by build-colour.mjs. Do not hand-edit.\nconst palette = " +
+    JSON.stringify(
+      {
+        dark: flat("dark"),
+        light: flat("light"),
+        deep: hex(g[950]),
+        cream: hex(c[50]),
+      },
+      null,
+      2,
+    ) +
+    ";\n",
+);
+fs.writeFileSync(
+  "/dev/null",
+  JSON.stringify(
+    {
+      measured,
+      H,
+      ramps: Object.fromEntries(
+        Object.entries(ramps).map(([n, r]) => [
+          n,
+          Object.fromEntries(
+            Object.entries(r).map(([k, v]) => [k, [css(v), hex(v)]]),
+          ),
+        ]),
+      ),
+      accents: Object.fromEntries(
+        Object.entries(accents).map(([k, a]) => [
+          k,
+          {
+            name: a.name,
+            dark: [css(a.dark), hex(a.dark)],
+            light: [css(a.light), hex(a.light)],
+          },
+        ]),
+      ),
+      rows,
+      pairs,
+    },
+    null,
+    1,
+  ),
+);
+console.log(
+  "measured",
+  Object.entries(measured)
+    .map(([k, v]) => k + " " + css(v))
+    .join(" | "),
+);
+console.log(rows.filter((r) => !r.ok).length, "failing of", rows.length);
+for (const r of rows)
+  console.log(
+    r.ok ? "ok  " : "FAIL",
+    r.theme.padEnd(5),
+    r.what.padEnd(26),
+    String(r.wcag).padStart(5),
+    "Lc",
+    String(r.apca).padStart(3),
+    "need",
+    r.need,
+    r.kind,
+  );
+console.log(
+  "closest accent pairs",
+  pairs
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 4)
+    .map((p) => p.th + " " + p.pair + " " + p.d)
+    .join(", "),
+);

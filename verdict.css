@@ -190,8 +190,8 @@
   border-radius: 6px;
   backface-visibility: hidden;
   font: 24px var(--face);
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   border: 1px solid var(--accent);
 }
 .flipMask i:first-child {
