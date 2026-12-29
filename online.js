@@ -272,32 +272,40 @@ async function copyLink() {
     );
   }
 }
+// One roster row for the first room, the waiting room and the room sheet.
 function people() {
+  const t = pairText;
   return seats
-    .map(
-      (j) =>
-        "<div class=seat><b>" +
-        name(j) +
-        "</b><span>" +
-        (j < H
-          ? nick(j) +
-            (v === j ? " · 你" : "") +
-            (j === live.host ? " · 房主" : "")
-          : live.fill
-            ? tag(j) + " · Bot"
-            : "空位") +
-        "</span><small>" +
-        (j < H
-          ? live.players[j].online
-            ? "在线"
-            : live.players[j].out
-              ? "托管"
-              : !live.game
-                ? "<span data-away=" + j + ">" + offlineLabel(j) + "</span>"
-                : "离线"
-          : "") +
-        "</small></div>",
-    )
+    .map((j) => {
+      if (j >= H)
+        return (
+          '<div class="bar seat vacant"><strong><i class=seatMark aria-hidden=true>·</i>' +
+          (live.fill ? t("电脑", "Bot") : t("空位", "Open seat")) +
+          "</strong><span></span></div>"
+        );
+      const p = live.players[j];
+      return (
+        '<div class="bar seat" data-ready="' +
+        !!p.online +
+        '"><strong><i class=seatMark aria-hidden=true translate=no>' +
+        escapeText(Array.from(person(j))[0].toUpperCase()) +
+        "</i>" +
+        tag(j) +
+        " <small>" +
+        (v === j ? t("· 你", "· You") : "") +
+        " " +
+        (j === live.host ? t("· 房主", "· Host") : "") +
+        "</small></strong><span>" +
+        (p.online
+          ? t("在线", "Online")
+          : p.out
+            ? t("托管", "Auto")
+            : !live.game
+              ? "<span data-away=" + j + ">" + offlineLabel(j) + "</span>"
+              : t("离线", "Offline")) +
+        "</span></div>"
+      );
+    })
     .join("");
 }
 function offlineLabel(j) {
@@ -363,7 +371,14 @@ function startLabel({ left, invite }) {
     ? pairText("等待另外 " + left + " 人", "Waiting for " + left + " more")
     : invite
       ? pairText("邀请补位", "Invite players")
-      : pairText("开始下一局", "Start next game");
+      : live.fill && roomState().roster.length < 5
+        ? pairText(
+            "开始下一局 · " + (5 - roomState().roster.length) + " 位电脑",
+            "Start with " +
+              (5 - roomState().roster.length) +
+              (roomState().roster.length === 4 ? " bot" : " bots"),
+          )
+        : pairText("开始下一局", "Start next game");
 }
 let readyPulse = false;
 function readyUp(btn) {
@@ -449,7 +464,7 @@ function guestRoom() {
    .map((j, k) => {
      const p = live.players[j],
        fresh = ok(j) && (before[k] === "false" || (arrived && j === v));
-     return `<div class="bar seat ${fresh ? "justReady" : ""}" data-ready="${ok(j)}"><strong><i class=seatMark aria-hidden=true translate=no>${escapeText(Array.from(person(j))[0].toUpperCase())}</i>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j && host ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("还在看上一局", "Still reading the last game")}</span></div>`;
+     return `<div class="bar seat ${fresh ? "justReady" : ""}" data-ready="${ok(j)}"><strong><i class=seatMark aria-hidden=true translate=no>${escapeText(Array.from(person(j))[0].toUpperCase())}</i>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j && host ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("未准备", "Not ready")}</span></div>`;
    })
    .join("")}
  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
@@ -499,17 +514,19 @@ function lobby() {
     "</div>" +
     people() +
     "<div class=dock><small>" +
-    (H === 5
-      ? "席位已满"
-      : live.fill
-        ? "开局补齐 " + (5 - H) + " 个 Bot"
-        : "需要 5 人全部在线") +
-    " · " +
+    // The start button already says how many bots sit in.
+    (H === 5 ? "席位已满 · " : live.fill ? "" : "需要 5 人全部在线 · ") +
     (live.timed ? "自动托管已开" : "自动托管已关") +
     "</small>" +
     (v === live.host
       ? B(
-          "开始游戏",
+          // Say how many bots will sit in, so nobody starts before friends arrive.
+          live.fill && H < 5
+            ? pairText(
+                "开始游戏 · " + (5 - H) + " 位电脑",
+                "Start with " + (5 - H) + (H === 4 ? " bot" : " bots"),
+              )
+            : pairText("开始游戏", "Start game"),
           "sendMove('start')",
           "gold",
           !live.fill && (H < 5 || live.players.some((p) => !p.online)),
@@ -942,6 +959,11 @@ function updateTimer() {
 setInterval(updateTimer, 1000);
 const roomId = new URLSearchParams(location.search).get("room")?.toUpperCase();
 $("backRoom").hidden = !read("last") || !read("token." + read("last"));
+if (!$("backRoom").hidden)
+  $("backRoom").innerHTML = pairText(
+    "重连房间 " + escapeText(read("last")),
+    "Rejoin room " + escapeText(read("last")),
+  );
 if (validCode(roomId || "")) {
   let token = read("token." + roomId);
   if (token) connect({ id: roomId, token, resume: true });

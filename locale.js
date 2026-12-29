@@ -442,7 +442,7 @@ function english(s) {
     )
     .replace(/从 (\d+) 种可能中猜中/g, "Correct guess from $1 possibilities")
     .replace(
-      /剩 (\d+) 种可能/g,
+      /(?<!还)剩 (\d+) 种可能/g,
       (_, n) => n + (n === "1" ? " possibility" : " possibilities"),
     )
     .replace(

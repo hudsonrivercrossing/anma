@@ -277,6 +277,19 @@ function revealChanges(p, prior, state, delta) {
   const justMasked = mask && !prior.masked;
   if (justMasked)
     messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
+  // Say how much of the player's own notebook the Mask just put in doubt.
+  const doubted = justMasked
+    ? (p.history || []).filter((f) => f[0] === mask.a).length
+    : 0;
+  if (doubted)
+    messages.push(
+      pairText(
+        doubted + " 条旧线索需要重新确认",
+        doubted +
+          (doubted === 1 ? " earlier clue needs" : " earlier clues need") +
+          " rechecking",
+      ),
+    );
   for (const line of delta) {
     const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
     if (m) {

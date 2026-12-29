@@ -116,7 +116,7 @@ async function play(n, d) {
   await learner.locator(".lesson1").waitFor();
   await host
     .locator("#board .dock")
-    .getByText("开始游戏", { exact: true })
+    .getByText(/^开始游戏/)
     .click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
   await learner.locator("#pop").waitFor({ state: "hidden" });

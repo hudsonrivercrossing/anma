@@ -255,7 +255,7 @@ function resultTab(n) {
                 a,
               ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
- <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p></details>`,
+ <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p>${scoreParts(a, rows)}</details>`,
             )
             .join("");
   if (n === 1) revealScores();
@@ -347,6 +347,37 @@ function ownLine(a) {
     ],
   };
   return copy[a.title] || [a.line, english(a.line)];
+}
+// How a human's points for this game add up, shown inside the opened row.
+function scoreParts(a, rows) {
+  if (a.bot || H < 2) return "";
+  const t = pairText;
+  if (a.assisted)
+    return (
+      "<small class=scoreParts>" +
+      t(
+        "托管超过半局，本局不计分。",
+        "Auto-played for over half the game. No points.",
+      ) +
+      "</small>"
+    );
+  const bonus = a.win ? 2 : 0;
+  return (
+    "<small class=scoreParts>" +
+    t(
+      "本局 +" + formatPoints(a.points) + " 分：",
+      "This game +" + formatPoints(a.points) + ": ",
+    ) +
+    t(
+      "真人第 " + a.humanRank + " 名 +" + formatPoints(a.points - bonus),
+      "human rank " + a.humanRank + " +" + formatPoints(a.points - bonus),
+    ) +
+    (bonus ? t("，破案 +2", ", solved +2") : "") +
+    (rows[0].bot
+      ? t("。本局由电脑破案。", ". A bot solved this game.")
+      : t("。", ".")) +
+    "</small>"
+  );
 }
 // Keep the personal award in second person and the table in neutral voice.
 function publicLine(a) {

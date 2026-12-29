@@ -317,6 +317,14 @@ function goHome() {
   $("historyBtn").textContent = "玩法";
   $("badge").textContent = "暗码";
   $("resume").hidden = !read("state");
+  try {
+    const saved = JSON.parse(read("state") || "null");
+    if (saved?.r)
+      $("resume").innerHTML = pairText(
+        "继续练习 · 第 " + saved.r + " 轮",
+        "Resume practice · Round " + saved.r,
+      );
+  } catch {}
   w = -1;
   scrollTo(0, 0);
 }
@@ -547,12 +555,7 @@ function drawGrid() {
       .join("") +
     "</table>" +
     (hidden && aux
-      ? '<div class="reserve">无人认领的身份　<b>' +
-        letters
-          .filter((x) => p.k.some((s) => !s.includes(x)))
-          .map((x) => animal(x))
-          .join("") +
-        "</b></div>"
+      ? unclaimedLine(letters.filter((x) => p.k.some((s) => !s.includes(x))))
       : "") +
     (p.history?.length
       ? '<div class="reserve">◷ ' +
@@ -562,6 +565,25 @@ function drawGrid() {
         ) +
         "</div>"
       : "");
+}
+// The list is candidates until one remains. Say so.
+function unclaimedLine(open) {
+  return (
+    '<div class="reserve">' +
+    (open.length === 1
+      ? pairText("无人认领的是 ", "Unclaimed: ") +
+        "<b>" +
+        animal(open[0]) +
+        roleCode(open[0]) +
+        "</b>"
+      : (open.length === 2
+          ? pairText("无人认领 · 二选一", "Unclaimed · one of two")
+          : pairText("可能无人认领", "Possibly unclaimed")) +
+        "　<b>" +
+        open.map((x) => animal(x)).join("") +
+        "</b>") +
+    "</div>"
+  );
 }
 function menu() {
   if (live) return renderOnline();
@@ -768,7 +790,17 @@ function receipt(cb = finish) {
 let picks, slot, fixed;
 function guessing() {
   let k = P[i].k;
-  fixed = seats.map((a) => (k.every((t) => t[a] == k[0][a]) ? k[0][a] : ""));
+  // With auto-deduce off, only the player's own role and directly confirmed
+  // roles are filled in. Working out the rest is the point of that setting.
+  fixed = seats.map((a) =>
+    aux
+      ? k.every((t) => t[a] == k[0][a])
+        ? k[0][a]
+        : ""
+      : a === v
+        ? T[v]
+        : P[i].f.find((f) => f[0] === a && f[2])?.[1] || "",
+  );
   picks = fixed.slice();
   slot = picks.indexOf("");
   renderGuess();
