@@ -156,27 +156,27 @@ const roleMotto = {
   F: ["你猜，我说了几句真话？", "Guess how many true things I said."],
 };
 // What a title is called on screen. The rules and the room server keep their
-// own names for them; these are the dry labels a tired head office would file.
+// own names for them; these are what a friend would call you afterwards.
 const titleLabels = {
-  赌神: "蒙对了",
-  神探: "按时交差",
-  一步之遥: "只差签字",
-  老狐狸: "撒谎熟手",
-  信任派: "耳根子软",
-  天选之人: "碰巧路过",
-  外交家: "好商量",
-  双面间谍: "两头答应",
+  赌神: "蒙的也算",
+  神探: "全场最清醒",
+  一步之遥: "知道但没说",
+  老狐狸: "嘴里没实话",
+  信任派: "又被骗了",
+  天选之人: "躺着中奖",
+  外交家: "人人都夸好",
+  双面间谍: "两边都演",
   神枪手: "一查一个准",
-  屡败屡战: "屡教不改",
-  绝不信任: "概不配合",
-  老好人: "好说话",
+  屡败屡战: "错得很自信",
+  绝不信任: "谁都不信",
+  老好人: "好骗",
   千面人: "换了个人",
-  虚晃一枪: "原样退回",
-  独行侠: "团建缺席",
-  迷雾之中: "暂无头绪",
-  情报员: "道听途说",
-  调查员: "亲自跑腿",
-  观察者: "仅到场",
+  虚晃一枪: "吓唬谁呢",
+  独行侠: "社恐特工",
+  迷雾之中: "来凑人数的",
+  情报员: "八卦中心",
+  调查员: "劳模",
+  观察者: "重在参与",
 };
 function titleLabel(title) {
   return en ? english(title) : titleLabels[title] || title;

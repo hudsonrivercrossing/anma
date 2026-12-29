@@ -65,7 +65,7 @@ Rules for the brand voice:
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
 - **Tease, never mock.** Lines as sharp as "你相信了三个人，三个人都骗了你" are fine. Losing should read as a story worth telling.
-- **Titles are file notes, not honours.** A result title reads like a remark in a personnel file: "按时交差 / Filed on Time", "不参加团建 / Skips Team Lunch", "碰巧在场 / Happened to Be There". No detectives, gods or chosen ones.
+- **Titles are what your friends would call you afterwards.** Short, funny and a little unfair, the kind of label someone screenshots and posts to the group: "又被骗了 / Fooled Again", "错得很自信 / Confidently Wrong", "来凑人数的 / Here for the Snacks". Still deadpan and never cruel: tease the play, not the person. No detectives, gods or chosen ones.
 - **Two voices to write for:** the bragger and the betrayed.
 - **Same personality in Chinese and English.**
 
