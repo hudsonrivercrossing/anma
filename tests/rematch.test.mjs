@@ -64,8 +64,14 @@ test("host exit, ready gate, seat migration and replacement without bot fill", a
       );
     const finished = structuredClone(room.data);
     await room.persist({ ...structuredClone(finished), game: null });
+    sockets[3].readyState = 3;
+    await room.webSocketClose(sockets[3]);
+    const away = room.data.players[3].away;
     await send(2, "leave");
     assert.equal(room.data.players.length, 4);
+    assert.equal(room.data.players[2].away, away);
+    sockets[3].readyState = 1;
+    await send(3, "hello", { resume: true, token: "3".repeat(36) });
     assert.equal(sockets[3].info.seat, 2);
     sockets[2].readyState = 1;
     await send(2, "hello", { token: "e".repeat(36), nick: "Replacement" });

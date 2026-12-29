@@ -115,6 +115,7 @@ export class Room extends DurableObject {
     d.players = remaining.map((j) => ({
       nick: d.players[j].nick,
       token: d.players[j].token,
+      ...(d.players[j].away ? { away: d.players[j].away } : {}),
     }));
     d.leaders = remaining.flatMap((j, k) =>
       d.leaders?.[j] ? [{ ...d.leaders[j], j: k }] : [],
