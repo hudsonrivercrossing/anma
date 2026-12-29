@@ -338,8 +338,8 @@ function drawLesson() {
             "The job is scrawled on the back: before the last stop, match everyone aboard to their codename.",
           ),
           t(
-            "先对全的人，下一站下车。信封里只放了一张回程票。从那以后，列车没有再减速。",
-            "First to match them all gets off at the next stop. The envelope holds one return ticket. The train has not slowed down since.",
+            "先对全的人，拿走信封里的回程票。票只有一张，不像是数错了。窗外，本该停的那一站亮着灯，过去了。没有人抬头。",
+            "First to match them all takes the return ticket in the envelope. There is only one, and it does not look like a miscount. Outside, the station where the train should have stopped goes by with its lights on. Nobody looks up.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")
