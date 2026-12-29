@@ -65,7 +65,7 @@ Rules for the brand voice:
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
 - **Tease, never mock.** Lines as sharp as "你相信了三个人，三个人都骗了你" are fine. Losing should read as a story worth telling.
-- **Titles are what your friends would call you afterwards.** Short, funny and a little unfair, the kind of label someone screenshots and posts to the group: "又被骗了 / Fooled Again", "错得很自信 / Confidently Wrong", "来凑人数的 / Here for the Snacks". Still deadpan and never cruel: tease the play, not the person. No detectives, gods or chosen ones.
+- **Titles are what your friends would call you afterwards.** Short, funny and a little unfair, the kind of label someone screenshots and posts to the group. In Chinese they are written in the register of the tone references below: polite words for impolite behaviour ("体面人" for the one who lied best, "厚道人" for the one who was fooled), straight-faced idiom ("歪打正着", "错得理直气壮", "特立独行"), and no internet slang. In English: "Fooled Again", "Confidently Wrong", "Here for the Snacks". Tease the play, not the person. No detectives, gods or chosen ones.
 - **Two voices to write for:** the bragger and the betrayed.
 - **Same personality in Chinese and English.**
 
@@ -160,14 +160,18 @@ Each story scene has its own stamp, drawn on the same grid and in the same solid
 
 ### Type
 
-Two faces, on screens and on share cards alike.
+System fonts only. Nothing is downloaded, so each device shows faces it already has and the brand looks the same from phone to phone. Decided 2026-12-29 from the specimen in `lab/type/`.
 
-| Face    | Stack                                                              | Used for                                     |
-| ------- | ------------------------------------------------------------------ | -------------------------------------------- |
-| Display | Iowan Old Style, Palatino Linotype, Georgia; Songti SC for Chinese | the name, headings, story lines, card titles |
-| Reading | Avenir Next, Segoe UI; PingFang SC for Chinese                     | everything a player reads to act             |
+| Role            | English                                                           | Chinese                                                                        |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Display         | Iowan Old Style, Palatino Linotype, Palatino                      | the device's own sans (PingFang SC, Noto Sans SC, Microsoft YaHei), weight 600 |
+| Reading, labels | the device's own interface face (San Francisco, Segoe UI, Roboto) | the same sans                                                                  |
 
-No web font is loaded, so Android and Windows fall back along the stack. A bundled Chinese display face is still an open decision.
+- Chinese display type is a sans on purpose: no Chinese serif is installed on every platform, and a faked bold Song looks worse than an honest Hei.
+- Titles use one weight, 600. Figures are lining and tabular wherever they change.
+- Capitals and wide tracking are for English labels only. Chinese is never set in bold caps style or tightly tracked.
+- Share cards are drawn with the same stacks as the screens.
+- Open for later: a self-hosted, subsetted Chinese display face (option C in the specimen), a single type scale of about nine sizes, and one label style across card fronts and backs.
 
 The Mask has its own glyph, a domino mask. The diamond belongs to the mark only.
 

@@ -28,7 +28,7 @@ for (const [n, file, inset] of [
 // Link preview, 1200 x 630. The six lead, the mark signs off.
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 await p.setContent(`<style>
- body{margin:0;width:1200px;height:630px;background:var(--bg);color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;display:grid;grid-template-rows:1fr auto;box-sizing:border-box;padding:64px 72px 56px}
+ body{margin:0;width:1200px;height:630px;background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,serif;display:grid;grid-template-rows:1fr auto;box-sizing:border-box;padding:64px 72px 56px}
  .six{display:flex;justify-content:space-between;align-items:center}
  .six svg{width:148px;height:148px}
  .foot{display:flex;align-items:flex-end;justify-content:space-between;border-top:2px solid var(--edge);padding-top:28px}

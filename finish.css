@@ -1491,3 +1491,33 @@ button.stampCell:focus-visible {
 .pitch {
   text-wrap: balance;
 }
+
+/* v56 • Type. System fonts only, so every device shows the same thing it
+   already has. English display type is a serif; Chinese display type is the
+   device's own sans, because no Chinese serif is present everywhere. */
+:root {
+  --reading:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui,
+    "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --face: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+}
+:root:lang(zh) {
+  --face: var(--reading);
+}
+/* Figures line up wherever they change. */
+body {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* One weight for titles. A Chinese sans needs it to read as a title at all. */
+.recapTitle strong,
+#briefing h3,
+.stampStory h3 {
+  font-weight: 600;
+}
+:root:lang(zh) :is(h1, h2, h3, .whisperLine, .roleReveal b, .brandLine) {
+  font-weight: 600;
+}
+:root:lang(zh) .storyLines p,
+:root:lang(zh) .stampStory p {
+  font-weight: 500;
+}

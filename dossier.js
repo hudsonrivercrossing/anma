@@ -158,25 +158,25 @@ const roleMotto = {
 // What a title is called on screen. The rules and the room server keep their
 // own names for them; these are what a friend would call you afterwards.
 const titleLabels = {
-  赌神: "蒙的也算",
-  神探: "全场最清醒",
-  一步之遥: "知道但没说",
-  老狐狸: "嘴里没实话",
-  信任派: "又被骗了",
-  天选之人: "躺着中奖",
-  外交家: "人人都夸好",
-  双面间谍: "两边都演",
+  赌神: "歪打正着",
+  神探: "明白人",
+  一步之遥: "话到嘴边",
+  老狐狸: "体面人",
+  信任派: "厚道人",
+  天选之人: "捡现成的",
+  外交家: "有商有量",
+  双面间谍: "两面光",
   神枪手: "一查一个准",
-  屡败屡战: "错得很自信",
-  绝不信任: "谁都不信",
-  老好人: "好骗",
-  千面人: "换了个人",
-  虚晃一枪: "吓唬谁呢",
-  独行侠: "社恐特工",
-  迷雾之中: "来凑人数的",
-  情报员: "八卦中心",
-  调查员: "劳模",
-  观察者: "重在参与",
+  屡败屡战: "错得理直气壮",
+  绝不信任: "谁也信不过",
+  老好人: "老实人",
+  千面人: "改头换面",
+  虚晃一枪: "虚张声势",
+  独行侠: "特立独行",
+  迷雾之中: "一头雾水",
+  情报员: "消息灵通",
+  调查员: "事必躬亲",
+  观察者: "看热闹的",
 };
 function titleLabel(title) {
   return en ? english(title) : titleLabels[title] || title;
@@ -287,14 +287,17 @@ function drawTicket(c, d, tall) {
   ) {
     ctx.textAlign = align;
     ctx.fillStyle = color;
-    // Name the CJK fallbacks so the title is a serif on every platform.
+    // The same two faces as the screens: a serif for English display type,
+    // the device's own sans for Chinese display type and for all labels.
+    const reading =
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.font =
-      "bold " +
+      "600 " +
       size +
       "px " +
-      (font === "Georgia"
-        ? '"Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif'
-        : '"Avenir Next", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif');
+      (font === "Georgia" && en
+        ? '"Iowan Old Style", "Palatino Linotype", Palatino, serif'
+        : reading);
     ctx.fillText(str, x, y, width);
   }
   ctx.globalAlpha = 1;
