@@ -14,20 +14,25 @@ The deduction grid is how players get to that feeling. The grid is the mechanism
 
 ## 2. Name and wording
 
-- **Current names:** 暗码, ANMA, and the subtitle 第六个名字 / The Sixth Name. They stay as they are for now.
-- **Open:** the final name is a phase 3 research task, covering availability and trademarks.
+- **Current names:** 暗码 in Chinese. The English name ANMA is a placeholder: it means nothing to an English reader and both app stores already carry apps of that name.
+- **Subtitle:** 票只有一张。/ One ticket back. It replaced 第六个名字 / The Sixth Name on 2026-12-29, when the story moved from "the sixth name" to six codenames and one return ticket.
+- **English name, open:** the English name must stand alone, with no Chinese beside it, because it is for English-speaking players. "Cipher" was considered and set aside: it translates 暗码 exactly, but the word alone is crowded in the app stores (mostly solo cryptogram puzzles) and would be hard to register or find. A public web search on 2026-12-29 found no board or card game titled exactly Cipher in this genre, and near names in the same theme (Decrypto, Decipher, Fire Emblem Cipher). That search is not a legal clearance and its results were not checked a second time. Avoid any name built on "Codenames", which is an existing party game.
+- **Open:** the final name remains a phase 3 research task, covering availability and trademarks.
 - **Rule that follows:** nothing in the identity may depend on the letters of the name. The emblems, colours, cards and voice must survive a rename.
 - **How friends say it:** "来一局暗码". On share cards, "上车" may be used as a second invitation.
 
-### One word for the hidden thing
+### Two words for the hidden thing, each with its place
 
-Players hide a **身份 / role**. Use that word wherever a player reads an instruction or presses a button.
+In the story, head office hands out **代号 / codenames**. In the rules, a player holds a **身份 / role**. They are the same thing, and the walkthrough says so once ("这个代号，就是你这一局的身份").
 
-| Word                     | Status                                       |
-| ------------------------ | -------------------------------------------- |
-| 身份 / role              | the only word in controls, rules and results |
-| 档案 / file              | costume only, on cards                       |
-| 代号, 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role      |
+| Word               | Where it is used                                                         |
+| ------------------ | ------------------------------------------------------------------------ |
+| 身份 / role        | controls, rules, notices, results: anything a player acts on             |
+| 代号 / codename    | the story, the tagline, cards, the waiting room: anything in brand voice |
+| 档案 / file        | costume only, on cards                                                   |
+| 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role                                  |
+
+Never use both words in one sentence as if they were two things.
 
 ## 3. World
 
@@ -129,9 +134,11 @@ Each animal has a short stylised call, under half a second, generated in code li
 
 ## 6. The mark
 
-The game's own mark is the sixth card: five cards fanned out behind one that stays face down. It is the rule of the game drawn as a picture, and it does not depend on the name.
+The game's own mark is one card lying face down, with a diamond on its back. It is your codename: the one thing you hold and may not say. It does not depend on the name.
 
-**Provisional, 2026-12-29:** the app currently uses a simpler drawing of the same idea, one face-down card with a diamond and no fan. It is in use until the mark is settled.
+An earlier version drew five cards fanned behind a sixth, for "the sixth name". The story no longer turns on a sixth person, so the fan is retired and the single card stays.
+
+**Still provisional:** the drawing is in use until the mark is settled alongside the English name.
 
 The animals lead on every surface. The mark signs off: icon, favicon, card footer, loading.
 

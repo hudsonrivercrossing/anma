@@ -453,7 +453,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 第六个名字";
+  document.title = en ? "ANMA · One ticket back" : "暗码 · 票只有一张";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")

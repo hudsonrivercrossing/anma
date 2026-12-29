@@ -401,8 +401,8 @@ function drawLesson() {
         "</div>";
     } else {
       lead = t(
-        "你摸出自己那一张，只翻给自己看。",
-        "You find your own slip and turn it over where only you can see.",
+        "你摸出自己那一张，只翻给自己看。这个代号，就是你这一局的身份。",
+        "You find your own slip and turn it over where only you can see. That codename is your role for this game.",
       );
       visual =
         '<div class="roleReveal role demoFlip" data-role="C">' +

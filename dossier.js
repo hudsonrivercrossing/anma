@@ -433,8 +433,8 @@ function ticketFooter(k, d) {
   );
   textAt(
     t(
-      "五名特工，六个身份。别信任何人。",
-      "Five agents. Six roles. Trust no one.",
+      "五名特工，六个代号。别信任何人。",
+      "Five agents. Six codenames. Trust no one.",
     ),
     190,
     h - 82,

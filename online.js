@@ -461,7 +461,7 @@ function guestRoom() {
  <div class=readyTrack aria-hidden=true>${roster.map((j) => '<i class="' + (ok(j) ? "lit" : "") + '"></i>').join("")}</div>
  <p class=roomNotice role=status>${notice}</p>
  <div class="sixRow shuffle" aria-hidden=true>${[..."ABCDEF"].map((x) => animal(x)).join("")}</div>
- <small class=roomAside>${t("六个身份正在重新洗牌。上一局认出的，全部作废。", "Six roles are being reshuffled. Whatever you worked out is void.")}</small>
+ <small class=roomAside>${t("六个代号正在重新分发。上一局对上的，全部作废。", "Six codenames are being dealt again. Whatever you worked out is void.")}</small>
  ${roster
    .map((j, k) => {
      const p = live.players[j],
