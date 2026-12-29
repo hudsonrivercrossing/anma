@@ -1,0 +1,244 @@
+// Candidate emblems and marks, for choosing. Nothing here ships until a
+// direction is picked and copied into ../emblems.js.
+// Each emblem sits on a 64 grid:
+//   solid  filled shape            cut   transparent cut-outs
+//   gap    one stroked gap         limbs filled strokes (antlers)
+//   line   monoline strokes only (direction C)
+const names = {
+  A: ["信天翁", "Albatross"],
+  B: ["黑熊", "Bear"],
+  C: ["乌鸦", "Crow"],
+  D: ["白鹿", "Deer"],
+  E: ["苍鹰", "Eagle"],
+  F: ["赤狐", "Fox"],
+};
+const sets = [
+  {
+    key: "A",
+    title: "A · Seal",
+    note: "The current family, corrected. Curved solids with small cut-outs. The eagle's beak and the crow's heavy bill are now in the outline, and the albatross glides head-on.",
+    cap: "round",
+    emblems: {
+      A: {
+        solid:
+          "M0 31Q10 22 20 22Q27 22 30 25Q32 19 34 25Q37 22 44 22Q54 22 64 31Q54 27.5 46 27.5Q40 27.5 36 30Q35 39 32 44Q29 39 28 30Q24 27.5 18 27.5Q10 27.5 0 31Z",
+        gap: "M52 20 51 30M12 20 13 30",
+        gw: 2.2,
+      },
+      B: {
+        solid:
+          "M32 13C45 13 55 23 55 36 55 49 45 59 32 59 19 59 9 49 9 36 9 23 19 13 32 13ZM14 6a8.5 8.5 0 1 1 -.01 0ZM50 6a8.5 8.5 0 1 1 -.01 0Z",
+        cut: "M19 29H28Q27 33.5 23.5 33.5 20 33.5 19 29ZM36 29H45Q44 33.5 40.5 33.5 37 33.5 36 29ZM27 41H37L32 47Z",
+        gap: "",
+      },
+      C: {
+        solid:
+          "M63 23 45 16C42 10 36 8 30 10 25 12 23 19 22 25 13 32 6 43 1 59 9 55 17 52 24 51L25 60H34L33 50C42 45 47 38 47 30L46 26Z",
+        cut: "M37 15.6a2.3 2.3 0 1 1 -.01 0Z",
+        gap: "M48 32C37 31 24 40 8 55",
+        gw: 2.6,
+      },
+      D: {
+        solid:
+          "M32 61Q25 57 23.5 48C22 42 19 38 19 34L5 31Q9 24 21 27Q32 23 43 27Q55 24 59 31L45 34C45 38 42 42 40.5 48Q39 57 32 61Z",
+        cut: "M24 33.5H30Q29.5 37.5 27 37.5 24.5 37.5 24 33.5ZM34 33.5H40Q39.5 37.5 37 37.5 34.5 37.5 34 33.5ZM29 54H35L32 58Z",
+        gap: "",
+        limbs:
+          "M26 25C25 17 19 13 15 4M21 13 9 9M38 25C39 17 45 13 49 4M43 13 55 9",
+        lw: 4.2,
+      },
+      E: {
+        solid:
+          "M32 7C45 7 56 10 59 17L50 29C47 33 44 35 42 36L32 61 22 36C20 35 17 33 14 29L5 17C8 10 19 7 32 7Z",
+        cut: "M14 20H29Q27 26 21 26 16 26 14 20ZM35 20H50Q48 26 43 26 37 26 35 20Z",
+        gap: "M20 35Q32 43 44 35",
+        gw: 2.6,
+      },
+      F: {
+        solid:
+          "M11 4C17 9 22 14 26 19Q32 17 38 19C42 14 47 9 53 4 56 13 56 21 54 28L58 36C50 42 42 48 37 56Q32 63 27 56C22 48 14 42 6 36L10 28C8 21 8 13 11 4Z",
+        cut: "M16 28 28 33Q24 38 18 34ZM48 28 36 33Q40 38 46 34ZM29 54H35L32 58Z",
+        gap: "M5 38Q23 38 32 51Q41 38 59 38",
+        gw: 2.6,
+      },
+    },
+  },
+  {
+    key: "B",
+    title: "B · Facet",
+    note: "Straight edges only, like cut paper. No eyes and no expression. The silhouette does all the work, and one cut or gap marks the feature that names the animal.",
+    cap: "butt",
+    emblems: {
+      A: {
+        solid:
+          "M0 31 18 21 30 25 32 19 34 25 46 21 64 31 46 27 36 30 32 44 28 30 18 27Z",
+        gap: "M52 19 51 31M12 19 13 31",
+        gw: 2.4,
+      },
+      B: {
+        solid:
+          "M9 5H23L27 13H37L41 5H55L60 17 55 25 59 39 47 59H17L5 39 9 25 4 17Z",
+        cut: "M24 39H40L44 47 32 55 20 47Z",
+        gap: "",
+      },
+      C: {
+        solid:
+          "M63 22 44 15 37 7 27 10 22 25 2 58 24 51 26 61H34L33 50 45 43 48 30 46 25Z",
+        gap: "M47 31 8 55",
+        gw: 3,
+      },
+      D: {
+        solid: "M32 62 22 41 23 32 6 29 24 25H40L58 29 41 32 42 41Z",
+        cut: "M32 57 28 50H36Z",
+        gap: "",
+        limbs: "M26 25 19 5M22 14 10 9M38 25 45 5M42 14 54 9",
+        lw: 4.4,
+      },
+      E: {
+        solid: "M3 14 32 7 61 14 52 28 42 35 32 61 22 35 12 28Z",
+        gap: "M10 21 32 31 54 21",
+        gw: 3.2,
+      },
+      F: {
+        solid: "M9 4 25 20H39L55 4 57 30 32 61 7 30Z",
+        cut: "M32 57 23 43H41Z",
+        gap: "",
+      },
+    },
+  },
+  {
+    key: "C",
+    title: "C · Line",
+    note: "One even line weight and nothing filled. Each animal is reduced to the single feature that names it. The lightest of the three and the furthest from a cartoon.",
+    cap: "round",
+    emblems: {
+      A: { line: "M3 31Q18 19 32 29Q46 19 61 31M32 20V46", sw: 5 },
+      B: {
+        line: "M32 17a21 21 0 1 1 -.01 0ZM17 23A8 8 0 1 1 26 14M47 23A8 8 0 1 0 38 14M27 40H37L32 46Z",
+        sw: 5,
+      },
+      C: {
+        line: "M60 22 44 17C40 8 28 8 25 19L22 27Q10 38 5 56L25 50Q42 46 46 29L44 24ZM28 50V59",
+        sw: 5,
+      },
+      D: {
+        line: "M32 59 23 34H41ZM26 27C25 18 19 13 15 5M21 14 10 10M38 27C39 18 45 13 49 5M43 14 54 10",
+        sw: 5,
+      },
+      E: {
+        line: "M6 21Q32 8 58 21M21 29Q32 36 43 29L32 57Z",
+        sw: 5,
+      },
+      F: {
+        line: "M24 27 11 7 9 33 32 58 55 33 53 7 40 27Z",
+        sw: 5,
+      },
+    },
+  },
+];
+const marks = [
+  {
+    title: "1 · One face down",
+    note: "Six cards as flat blocks. Five face up, one turned over.",
+    svg: [0, 1, 2, 3, 4, 5]
+      .map((n) => {
+        const x = 9 + (n % 3) * 16.5,
+          y = 11 + Math.floor(n / 3) * 22;
+        return n === 4
+          ? `<rect x="${x + 1.4}" y="${y + 1.4}" width="10.2" height="17.2" rx="2" fill="none" stroke="currentColor" stroke-width="2.8"/>`
+          : `<rect x="${x}" y="${y}" width="13" height="20" rx="2.6" fill="currentColor"/>`;
+      })
+      .join(""),
+  },
+  {
+    title: "2 · The sixth card",
+    note: "One card, face down. The fan is gone and only the card that matters stays.",
+    svg: `<path fill="currentColor" fill-rule="evenodd" d="M21 7H43Q48 7 48 12V52Q48 57 43 57H21Q16 57 16 52V12Q16 7 21 7ZM32 20 41 32 32 44 23 32Z"/>`,
+  },
+  {
+    title: "3 · Five and one",
+    note: "Six dots. Five filled, one empty. The rule of the game and nothing else.",
+    svg: [0, 1, 2, 3, 4, 5]
+      .map((n) => {
+        const a = (n * Math.PI) / 3 - Math.PI / 2,
+          x = 32 + 19 * Math.cos(a),
+          y = 32 + 19 * Math.sin(a);
+        return n === 0
+          ? `<circle cx="${x}" cy="${y}" r="5.6" fill="none" stroke="currentColor" stroke-width="2.8"/>`
+          : `<circle cx="${x}" cy="${y}" r="7" fill="currentColor"/>`;
+      })
+      .join(""),
+  },
+  {
+    title: "4 · The diamond",
+    note: "The card back's diamond on its own, with one facet missing.",
+    svg: `<path fill="currentColor" d="M32 6 50 32 32 58 14 32Z"/><path fill="var(--tile,#112623)" d="M32 32 50 32 32 58Z" opacity=".001"/><path fill="var(--tile,#112623)" d="M33.4 33.4H46.6L33.4 52.4Z"/>`,
+  },
+];
+
+let serial = 0;
+function draw(set, k, size) {
+  const e = set.emblems[k],
+    cap = set.cap,
+    join = cap === "butt" ? "miter" : "round";
+  const open = `<svg data-k="${k}" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${names[k][1]}">`;
+  if (e.line)
+    return (
+      open +
+      `<path d="${e.line}" fill="none" stroke="currentColor" stroke-width="${size < 28 ? e.sw + 1.5 : e.sw}" stroke-linecap="${cap}" stroke-linejoin="${join}"/></svg>`
+    );
+  const limbs = e.limbs
+    ? `<path d="${e.limbs}" fill="none" stroke="currentColor" stroke-width="${size < 28 ? e.lw + 1 : e.lw}" stroke-linecap="${cap}" stroke-linejoin="${join}"/>`
+    : "";
+  // Below 28 pixels only the silhouette is drawn.
+  if (size < 28)
+    return (
+      open + `<path fill="currentColor" d="${e.solid}"/>` + limbs + "</svg>"
+    );
+  const id = "o" + serial++;
+  return (
+    open +
+    `<mask id="${id}"><rect width="64" height="64" fill="#fff"/>${e.cut ? `<path d="${e.cut}"/>` : ""}${e.gap ? `<path d="${e.gap}" fill="none" stroke="#000" stroke-width="${e.gw}" stroke-linecap="${cap}" stroke-linejoin="${join}"/>` : ""}</mask><g mask="url(#${id})"><path fill="currentColor" d="${e.solid}"/>${limbs}</g></svg>`
+  );
+}
+const keys = Object.keys(names);
+const accent = {
+  A: "albatross",
+  B: "bear",
+  C: "crow",
+  D: "deer",
+  E: "eagle",
+  F: "fox",
+};
+document.getElementById("emblemSets").innerHTML = sets
+  .map(
+    (set) => `<section>
+  <div class="head"><h2>${set.title}</h2></div><p>${set.note}</p>
+  <div class="six">${keys.map((k) => `<div>${draw(set, k, 104)}<small>${names[k][0]} ${names[k][1]}</small></div>`).join("")}</div>
+  ${[20, 32, 44].map((n) => `<div class="row"><span>${n} px</span>${keys.map((k) => draw(set, k, n)).join("")}</div>`).join("")}
+  <div class="cells">${keys.map((k) => `<div>${draw(set, k, 20)}${k}</div>`).join("")}</div>
+  <div class="cards">${keys.map((k) => `<div class="card" style="background:var(--role-${accent[k]})">${draw(set, k, 120)}</div>`).join("")}</div>
+</section>`,
+  )
+  .join("");
+const markSvg = (m, size) =>
+  `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${m.svg}</svg>`;
+document.getElementById("marks").innerHTML = marks
+  .map(
+    (m) =>
+      `<div class="mark"><div class="tile">${markSvg(m, 100)}</div><div class="sizes" style="--tile:var(--panel)">${[64, 32, 16].map((n) => markSvg(m, n)).join("")}</div><b>${m.title}</b><small>${m.note}</small></div>`,
+  )
+  .join("");
+const toggle = (id, fn) => {
+  const b = document.getElementById(id);
+  b.onclick = () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    fn(on);
+  };
+};
+toggle(
+  "theme",
+  (on) => (document.documentElement.dataset.theme = on ? "light" : ""),
+);
+toggle("tint", (on) => document.body.classList.toggle("tint", on));
