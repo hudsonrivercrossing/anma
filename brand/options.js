@@ -16,19 +16,19 @@ const sets = [
   {
     key: "A",
     title: "A · Seal",
-    note: "The current family, corrected. Curved solids with small cut-outs. The eagle is in profile so its hooked beak is in the outline, the crow has a heavy bill, and the albatross glides on long thin wings.",
+    note: "The current family, corrected. Curved solids with small cut-outs. The eagle is in profile so its hooked beak is in the outline, the crow has a heavy bill, the albatross banks on long straight wings, and the bear has no eyes so it cannot look cute or cross.",
     cap: "round",
     emblems: {
       A: {
         solid:
-          "M1 33Q14 17 29.5 26Q32 18 34.5 26Q50 17 63 33Q50 27.5 37.5 34Q36 42 32 48Q28 42 26.5 34Q14 27.5 1 33Z",
-        gap: "M50 20 49 30M14 20 15 30",
+          "M25.1 19.0 29.7 22.0 33.7 27.1 43.7 18.5 63.2 18.0 48.8 26.6 38.2 34.7 39.3 40.5 42.9 44.4 38.2 44.6 35.2 48.4 34.2 43.1 30.2 38.8 17.4 42.6 1.9 49.2 13.8 33.7 26.6 30.8 24.9 24.5Z",
+        gap: "M50.9 16.8 53.8 24.2M8.1 38.5 12.5 45.3",
         gw: 2.2,
       },
       B: {
         solid:
-          "M32 13C45 13 55 23 55 36 55 49 45 59 32 59 19 59 9 49 9 36 9 23 19 13 32 13ZM14 6a8.5 8.5 0 1 1 -.01 0ZM50 6a8.5 8.5 0 1 1 -.01 0Z",
-        cut: "M19 29H28Q27 33.5 23.5 33.5 20 33.5 19 29ZM36 29H45Q44 33.5 40.5 33.5 37 33.5 36 29ZM27 41H37L32 47Z",
+          "M32 13C45 13 56 22 56 35 56 49 46 59 32 59 18 59 8 49 8 35 8 22 19 13 32 13ZM14 6a8 8 0 1 1 -.01 0ZM50 6a8 8 0 1 1 -.01 0Z",
+        cut: "M21 39Q32 31 43 39Q44 52 32 54Q20 52 21 39ZM27 39.5 32 46 37 39.5Z",
         gap: "",
       },
       C: {
@@ -40,12 +40,12 @@ const sets = [
       },
       D: {
         solid:
-          "M32 61Q25 57 23.5 48C22 42 19 38 19 34L5 31Q9 24 21 27Q32 23 43 27Q55 24 59 31L45 34C45 38 42 42 40.5 48Q39 57 32 61Z",
-        cut: "M24 33.5H30Q29.5 37.5 27 37.5 24.5 37.5 24 33.5ZM34 33.5H40Q39.5 37.5 37 37.5 34.5 37.5 34 33.5ZM29 54H35L32 58Z",
+          "M32 61Q25.5 57 24 48C22.5 42 20 38 20 33L7 24Q15 21 22 26Q32 22.5 42 26Q49 21 57 24L44 33C44 38 41.5 42 40 48Q38.5 57 32 61Z",
+        cut: "M23.5 33Q27 30.6 30 34Q27 37 23.5 33ZM40.5 33Q37 30.6 34 34Q37 37 40.5 33ZM29 54H35L32 58Z",
         gap: "",
         limbs:
-          "M26 25C25 17 19 13 15 4M21 13 9 9M38 25C39 17 45 13 49 4M43 13 55 9",
-        lw: 4.2,
+          "M26 24C24 16 18 12 13 3M22 14 11 12M24.5 19 16 20M38 24C40 16 46 12 51 3M42 14 53 12M39.5 19 48 20",
+        lw: 3.8,
       },
       E: {
         solid:
