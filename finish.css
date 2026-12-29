@@ -1442,3 +1442,28 @@ button.stampCell:focus-visible {
     }
   }
 }
+
+/* Walkthrough: Next shows which button it is pressing for you. */
+#briefing button.demoTap {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #briefing button.demoTap {
+    animation: demoTap 620ms var(--arrive) both;
+  }
+  @keyframes demoTap {
+    0% {
+      transform: none;
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 0%, transparent);
+    }
+    45% {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 45%, transparent);
+    }
+    100% {
+      transform: none;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+    }
+  }
+}

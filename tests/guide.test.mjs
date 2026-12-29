@@ -60,3 +60,31 @@ test("guided choices, private branches and reference leave practice untouched", 
     w.close();
   }
 });
+
+test("Next alone walks the lesson, except the whisper, which the player chooses", () => {
+  const w = setup("https://example.test/?guide=1");
+  try {
+    const root = w.document.getElementById("briefing");
+    const gold = () => root.querySelector(".guideActions .gold");
+    gold().click(); // turn over the card
+    gold().click(); // to the check
+    assert.equal(gold().textContent, "下一步");
+    gold().click(); // demo: check Cole
+    assert.match(root.textContent, /科尔就是黑熊/);
+    gold().click(); // to the whisper
+    assert.equal(gold(), null);
+    assert.match(root.textContent, /这一步得你自己选/);
+    [...root.querySelectorAll("button")]
+      .find((b) => b.textContent === "合作")
+      .click();
+    gold().click(); // to the Mask
+    gold().click(); // demo: blind swap
+    assert.match(root.textContent, /你现在是赤狐/);
+    gold().click(); // to the solve
+    gold().click(); // demo: the right answer
+    assert.match(root.textContent, /破案成功/);
+    assert.equal(gold().textContent, "完成教学");
+  } finally {
+    w.close();
+  }
+});

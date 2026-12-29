@@ -189,6 +189,29 @@ function lessonWhisper(share) {
   lesson.share = share;
   drawLesson();
 }
+// What Next presses for a player who has not chosen: the check that hits,
+// the blind swap, and the right answer. The whisper is left to the player.
+const lessonDemos = { 1: "checked=4", 3: "swap=true", 4: 'pick="D"' };
+function lessonDemo() {
+  const target = Array.from($("briefing").querySelectorAll("button")).find(
+    (b) => b.getAttribute("onclick")?.includes(lessonDemos[lesson.step]),
+  );
+  if (!target) return;
+  // Without animation support there is nothing to show, so just press it.
+  if (!target.animate) return target.click();
+  const root = $("briefing");
+  if (root.inert) return;
+  root.inert = true;
+  target.classList.add("demoTap");
+  target.scrollIntoView?.({ block: "nearest" });
+  setTimeout(
+    () => {
+      root.inert = false;
+      target.click();
+    },
+    matchMediaSafe() ? 260 : 620,
+  );
+}
 function drawLesson() {
   if (!new URLSearchParams(location.search).has("guide"))
     if (lesson.step === 5) {
@@ -463,7 +486,7 @@ function drawLesson() {
     visual +=
       "<small>" +
       (s.share === null
-        ? t("你怎么选？", "What do you choose?")
+        ? t("这一步得你自己选。", "This one is yours to choose.")
         : t(
             "再选一次，看看别的结局。",
             "Choose again to see another ending.",
@@ -647,7 +670,10 @@ function drawLesson() {
                     "tutorialStep(" + (k + 1) + ")",
                     "gold",
                   )
-                : ""),
+                : lessonDemos[k] && s.result !== "miss"
+                  ? // Next alone walks the whole lesson: it shows the tap first.
+                    B(t("下一步", "Next"), "lessonDemo()", "gold")
+                  : ""),
           );
   $("briefing").innerHTML =
     header +
