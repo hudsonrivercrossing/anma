@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>暗码 · 设计样稿 Design demos</title>
+    <link rel="stylesheet" href="../../brand/tokens.css" />
+    <link rel="stylesheet" href="demos.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-row">
+        <h1>设计样稿 <span class="en">Design demos</span></h1>
+        <div class="top-tools">
+          <button type="button" class="chip" id="rmToggle" aria-pressed="false">减少动效 <span class="en">Less motion</span></button>
+          <button type="button" class="chip" id="themeToggle">浅色 <span class="en">Light</span></button>
+        </div>
+      </div>
+      <p class="lede">探索用，不是游戏代码。<span class="en">Explorations only. The game is untouched.</span></p>
+      <nav class="picker" id="picker" role="tablist" aria-label="样稿 Demos"></nav>
+    </header>
+
+    <main>
+      <section class="demo" id="demo1" role="tabpanel" hidden>
+        <h2>局内进度 <span class="en">In-game progress</span></h2>
+        <p class="ask">同一局面，三种说法。拖动下面的进度比较。<span class="en">One state, three ways to say it.</span></p>
+        <div class="seg" id="d1seg"></div>
+        <div class="stage" id="d1stage"></div>
+        <div class="controls">
+          <div class="stepper">
+            <button type="button" class="btn" id="d1prev" aria-label="上一步 Previous">←</button>
+            <input type="range" id="d1range" min="0" max="8" step="1" value="3" aria-label="局面 Game state" />
+            <button type="button" class="btn" id="d1next" aria-label="下一步 Next">→</button>
+          </div>
+          <p class="ctl-note" id="d1event"></p>
+        </div>
+        <p class="variant-note" id="d1note"></p>
+      </section>
+
+      <section class="demo" id="demo2" role="tabpanel" hidden>
+        <h2>先翻哪张结果卡 <span class="en">Which card opens first</span></h2>
+        <p class="ask">三张卡顺序不变：成绩、身份、故事。只比较打开时停在哪一张。<span class="en">Order is fixed. Only the opening card changes.</span></p>
+        <div class="seg" id="d2seg"></div>
+        <div class="chips" id="d2scn" role="group" aria-label="情形 Scenario"></div>
+        <div class="stage flush">
+          <p class="opens" id="d2opens" aria-live="polite"></p>
+          <div class="rail" id="d2rail" tabindex="0" aria-label="结果卡 Result cards"></div>
+          <div class="dots" id="d2dots" aria-hidden="true"></div>
+        </div>
+        <p class="variant-note" id="d2note"></p>
+      </section>
+
+      <section class="demo" id="demo3" role="tabpanel" hidden>
+        <h2>揭晓的一刻 <span class="en">The final reveal</span></h2>
+        <p class="ask">点画面可跳过。没有彩带。<span class="en">Tap the stage to skip. No confetti.</span></p>
+        <div class="seg" id="d3seg"></div>
+        <div class="chips" id="d3scn" role="group" aria-label="情形 Scenario"></div>
+        <div class="stage reveal" id="d3stage" role="button" tabindex="0" aria-label="跳过 Skip">
+          <p class="rv-pre" id="d3pre"></p>
+          <div class="rv-row" id="d3row"></div>
+          <div class="rv-head" id="d3head"></div>
+          <div class="rv-score" id="d3score"></div>
+        </div>
+        <div class="controls row">
+          <button type="button" class="btn wide" id="d3replay">重播 <span class="en">Replay</span></button>
+          <p class="ctl-note" id="d3time" aria-live="polite"></p>
+        </div>
+        <p class="variant-note" id="d3note"></p>
+      </section>
+
+      <section class="demo" id="demo4" role="tabpanel" hidden>
+        <h2>教会密谈 <span class="en">Teaching the whisper</span></h2>
+        <p class="ask">读一遍规则，还是先被骗一次。<span class="en">Read the rule, or get burned once.</span></p>
+        <div class="seg" id="d4seg"></div>
+        <div class="stage" id="d4stage"></div>
+        <p class="variant-note" id="d4note"></p>
+      </section>
+    </main>
+
+    <script src="../../emblems.js"></script>
+    <script src="../../stories.js"></script>
+    <script src="demos.js"></script>
+  </body>
+</html>
