@@ -181,6 +181,15 @@ function storyOptions(log) {
   const choices = scenesByEvent
     .slice(0, -1)
     .filter(([pattern]) => log.some((entry) => pattern.test(entry)));
+  const weight = ([re]) =>
+    /截获/.test(re.source)
+      ? 5
+      : /盲换/.test(re.source)
+        ? 4
+        : /背叛/.test(re.source)
+          ? 3
+          : 1;
+  choices.sort((a, b) => weight(b) - weight(a));
   return choices.length ? choices : [scenesByEvent.at(-1)];
 }
 function ticketArt(ctx, h, colors, scene) {

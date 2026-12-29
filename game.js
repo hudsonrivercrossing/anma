@@ -469,7 +469,9 @@ function turnPanel(drawAction, talkAction) {
     (lock
       ? "本轮不能破案。可查验或密谈。"
       : r == 1
-        ? "你是 " + T[i] + "。先查验一位玩家。"
+        ? pairText("你的身份是", "Your role is ") +
+          roleCode(T[i]) +
+          pairText("。先查验一位玩家。", ". Check someone first.")
         : r == 2
           ? "密谈已开放，下轮可破案。"
           : "轮到你了") +
@@ -728,3 +730,5 @@ try {
     setTimeout(() => $("home").classList.remove("opening"), 600);
   }
 } catch {}
+if (!read("trained") && !read("state") && !read("last"))
+  $("learnNow").hidden = false;

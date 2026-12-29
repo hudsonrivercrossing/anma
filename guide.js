@@ -3,8 +3,8 @@ function fieldGuide(t) {
     [
       t("怎样获胜", "How to win"),
       t(
-        "五人六身份，剩一张暗牌。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
-        "Five agents, six roles, one hidden card. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
+        "午夜列车上有五名特工、六份档案。一份档案无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
+        "Five agents board the Night Express. One of six files goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
       ),
     ],
     [
@@ -184,7 +184,11 @@ function tutorialStep(step) {
 }
 function drawLesson() {
   if (!new URLSearchParams(location.search).has("guide"))
-    write("lesson", lesson.step === 5 ? "" : JSON.stringify(lesson));
+    if (lesson.step === 5) {
+      write("trained", "1");
+      if ($("learnNow")) $("learnNow").hidden = true;
+    }
+  write("lesson", lesson.step === 5 ? "" : JSON.stringify(lesson));
   const root = $("briefing"),
     key = document.activeElement?.getAttribute("onclick");
   const y = $("pop").scrollTop;

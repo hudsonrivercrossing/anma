@@ -25,6 +25,20 @@ function netForm(create, code = "") {
  <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage langSwitch" onclick="switchLang()">切换语言</button>`,
   );
   if (create) autoHelpText();
+  const field = !$("nickname").value
+    ? $("nickname")
+    : !create && !code
+      ? $("code")
+      : null;
+  $("nickname").enterKeyHint = field && !create && !code ? "next" : "go";
+  if (!create) $("code").enterKeyHint = "go";
+  field?.focus({ preventScroll: true });
+  $("nickname").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing && !create && !$("code").value) {
+      e.preventDefault();
+      $("code").focus();
+    }
+  };
   $("roomForm").onsubmit = (e) => {
     e.preventDefault();
     const nick = $("nickname").value.trim(),
@@ -311,6 +325,22 @@ function guestRoom() {
     (x) => x.dataset.ready,
   );
   const left = roster.length - ready;
+  const away = roster.find((j) => !live.players[j].online);
+  const notice =
+    away != null
+      ? t("等待", "Waiting for ") + tag(away) + t("重连", " to reconnect")
+      : left
+        ? host
+          ? t("全员准备后，由你开局。", "Start when everyone is ready.")
+          : t(
+              "全员准备后，房主开局。",
+              "The host starts once everyone is ready.",
+            )
+        : invite
+          ? t("还需要邀请玩家补位。", "Invite players to fill the open seats.")
+          : host
+            ? t("全员已准备", "Everyone is ready")
+            : t("等待房主开局", "Waiting for the host");
   const startLabel = left
     ? t("等待 " + left + " 人准备", "Waiting for " + left)
     : invite
@@ -318,18 +348,19 @@ function guestRoom() {
       : t("开始下一局", "Start next game");
   $("board").innerHTML = `<section class=guestRoom>
  <div class=bar><h2>${t("下一局", "Next game")}</h2><strong role=status>${ready} / ${roster.length} ${t("人已准备", "ready")}</strong></div>
- <div class=readyTrack aria-hidden=true>${roster.map((_, k) => '<i class="' + (k < ready ? "lit" : "") + '"></i>').join("")}</div>
+ <div class=readyTrack aria-hidden=true>${roster.map((j) => '<i class="' + (live.players[j].online && live.players[j].ready ? "lit" : "") + '"></i>').join("")}</div>
+ <p class=roomNotice role=status>${notice}</p>
  ${roster
    .map((j, k) => {
      const p = live.players[j],
        ok = p.online && p.ready;
-     return `<div class="bar seat ${ok && before[k] === "false" ? "justReady" : ""}" data-ready="${ok}"><strong>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("查看战绩中", "Viewing results")}</span></div>`;
+     return `<div class="bar seat ${ok && before[k] === "false" ? "justReady" : ""}" data-ready="${ok}"><strong><i class=seatMark aria-hidden=true translate=no>${escapeText(Array.from(person(j))[0])}</i>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j && host ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("查看战绩中", "Viewing results")}</span></div>`;
    })
    .join("")}
  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
- <button class=lastMatch onclick="previousResult()">${t("查看上局结果", "Last game")} <span>›</span></button>
+ <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 获胜 · 第 " + r + " 轮", " won · Round " + r)}</small></span> <span>›</span></button>
  <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room leaderboard")}</summary>${ladder(live.leaders)}</details></section>
- <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel, "sendMove('start')", "gold", !!left) : "<span>" + (left ? startLabel : t("等待房主开局", "Waiting for host")) + "</span>"))}</div>`;
+ <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel, "sendMove('start')", "gold", !!left) : B(t("取消准备", "Undo ready"), "sendMove('ready',false)", "undoReady")))}</div>`;
   if (!old) scrollTo(0, 0);
 }
 function roomMenu() {

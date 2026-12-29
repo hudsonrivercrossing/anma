@@ -204,7 +204,7 @@ function drawTicket(c, d, tall, edition) {
   if (d.score) {
     // The dial doubles as a progress scale. Keep the exported artwork static.
     ctx.save();
-    ctx.translate(540, 550);
+    ctx.translate(540, tall ? 755 : 550);
     const glow = ctx.createRadialGradient(0, -55, 10, 0, 0, 470);
     glow.addColorStop(0, "#2b4463");
     glow.addColorStop(1, paper);
@@ -239,16 +239,16 @@ function drawTicket(c, d, tall, edition) {
           : t("大胆猜中", "BOLD GUESS")
         : t("本局排名", "FINAL RANK"),
       540,
-      390,
+      tall ? 595 : 390,
       40,
       "Arial",
       accent,
     );
-    textAt("#" + d.rank, 540, 660, 305);
+    textAt("#" + d.rank, 540, tall ? 865 : 660, 305);
     textAt(
       t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
       540,
-      760,
+      tall ? 965 : 760,
       42,
       "Arial",
       accent,
@@ -258,8 +258,31 @@ function drawTicket(c, d, tall, edition) {
         "     /     " +
         d.duration,
       540,
-      1040,
-      54,
+      tall ? 1310 : 999,
+      46,
+    );
+    textAt(
+      d.left === 1
+        ? d.win
+          ? t("锁定唯一答案，率先破案", "First to solve the case")
+          : t("锁定唯一答案，只差提交", "One solution left. Out of time.")
+        : d.win
+          ? t(
+              "从 " + d.left + " 种可能中猜中",
+              "Solved from " + d.left + " possibilities",
+            )
+          : t(
+              "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
+              "From " +
+                all.length / letters.length +
+                " possibilities to " +
+                d.left,
+            ),
+      540,
+      tall ? 1440 : 1074,
+      39,
+      "Arial",
+      accent,
     );
     c.setAttribute(
       "aria-label",
@@ -340,9 +363,21 @@ function drawTicket(c, d, tall, edition) {
       F: t("你猜，我说了几句真话？", "How often did I tell the truth?"),
     };
     textAt(
-      motto[d.role] || t("午夜列车", "Night Express"),
+      {
+        老狐狸: t("我说的话，总有人信。", "They took my word for it."),
+        独行侠: t("我从不向别人问路。", "I found my own way."),
+        信任派: t("我还是愿意相信下一位。", "I’d trust the next stranger."),
+        千面人: t("他们记得的是我上一张脸。", "They remember my other face."),
+        一步之遥: t(
+          "答案在手，列车已到站。",
+          "I knew it as the train pulled in.",
+        ),
+        神探: t("我认出了每一张脸。", "I knew every face on board."),
+      }[d.title] ||
+        motto[d.role] ||
+        t("午夜列车", "Night Express"),
       540,
-      base + (tall ? 285 : 136),
+      base + (tall ? 285 : 240),
       44,
       "Georgia",
       ink,
@@ -365,7 +400,7 @@ function drawTicket(c, d, tall, edition) {
     "left",
   );
   textAt(
-    "hudsonrivercrossing.github.io/anma",
+    t("五名特工，六个代号。", "Five agents. Six aliases."),
     76,
     h - 82,
     29,

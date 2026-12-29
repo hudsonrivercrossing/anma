@@ -42,6 +42,49 @@ try {
           await snap("form");
           await p.goto(url + "?replay=cards");
           await snap("score");
+          await p.locator(".ticketIndex button").nth(1).tap();
+          await snap("role");
+          if (width === 390) {
+            const issues = await p.evaluate(() => {
+              const c = document.createElement("canvas"),
+                ctx = c.getContext("2d"),
+                issues = [];
+              c.width = 1080;
+              const draw = ctx.fillText.bind(ctx);
+              let boxes = [];
+              ctx.fillText = (s, x, y, max) => {
+                if (x === 540) {
+                  const metrics = ctx.measureText(s);
+                  boxes.push([
+                    s,
+                    y - metrics.actualBoundingBoxAscent,
+                    y + metrics.actualBoundingBoxDescent,
+                  ]);
+                }
+                draw(s, x, y, max);
+              };
+              for (const role of "ABCDEF")
+                for (const title of "赌神 神探 一步之遥 老狐狸 信任派 天选之人 外交家 双面间谍 神枪手 屡败屡战 绝不信任 老好人 千面人 虚晃一枪 独行侠 迷雾之中 情报员 调查员 观察者".split(
+                  " ",
+                ))
+                  for (const tall of [false, true]) {
+                    c.height = tall ? 1920 : 1350;
+                    boxes = [];
+                    drawTicket(c, { role, title }, tall, 0);
+                    if (
+                      boxes.length !== 3 ||
+                      boxes.some(
+                        (b, i) =>
+                          b[2] >= c.height - 221 ||
+                          (i && b[1] < boxes[i - 1][2] + 10),
+                      )
+                    )
+                      issues.push([role, title, boxes]);
+                  }
+              return issues;
+            });
+            assert.deepEqual(issues, []);
+          }
           await p.locator(".ticketIndex button").last().tap();
           await p.locator(".nextScene").tap();
           await snap("story");
@@ -56,6 +99,13 @@ try {
           await p.locator(".ticketShare").last().tap();
           await snap("share");
           assert.equal(await p.evaluate(() => window.sent), undefined);
+          await p.locator(".ratioSwitch").tap();
+          await p.waitForFunction(
+            () =>
+              $("print").height === 1920 &&
+              !document.querySelector(".confirmShare").disabled,
+          );
+          await snap("vertical");
           await p.locator(".confirmShare").click();
           await p.waitForFunction(() => window.sent === "ANMA-story.png");
           await p.locator("#pop > .bar button").click();

@@ -26,7 +26,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${tag(w)}${pairText("破案成功", " solved the case")}</strong></div>
+ <div class="recapTitle"><strong>${me.win ? pairText("你破解了暗码", "You cracked the code") : me.left === 1 ? pairText("只差一步", "One move away") : me.title === "天选之人" ? pairText("秘密找上了你", "Secrets found you") : me.rank === 2 ? pairText("险些破案", "So close") : pairText("真相揭晓", "The reveal")}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 破案成功", " solved the case") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
@@ -34,7 +34,7 @@ function showResults(rows, leaders = [], elapsed) {
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
  <div id=standings></div></dialog></section>
- <div class=dock>${live?.players[v]?.ready ? "<small>" + pairText("已准备，开局时自动进入。", "Ready. You’ll join automatically.") + "</small>" + B(pairText("返回等待室", "Back to waiting room"), "guestRoom()", "gold") : live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+ <div class=dock>${live?.players[v]?.ready ? "<small>" + pairText("已准备，开局时自动进入。", "Ready. You’ll join automatically.") + "</small>" + B(pairText("返回等待室", "Back to waiting room"), "guestRoom()", "gold") : live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B(pairText("再来一局", "Play again") + '<small class="readyAction">' + pairText("准备并进入等待室", "Ready up and wait") + "</small>", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
   document
     .querySelector(".finish + .dock")
     .prepend(document.querySelector(".detailEntry"));
@@ -202,13 +202,10 @@ function publicLine(a) {
 
 function nextScene(count) {
   finalState.scene = ((finalState.scene || 0) + 1) % count;
-  mountTickets();
-  const rail = document.querySelector(".ticketRail");
-  rail.scrollTo({ left: rail.scrollWidth, behavior: "instant" });
-  rail.onscroll();
+  mountTickets(true);
   document.querySelector(".nextScene")?.focus({ preventScroll: true });
 }
-function mountTickets() {
+function mountTickets(sceneOnly = false) {
   const rail = document.querySelector(".ticketRail");
   if (!rail) return;
   const { me, duration, rows } = finalState;
@@ -292,6 +289,15 @@ function mountTickets() {
       "</strong>" +
       B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
+  if (sceneOnly) {
+    const card = rail.lastElementChild;
+    const back = card.querySelector(".ticketBack");
+    back.innerHTML = back.firstElementChild.outerHTML + backs[2];
+    paint(card.querySelector("canvas"), 2);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
+    return;
+  }
   const index = document.querySelector(".ticketIndex");
   index.innerHTML = labels
     .map((label, j) => B(label, "goTicket(" + j + ")"))
@@ -364,6 +370,16 @@ function mountTickets() {
       c = flip.firstElementChild,
       back = c.nextElementSibling;
     const toggle = () => {
+      if (
+        flip
+          .getAnimations?.()
+          .some(
+            (a) =>
+              a.transitionProperty === "transform" && a.playState === "running",
+          )
+      )
+        return;
+      stage.classList.add("learned");
       const turned = flip.classList.toggle("turned");
       back.inert = !turned;
       c.setAttribute("aria-pressed", String(turned));
@@ -378,22 +394,22 @@ function mountTickets() {
         toggle();
       }
     };
+    paint(c, j);
+  });
+  function paint(c, j) {
     if (!window.Path2D) return;
-    drawTicket(
-      c,
-      {
-        ...me,
-        role: T[me.j],
-        duration,
-        round: r,
-        score: j === 0,
-        story: j === 2,
-        choices: [scene],
-        scene: 0,
-      },
-      false,
-      [1, 0, 2][j],
-    );
+    c.shareFile = null;
+    const ticket = (c.ticketData = {
+      ...me,
+      role: T[me.j],
+      duration,
+      round: r,
+      score: j === 0,
+      story: j === 2,
+      choices: [scene],
+      scene: 0,
+    });
+    drawTicket(c, ticket, false, [1, 0, 2][j]);
     c.setAttribute(
       "aria-label",
       labels[j] +
@@ -402,14 +418,14 @@ function mountTickets() {
         t(" · 翻面", " · Flip"),
     );
     c.toBlob((blob) => {
-      if (blob)
+      if (blob && c.ticketData === ticket)
         c.shareFile = new File(
           [blob],
           "ANMA-" + ["score", "role", "story"][j] + ".png",
           { type: "image/png" },
         );
     });
-  });
+  }
 }
 // Touch and trackpad use native momentum. Only emulate drag for a mouse.
 function bindTicketDrag(rail) {
@@ -467,41 +483,61 @@ function goTicket(j) {
   const rail = document.querySelector(".ticketRail");
   rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
 }
+function ticketRatio(btn, j) {
+  const c = document.querySelectorAll(".ticketRail canvas")[j],
+    p = $("print");
+  const vertical = p.height === 1350;
+  p.height = vertical ? 1920 : 1350;
+  if (vertical) drawTicket(p, c.ticketData, true, [1, 0, 2][j]);
+  else p.getContext("2d").drawImage(c, 0, 0);
+  btn.textContent = vertical ? "9∶16 ⇄" : "4∶5 ⇄";
+  const share = document.querySelector(".confirmShare");
+  if (share) {
+    share.disabled = true;
+    const serial = (p.serial = (p.serial || 0) + 1);
+    p.toBlob((blob) => {
+      if (!blob || p.serial !== serial) return;
+      p.shareFile = new File([blob], c.shareFile.name, { type: "image/png" });
+      share.disabled = false;
+    });
+  }
+}
 async function shareTicket(j, confirmed = false) {
   const c = document.querySelectorAll(".ticketRail canvas")[j];
-  const files = [c.shareFile];
+  const files = [(confirmed && $("print")?.shareFile) || c.shareFile];
+  let native = false;
   try {
-    if (
-      (confirmed || !c.closest(".turned")) &&
-      files[0] &&
-      navigator.share &&
-      navigator.canShare?.({ files })
-    ) {
+    native = !!(files[0] && navigator.share && navigator.canShare?.({ files }));
+    if (native && (confirmed || !c.closest(".turned"))) {
       await navigator.share({ files });
       return;
     }
   } catch (err) {
     if (err.name === "AbortError") return;
+    native = false;
+    if (confirmed) {
+      document.querySelector(".confirmShare")?.remove();
+      return;
+    }
   }
   popup(
-    en ? "Share" : "分享",
+    en ? "Share front" : "分享卡片正面",
     "<div id=printroom><small>" +
       pairText(
         "仅分享正面，不含昵称和私人记录。",
         "Front only. No names or private notes.",
       ) +
-      "</small><canvas id=print width=1080 height=1350></canvas>" +
-      (!confirmed &&
-      files[0] &&
-      navigator.share &&
-      navigator.canShare?.({ files })
+      "</small><div class=printFrame><canvas id=print width=1080 height=1350></canvas>" +
+      B("4∶5 ⇄", "ticketRatio(this," + j + ")", "ratioSwitch") +
+      "</div>" +
+      (native
         ? B(
             pairText("分享正面", "Share front"),
             "shareTicket(" + j + ",true)",
-            "confirmShare",
+            "confirmShare gold",
           )
         : "") +
-      B(en ? "Save PNG" : "保存图片", "saveTicket()", "gold") +
+      B(en ? "Save PNG" : "保存图片", "saveTicket()", native ? "" : "gold") +
       B(en ? "Copy game link" : "复制游戏链接", "copyGame(this)") +
       "</div>",
     "ticket",
