@@ -397,27 +397,102 @@
 }
 .ticketShare {
   position: absolute;
-  right: 5px;
-  top: 5px;
+  right: calc(11% - 22px);
+  top: calc(7% - 22px);
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  padding: 0;
   width: 44px;
   height: 44px;
   min-height: 44px;
-  color: #fff;
-  background: #122624;
-  border: 1px solid #ffffff60;
+  color: var(--letter);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
 }
 .ticketShare svg {
-  width: 21px;
+  width: clamp(16px, 5.8cqw, 21px);
+  pointer-events: none;
+}
+.ticketShare:before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+.ticketShare:active:before,
+.ticketShare:focus-visible:before {
+  opacity: 0.15;
+}
+.ticketSlide {
+  container-type: inline-size;
+  scroll-snap-stop: always;
+}
+.ticketRail {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ticketRail.dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.ticketRail.dragging * {
+  cursor: grabbing;
+}
+.deckNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: -10px;
+}
+.deckArrow {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: none;
+}
+.deckArrow svg {
+  width: 18px;
+  vertical-align: middle;
+}
+.deckArrow:first-child svg {
+  transform: rotate(180deg);
+}
+.deckArrow:disabled {
+  opacity: 0.22;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ticketFlip {
+    cursor: grab;
+  }
+  .deckArrow {
+    display: block;
+  }
+  .deckArrow:enabled:hover {
+    background: var(--panel);
+  }
+  .ticketShare:hover:before {
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticketShare:before {
+    transition: opacity 140ms;
+  }
+  .ticketShare:active {
+    transform: scale(0.9);
+  }
 }
 .ticketIndex {
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin: -10px auto 0;
+  margin: 0;
 }
 .ticketIndex button {
   background: transparent;
@@ -537,11 +612,6 @@
 .ticketBack .card.mine {
   color: var(--bg);
   background: var(--accent);
-}
-.ticketShare {
-  right: 8px;
-  top: 8px;
-  background: #101d31e6;
 }
 .ticketIndex button {
   position: relative;

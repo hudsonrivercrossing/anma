@@ -413,6 +413,36 @@ async function practice() {
   await p.close();
 }
 try {
+  const deck = await browser.newPage({
+    viewport: { width: 1120, height: 840 },
+  });
+  deck.setDefaultTimeout(6000);
+  await deck.goto(url + "?replay=cards");
+  const checkCard = async (n) => {
+    await deck.waitForSelector('.ticketStage[data-ticket="' + n + '"]');
+    await deck.waitForTimeout(450);
+    assert.equal(await deck.locator(".turned").count(), 0);
+  };
+  await checkCard(0);
+  const box = await deck.locator(".ticketFlip canvas").first().boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await deck.mouse.move(x, y);
+  await deck.mouse.down();
+  await deck.mouse.move(x - 115, y, { steps: 12 });
+  await deck.mouse.up();
+  await checkCard(1);
+  await deck.mouse.wheel(370, 0);
+  await checkCard(2);
+  await deck.locator(".deckArrow").first().click();
+  await checkCard(1);
+  await deck.keyboard.press("ArrowLeft");
+  await checkCard(0);
+  await deck.mouse.click(x, y);
+  await deck.waitForSelector(".turned");
+  await deck.locator(".ticketShare").first().click();
+  await deck.waitForSelector("#print");
+  await deck.close();
   const demo = await open(url + "?demo=a");
   await demo.waitForSelector("#dispatch strong");
   assert.match(

@@ -27,7 +27,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
  <div class="recapTitle"><strong>${tag(w)} 破案成功</strong></div>
- <div class="ticketRail"></div><div class="ticketIndex"></div>
+ <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
  </div><div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
@@ -242,10 +242,22 @@ function mountTickets() {
       (label, j) => `<article class="ticketSlide">
  <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
  <div class=ticketBack inert><small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
- <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4"/></svg></button></div></article>`,
+ <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
     )
     .join("");
   const slides = Array.from(rail.children);
+  const nav = index.parentElement;
+  nav.replaceChildren(index);
+  for (const step of [-1, 1]) {
+    const arrow = document.createElement("button");
+    arrow.className = "deckArrow";
+    arrow.ariaLabel =
+      step < 0 ? t("上一张", "Previous card") : t("下一张", "Next card");
+    arrow.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    arrow.onclick = () => goTicket(current + step);
+    index.insertAdjacentElement(step < 0 ? "beforebegin" : "afterend", arrow);
+  }
   const stage = rail.closest(".ticketStage");
   let current = -1;
   const update = () => {
@@ -263,11 +275,30 @@ function mountTickets() {
     if (n === current) return;
     current = n;
     stage.dataset.ticket = n;
+    nav.firstElementChild.disabled = n === 0;
+    nav.lastElementChild.disabled = n === slides.length - 1;
     Array.from(index.children).forEach((b, j) =>
       b.setAttribute("aria-pressed", String(j === n)),
     );
   };
   rail.onscroll = update;
+  bindTicketDrag(rail);
+  stage.onkeydown = (e) => {
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      !["ArrowLeft", "ArrowRight"].includes(e.key)
+    )
+      return;
+    e.preventDefault();
+    const next = Math.min(
+      2,
+      Math.max(0, current + (e.key === "ArrowRight" ? 1 : -1)),
+    );
+    goTicket(next);
+    slides[next].querySelector("canvas").focus({ preventScroll: true });
+  };
   update();
   Array.from(rail.children).forEach((slide, j) => {
     const flip = slide.querySelector(".ticketFlip"),
@@ -278,7 +309,10 @@ function mountTickets() {
       back.inert = !turned;
       c.setAttribute("aria-pressed", String(turned));
     };
-    flip.onclick = toggle;
+    flip.onclick = () => {
+      if (!rail.classList.contains("dragged"))
+        j === current ? toggle() : goTicket(j);
+    };
     c.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -318,7 +352,59 @@ function mountTickets() {
     });
   });
 }
+// Touch and trackpad use native momentum. Only emulate drag for a mouse.
+function bindTicketDrag(rail) {
+  let drag = null,
+    suppress = false;
+  rail.onpointerdown = (e) => {
+    suppress = false;
+    rail.classList.remove("dragged");
+    if (
+      e.pointerType !== "mouse" ||
+      e.button !== 0 ||
+      e.target.closest("button")
+    )
+      return;
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      start: rail.scrollLeft,
+    };
+    e.target.setPointerCapture(e.pointerId);
+  };
+  rail.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = drag.x - e.clientX;
+    if (!suppress) {
+      if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(e.clientY - drag.y))
+        return;
+      suppress = true;
+      rail.classList.add("dragging", "dragged");
+    }
+    rail.scrollLeft = drag.start + dx;
+  };
+  rail.onpointerup =
+    rail.onpointercancel =
+    rail.onlostpointercapture =
+      (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        const { start, x } = drag;
+        drag = null;
+        if (!suppress) return;
+        const stride =
+          rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+        const dx = x - e.clientX;
+        const step =
+          e.type === "pointerup" && Math.abs(dx) > Math.min(48, stride * 0.16)
+            ? Math.sign(dx)
+            : 0;
+        rail.classList.remove("dragging");
+        goTicket(Math.round(start / stride) + step);
+      };
+}
 function goTicket(j) {
+  j = Math.max(0, Math.min(2, j));
   const rail = document.querySelector(".ticketRail");
   rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
 }
