@@ -115,47 +115,26 @@ function paintDossier() {
   drawTicket(c, d, tall);
   prepareShare(c);
 }
-// The sixth card. Five outlined cards fan out behind one that stays face down.
+// The game's mark: the sixth card, face down. One shape and one cut.
+const markPath =
+  "M21 7H43Q48 7 48 12V52Q48 57 43 57H21Q16 57 16 52V12Q16 7 21 7ZM32 20 41 32 32 44 23 32Z";
 function sixthMark(size = 32) {
   return (
     '<svg class="sixthMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
     size +
     '" height="' +
     size +
-    '"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">' +
-    [-34, -17, 0, 17, 34]
-      .map(
-        (a) =>
-          '<rect x="24" y="7" width="16" height="25" rx="3" transform="rotate(' +
-          a +
-          ' 32 54)"/>',
-      )
-      .join("") +
-    '</g><rect x="22" y="24" width="20" height="31" rx="3.5" fill="currentColor"/><path d="m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z" fill="var(--cut,var(--bg))"/></svg>'
+    '"><path fill="currentColor" fill-rule="evenodd" d="' +
+    markPath +
+    '"/></svg>'
   );
 }
-function drawMark(ctx, x, y, size, ink, paper) {
+function drawMark(ctx, x, y, size, ink) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 2.4;
-  ctx.lineJoin = "round";
-  for (const a of [-34, -17, 0, 17, 34]) {
-    ctx.save();
-    ctx.translate(32, 54);
-    ctx.rotate((a * Math.PI) / 180);
-    ctx.beginPath();
-    ctx.roundRect(-8, -47, 16, 25, 3);
-    ctx.stroke();
-    ctx.restore();
-  }
   ctx.fillStyle = ink;
-  ctx.beginPath();
-  ctx.roundRect(22, 24, 20, 31, 3.5);
-  ctx.fill();
-  ctx.fillStyle = paper;
-  ctx.fill(new Path2D("m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z"));
+  ctx.fill(new Path2D(markPath), "evenodd");
   ctx.restore();
 }
 // A motto answers to both the role and what the player did with it. Titles

@@ -16,13 +16,13 @@ const sets = [
   {
     key: "A",
     title: "A · Seal",
-    note: "The current family, corrected. Curved solids with small cut-outs. The eagle's beak and the crow's heavy bill are now in the outline, and the albatross glides head-on.",
+    note: "The current family, corrected. Curved solids with small cut-outs. The eagle is in profile so its hooked beak is in the outline, the crow has a heavy bill, and the albatross glides on long thin wings.",
     cap: "round",
     emblems: {
       A: {
         solid:
-          "M0 31Q10 22 20 22Q27 22 30 25Q32 19 34 25Q37 22 44 22Q54 22 64 31Q54 27.5 46 27.5Q40 27.5 36 30Q35 39 32 44Q29 39 28 30Q24 27.5 18 27.5Q10 27.5 0 31Z",
-        gap: "M52 20 51 30M12 20 13 30",
+          "M1 33Q14 17 29.5 26Q32 18 34.5 26Q50 17 63 33Q50 27.5 37.5 34Q36 42 32 48Q28 42 26.5 34Q14 27.5 1 33Z",
+        gap: "M50 20 49 30M14 20 15 30",
         gw: 2.2,
       },
       B: {
@@ -49,10 +49,10 @@ const sets = [
       },
       E: {
         solid:
-          "M32 7C45 7 56 10 59 17L50 29C47 33 44 35 42 36L32 61 22 36C20 35 17 33 14 29L5 17C8 10 19 7 32 7Z",
-        cut: "M14 20H29Q27 26 21 26 16 26 14 20ZM35 20H50Q48 26 43 26 37 26 35 20Z",
-        gap: "M20 35Q32 43 44 35",
-        gw: 2.6,
+          "M8 60C6 42 9 24 20 13C28 6 40 5 47 11L51 16C56 16 61 19 63 25C64 31 62 36 59 41C58 36 56 33 52 32L46 33C45 37 44 40 42 43L45 51 38 49 40 60Z",
+        cut: "M35 17 47 19.5Q44 25 38 23.5Z",
+        gap: "M50.5 15Q47.5 24 50.5 32.5",
+        gw: 2.4,
       },
       F: {
         solid:
@@ -133,6 +133,41 @@ const sets = [
         line: "M24 27 11 7 9 33 32 58 55 33 53 7 40 27Z",
         sw: 5,
       },
+    },
+  },
+];
+// Eagle studies for the Seal family. One will replace the eagle in set A.
+const eagles = [
+  {
+    title: "E1 · Brow and beak",
+    note: "Front view. A heavy head with the beak drawn as its own shape down the centre.",
+    e: {
+      solid:
+        "M32 6C47 6 58 12 58 24C58 33 52 40 44 44L40 46 32 62 24 46 20 44C12 40 6 33 6 24C6 12 17 6 32 6Z",
+      cut: "M11 23 27 28Q24 34 17 32Q12 30 11 23ZM53 23 37 28Q40 34 47 32Q52 30 53 23Z",
+      gap: "M25 33Q30 44 32 57Q34 44 39 33",
+      gw: 2.6,
+    },
+  },
+  {
+    title: "E2 · Profile (now in set A)",
+    note: "Side view. The hooked beak is in the outline, so it reads at any size. Departs from the front view in BRAND.md.",
+    e: {
+      solid:
+        "M8 60C6 42 9 24 20 13C28 6 40 5 47 11L51 16C56 16 61 19 63 25C64 31 62 36 59 41C58 36 56 33 52 32L46 33C45 37 44 40 42 43L45 51 38 49 40 60Z",
+      cut: "M35 17 47 19.5Q44 25 38 23.5Z",
+      gap: "M50.5 15Q47.5 24 50.5 32.5",
+      gw: 2.4,
+    },
+  },
+  {
+    title: "E3 · Head and shoulders",
+    note: "Front view with the shoulders in. A smaller head on a body reads as a bird, and the beak is cut out of the face.",
+    e: {
+      solid:
+        "M32 5C41 5 47 11 47 20C47 25 45 29 43 32C52 36 58 44 60 58H4C6 44 12 36 21 32C19 29 17 25 17 20C17 11 23 5 32 5Z",
+      cut: "M20.5 16 29.5 19.5Q27.5 24 23 22.5ZM43.5 16 34.5 19.5Q36.5 24 41 22.5ZM32 19C35 21 36.3 24 35.6 28L32 36 28.4 28C27.7 24 29 21 32 19Z",
+      gap: "",
     },
   },
 ];
@@ -221,6 +256,18 @@ document.getElementById("emblemSets").innerHTML = sets
 </section>`,
   )
   .join("");
+const eagleSet = (v) => ({ cap: "round", emblems: { E: v.e } });
+document
+  .getElementById("emblemSets")
+  .insertAdjacentHTML(
+    "afterbegin",
+    `<section><div class="head"><h2>Eagle studies for A · Seal</h2></div><p>Three ways to make the eagle read as an eagle. Each is shown at 104, 44, 32 and 20 pixels and on its card.</p><div class="marks" style="grid-template-columns:repeat(3,minmax(0,1fr))">${eagles
+      .map(
+        (v) =>
+          `<div class="mark">${draw(eagleSet(v), "E", 104)}<div class="sizes">${[44, 32, 20].map((n) => draw(eagleSet(v), "E", n)).join("")}</div><div class="card" style="background:var(--role-eagle);max-width:150px;margin:10px auto 0">${draw(eagleSet(v), "E", 120)}</div><b>${v.title}</b><small>${v.note}</small></div>`,
+      )
+      .join("")}</div></section>`,
+  );
 const markSvg = (m, size) =>
   `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${m.svg}</svg>`;
 document.getElementById("marks").innerHTML = marks

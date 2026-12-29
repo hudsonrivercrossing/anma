@@ -1,46 +1,42 @@
-// The six role emblems on a 64 grid. Each is a solid shape with transparent
-// cut-outs and one stroked gap. Antlers are stroked limbs. The small cut drops
-// the gap so the silhouette stays clean at 20 pixels.
+// The six role emblems on a 64 grid (the Seal family). Each is a solid shape
+// with transparent cut-outs and at most one stroked gap. Antlers are stroked
+// limbs. The small cut drops cut-outs and gaps so the silhouette stays clean
+// at 20 pixels. Candidates are drawn in brand/options.js first.
 const emblems = {
   A: {
     solid:
-      "M32 5C33.5 8 35 12 35.5 18Q47 14.5 56 18.5L64 26 55 22.5Q46 20.5 36 25L35 38 38 48 32 45 26 48 29 38 28 25Q18 20.5 9 22.5L0 26 8 18.5Q17 14.5 28.5 18C29 12 30.5 8 32 5Z",
-    cut: "",
-    gap: "M47.5 12 46.5 25M16.5 12 17.5 25",
+      "M1 33Q14 17 29.5 26Q32 18 34.5 26Q50 17 63 33Q50 27.5 37.5 34Q36 42 32 48Q28 42 26.5 34Q14 27.5 1 33Z",
+    gap: "M50 20 49 30M14 20 15 30",
     gw: 2.2,
   },
   B: {
     solid:
-      "M32 12C46 12 57 22 57 36 57 50 46 60 32 60 18 60 7 50 7 36 7 22 18 12 32 12ZM13 6.5a7.5 7.5 0 1 1 -.01 0ZM51 6.5a7.5 7.5 0 1 1 -.01 0Z",
-    cut: "M23.5 26.4a2.8 2.8 0 1 0 .01 0ZM40.5 26.4a2.8 2.8 0 1 0 .01 0ZM27.5 38H36.5L32 43.5Z",
-    gap: "M32 33.5a11 10 0 1 0 .01 0Z",
-    gw: 2.4,
+      "M32 13C45 13 55 23 55 36 55 49 45 59 32 59 19 59 9 49 9 36 9 23 19 13 32 13ZM14 6a8.5 8.5 0 1 1 -.01 0ZM50 6a8.5 8.5 0 1 1 -.01 0Z",
+    cut: "M19 29H28Q27 33.5 23.5 33.5 20 33.5 19 29ZM36 29H45Q44 33.5 40.5 33.5 37 33.5 36 29ZM27 41H37L32 47Z",
+    gap: "",
   },
   C: {
     solid:
-      "M56 22.5 47 15C45 9 38 7 32 10 26 13 24 19 23 25 14 32 7 43 3 57 10 53 17 51 23 51L24 59H29L29.5 51H33.5L34.5 59H39.5L39 49C46 44 49 37 48 28Z",
-    cut: "M38 14.6a2.4 2.4 0 1 0 .01 0Z",
-    gap: "M50 31C38 30 25 39 9 54",
-    gw: 2.8,
+      "M63 23 45 16C42 10 36 8 30 10 25 12 23 19 22 25 13 32 6 43 1 59 9 55 17 52 24 51L25 60H34L33 50C42 45 47 38 47 30L46 26Z",
+    cut: "M37 15.6a2.3 2.3 0 1 1 -.01 0Z",
+    gap: "M48 32C37 31 24 40 8 55",
+    gw: 2.6,
   },
   D: {
     solid:
-      "M32 61Q26 57 24.5 48C23 42 21 38 21 34L7 31Q11 24 22 27Q32 23 42 27Q53 24 57 31L43 34C43 38 41 42 39.5 48Q38 57 32 61Z",
-    cut: "M26 33.2a1.9 3.1 0 1 0 .01 0ZM38 33.2a1.9 3.1 0 1 0 .01 0ZM29 54H35L32 58Z",
-    gap: "M24 47Q32 42 40 47",
-    gw: 2.4,
+      "M32 61Q25 57 23.5 48C22 42 19 38 19 34L5 31Q9 24 21 27Q32 23 43 27Q55 24 59 31L45 34C45 38 42 42 40.5 48Q39 57 32 61Z",
+    cut: "M24 33.5H30Q29.5 37.5 27 37.5 24.5 37.5 24 33.5ZM34 33.5H40Q39.5 37.5 37 37.5 34.5 37.5 34 33.5ZM29 54H35L32 58Z",
+    gap: "",
     limbs:
-      "M26 25C25 17 19 13 16 4M21 13 10 9M24 19 14 18M38 25C39 17 45 13 48 4M43 13 54 9M40 19 50 18",
-    lw: 4,
+      "M26 25C25 17 19 13 15 4M21 13 9 9M38 25C39 17 45 13 49 4M43 13 55 9",
+    lw: 4.2,
   },
   E: {
     solid:
-      "M32 7C44 7 55 10 57 19 57 32 46 42 39 50 36 54 33 58 32 62 31 58 28 54 25 50 18 42 7 32 7 19 9 10 20 7 32 7Z",
-    cut: "M13 24.5H28.5Q25 32 17 29.5ZM51 24.5H35.5Q39 32 47 29.5ZM26 38C28 40 30 44 30.7 53 27.5 49 26 43 26 38ZM38 38C36 40 34 44 33.3 53 36.5 49 38 43 38 38Z",
-    gap: "M4 12Q22 14 32 23Q42 14 60 12",
-    gw: 3,
-    // A bare shield says nothing at 20 pixels, so the small cut keeps the eyes.
-    small: "M12 23H29Q25 33 16 30ZM52 23H35Q39 33 48 30Z",
+      "M8 60C6 42 9 24 20 13C28 6 40 5 47 11L51 16C56 16 61 19 63 25C64 31 62 36 59 41C58 36 56 33 52 32L46 33C45 37 44 40 42 43L45 51 38 49 40 60Z",
+    cut: "M35 17 47 19.5Q44 25 38 23.5Z",
+    gap: "M50.5 15Q47.5 24 50.5 32.5",
+    gw: 2.4,
   },
   F: {
     solid:
@@ -105,11 +101,14 @@ function animal(x, full = false) {
     id +
     '"><rect width="64" height="64" fill="#fff"/>' +
     (e.cut ? '<path d="' + e.cut + '"/>' : "") +
-    '<path d="' +
-    e.gap +
-    '" fill="none" stroke="#000" stroke-width="' +
-    e.gw +
-    '" stroke-linecap="round"/></mask><g mask="url(#' +
+    (e.gap
+      ? '<path d="' +
+        e.gap +
+        '" fill="none" stroke="#000" stroke-width="' +
+        e.gw +
+        '" stroke-linecap="round"/>'
+      : "") +
+    '</mask><g mask="url(#' +
     id +
     ')"><path fill="currentColor" d="' +
     e.solid +
@@ -135,7 +134,9 @@ function drawEmblem(ctx, x, cx, cy, size, color) {
   }
   g.globalCompositeOperation = "destination-out";
   if (e.cut) g.fill(new Path2D(e.cut));
-  g.lineWidth = e.gw;
-  g.stroke(new Path2D(e.gap));
+  if (e.gap) {
+    g.lineWidth = e.gw;
+    g.stroke(new Path2D(e.gap));
+  }
   ctx.drawImage(layer, cx - size / 2, cy - size / 2);
 }
