@@ -64,10 +64,10 @@
   --good: oklch(0.88 0.163 138);
   --bad: oklch(0.7 0.156 14);
   --role-albatross: oklch(0.79 0.088 235);
-  --role-bear: oklch(0.71 0.07 55);
+  --role-bear: oklch(0.79 0.054 50);
   --role-crow: oklch(0.74 0.101 290);
   --role-deer: oklch(0.81 0.11 172);
-  --role-eagle: oklch(0.84 0.136 108);
+  --role-eagle: oklch(0.86 0.136 104);
   --role-fox: oklch(0.74 0.155 48);
 }
 [data-theme="light"] {
@@ -84,9 +84,9 @@
   --good: oklch(0.45 0.139 140);
   --bad: oklch(0.42 0.152 14);
   --role-albatross: oklch(0.47 0.1 235);
-  --role-bear: oklch(0.38 0.052 55);
+  --role-bear: oklch(0.38 0.056 50);
   --role-crow: oklch(0.44 0.162 290);
   --role-deer: oklch(0.46 0.085 172);
-  --role-eagle: oklch(0.42 0.091 108);
+  --role-eagle: oklch(0.31 0.067 104);
   --role-fox: oklch(0.475 0.124 48);
 }

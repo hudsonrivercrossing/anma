@@ -48,6 +48,25 @@ function finish() {
   if (w < 0) advance();
   loop();
 }
+// In practice the others answer instantly. Hold the board on the player's own
+// result for a beat first, so two sets of changes never arrive as one.
+let turnPause = null;
+function finishPaced() {
+  const wait =
+    typeof window.matchMedia !== "function" ? 0 : matchMediaSafe() ? 500 : 1150;
+  if (!wait || w >= 0 || live) return finish();
+  screen(
+    "<div class=pending>" +
+      pairText("其他人行动中", "The others are moving") +
+      "</div>",
+    "wait",
+  );
+  clearTimeout(turnPause);
+  turnPause = setTimeout(() => {
+    turnPause = null;
+    finish();
+  }, wait);
+}
 function cards(a, end = false) {
   return (
     "<div class=cards>" +
@@ -286,6 +305,7 @@ function launch(sure = false) {
   start();
 }
 function goHome() {
+  clearTimeout(turnPause);
   clearVerdict();
   closePop();
   dockSize?.disconnect();
@@ -301,6 +321,7 @@ function goHome() {
   scrollTo(0, 0);
 }
 function start() {
+  clearTimeout(turnPause);
   clearVerdict();
   startedAt = Date.now();
   previousHands.clear();
@@ -656,7 +677,7 @@ function investigate() {
 }
 function resolveMask(take) {
   change(take);
-  if (H === 1) return finish();
+  if (H === 1) return finishPaced();
   screen(
     "你的身份为 " +
       T[i] +
@@ -666,7 +687,7 @@ function resolveMask(take) {
 }
 function inspect(a, x) {
   check(a, x);
-  if (H === 1) return finish();
+  if (H === 1) return finishPaced();
   screen(
     '<span class="result">' +
       intel(P[i].log[0]) +
@@ -735,7 +756,7 @@ function ask(j, x) {
   );
 }
 function receipt(cb = finish) {
-  if (H === 1) return cb();
+  if (H === 1) return cb === finish ? finishPaced() : cb();
   screen(
     "<div class=result>" +
       intel(P[v].log[0], true) +

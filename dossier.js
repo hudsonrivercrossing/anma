@@ -158,7 +158,7 @@ const roleMotto = {
 const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
   天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
-  外交家: ["我带来的每句话都是真的。", "Every word I traded was true."],
+  外交家: ["谈成的每一笔，我都没掺假。", "Every deal I closed was clean."],
   双面间谍: ["真话和假话，我都说得很真。", "I meant it both times."],
   神枪手: ["我很少问错人。", "I rarely ask the wrong person."],
   屡败屡战: ["再给我一站，我就猜对了。", "One more stop and I’d have it."],
@@ -192,10 +192,7 @@ const pairedMotto = {
     C: ["骗过我的人，我都记得。", "I remember everyone who lied to me."],
     D: ["我还是愿意相信下一位。", "I’d still trust the next stranger."],
     E: ["我看见了陷阱，还是走了过去。", "I saw the trap and walked in."],
-    F: [
-      "我难得说一次真话，就被骗了。",
-      "The one time I was honest, I was robbed.",
-    ],
+    F: ["我一说真话，就被骗。", "Whenever I tell the truth, I get robbed."],
   },
   千面人: {
     A: ["我换了航线，没通知任何人。", "I changed course and told no one."],

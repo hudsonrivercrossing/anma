@@ -27,9 +27,9 @@ const translations = {
   自动托管已关: "Auto-play off",
   等待重连: "Waiting for reconnection",
   "行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。":
-    "A bot steps in after 60s per action, 30s per whisper or 30s offline.",
+    "A bot steps in after 60s per action, 30s per whisper or 30s offline. ",
   "不限时。掉线后全桌会等你回来。":
-    "No timers. If you disconnect, the table waits for you.",
+    "No timers. If you disconnect, the table waits for you. ",
   "主动离开立即托管。房主离线 60 秒后移交。":
     "Leaving hands your seat to a bot. Hosting transfers after 60s offline.",
 

@@ -124,10 +124,10 @@ const ramps = {
 // or with gold.
 const animals = {
   A: ["albatross", 235, 0.79, 0.7, 0.47, 1],
-  B: ["bear", 55, 0.71, 0.4, 0.38, 0.55],
+  B: ["bear", 50, 0.79, 0.4, 0.38, 0.55],
   C: ["crow", 290, 0.74, 0.7, 0.44, 0.65],
   D: ["deer", 172, 0.81, 0.7, 0.46, 0.95],
-  E: ["eagle", 108, 0.84, 0.75, 0.42, 1],
+  E: ["eagle", 104, 0.86, 0.75, 0.31, 1],
   F: ["fox", 48, 0.74, 0.9, 0.475, 0.95],
 };
 const accents = Object.fromEntries(
@@ -277,26 +277,48 @@ const toLCH = (rgb) => {
     B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s2;
   return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI];
 };
-// Machado et al. 2009, full deuteranopia, applied in linear RGB.
-const deutan = (c) => {
-  const [r, g2, b] = toRGB(c);
-  return toLCH([
-    0.367322 * r + 0.860646 * g2 - 0.227968 * b,
-    0.280085 * r + 0.672501 * g2 + 0.047413 * b,
-    -0.01182 * r + 0.04294 * g2 + 0.968881 * b,
-  ]);
+// Machado et al. 2009, full severity, applied in linear RGB.
+const cvd = {
+  deutan: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  protan: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+};
+const seenAs = (kind, c) => {
+  const v = toRGB(c);
+  return toLCH(
+    cvd[kind].map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]),
+  );
 };
 const apart = [];
 for (const [name, t] of Object.entries(themes)) {
   const roles = Object.entries(accents).map(([k, a]) => [k, a[name]]);
   for (const [k, c2] of roles)
-    for (const other of ["good", "bad", "accent", "soft"])
+    for (const other of ["good", "bad", "accent", "soft"]) {
       apart.push({
         theme: name,
         pair: k + " vs " + other,
         d: dist(c2, t[other]),
         need: 0.06,
       });
+      // Status colours must also stay apart from every accent for red-green
+      // colour vision. Gold and secondary text carry no state, so they are
+      // reported in normal vision only.
+      if (other === "good" || other === "bad")
+        for (const kind of ["deutan", "protan"])
+          apart.push({
+            theme: name,
+            pair: k + " vs " + other + " " + kind,
+            d: dist(seenAs(kind, c2), seenAs(kind, t[other])),
+            need: 0.03,
+          });
+    }
   for (let i2 = 0; i2 < 6; i2++)
     for (let j = i2 + 1; j < 6; j++) {
       apart.push({
@@ -305,12 +327,13 @@ for (const [name, t] of Object.entries(themes)) {
         d: dist(roles[i2][1], roles[j][1]),
         need: 0.08,
       });
-      apart.push({
-        theme: name,
-        pair: roles[i2][0] + roles[j][0] + " deutan",
-        d: dist(deutan(roles[i2][1]), deutan(roles[j][1])),
-        need: 0.03,
-      });
+      for (const kind of ["deutan", "protan"])
+        apart.push({
+          theme: name,
+          pair: roles[i2][0] + roles[j][0] + " " + kind,
+          d: dist(seenAs(kind, roles[i2][1]), seenAs(kind, roles[j][1])),
+          need: 0.03,
+        });
     }
 }
 const tooClose = apart.filter((x) => x.d < x.need);

@@ -884,3 +884,44 @@ button.gold:disabled {
   width: 72px;
   height: 72px;
 }
+/* v53 follow-up */
+#dispatch .cause {
+  display: block;
+  color: var(--soft);
+  margin-bottom: 2px;
+}
+.verdictRoles i.revealed {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  min-width: 54px;
+}
+.verdictRoles i.revealed .animal[data-role="A"] {
+  color: var(--role-albatross);
+}
+.verdictRoles i.revealed .animal[data-role="B"] {
+  color: var(--role-bear);
+}
+.verdictRoles i.revealed .animal[data-role="C"] {
+  color: var(--role-crow);
+}
+.verdictRoles i.revealed .animal[data-role="D"] {
+  color: var(--role-deer);
+}
+.verdictRoles i.revealed .animal[data-role="E"] {
+  color: var(--role-eagle);
+}
+.verdictRoles i.revealed .animal[data-role="F"] {
+  color: var(--role-fox);
+}
+.verdictRoles i.revealed .animal {
+  width: 32px;
+  height: 32px;
+}
+.verdictRoles i.revealed small {
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}

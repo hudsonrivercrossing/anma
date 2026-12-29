@@ -118,7 +118,14 @@ function nextVerdict() {
     strip.className = "verdictRoles";
     Array.from(roles).forEach((role, n) => {
       const card = document.createElement("i");
-      card.innerHTML = animal(role) + "<small>" + role + "</small>";
+      // A wrong guess is shown as the letters that were submitted. A reveal
+      // names who held each role.
+      card.innerHTML =
+        animal(role) +
+        "<small>" +
+        (kind === "miss" ? role : tag(n)) +
+        "</small>";
+      if (kind !== "miss") card.className = "revealed";
       card.style.setProperty("--n", n);
       strip.append(card);
     });

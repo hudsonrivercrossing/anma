@@ -122,7 +122,12 @@ function showDispatch(p) {
           )
       : [];
     panel.innerHTML =
-      leaks.length > 1 ? leaks.map((x) => intel(x)).join("<br>") : intel(entry);
+      (leaks.length
+        ? "<small class=cause>" + leakCause(p, entry) + "</small>"
+        : "") +
+      (leaks.length > 1
+        ? leaks.map((x) => intel(x)).join("<br>")
+        : intel(entry));
     if (changed) panel.className = "arrived clueLine";
     return { signal, log };
   }
@@ -206,6 +211,26 @@ function showDispatch(p) {
   return { signal, log };
 }
 
+// A leak is written straight after the whisper that caused it, and that
+// whisper is public. Name the two who betrayed each other.
+function leakCause(p, line) {
+  const at = p.log.indexOf(line);
+  const source = p.log
+    .slice(at + 1)
+    .find(
+      (t) => / 与 P\d 密谈/.test(t) && t.split("　")[0] === line.split("　")[0],
+    );
+  const m = source?.match(/P([1-5]) 与 P([1-5]) 密谈/);
+  return m
+    ? tag(m[1] - 1) +
+        pairText(" 和 ", " and ") +
+        tag(m[2] - 1) +
+        pairText(
+          " 密谈破裂，互相背叛。身份泄露：",
+          " both betrayed. A role leaked:",
+        )
+    : "";
+}
 // Compare only snapshots already visible to this seat. Rebuilding the action
 // panel or reconnecting to the same step must not replay an old event.
 function revealChanges(p, prior, state, delta) {
@@ -262,6 +287,10 @@ function revealChanges(p, prior, state, delta) {
         delta.findIndex((a) => a.includes("抽到面具牌")) < delta.indexOf(line)
       )
         continue;
+      if (kind === "截获") {
+        const why = leakCause(p, line);
+        if (why && !messages.includes(why)) messages.push(why);
+      }
       messages.push(
         (kind === "截获"
           ? pairText("截获", "Intercepted")
