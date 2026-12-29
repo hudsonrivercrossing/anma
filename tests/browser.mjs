@@ -23,7 +23,7 @@ async function open(href) {
 async function play(n, d) {
   let host = await open(url);
   let tabs = [host];
-  assert.equal(await host.locator("#home button:visible").count(), 3);
+  assert.equal(await host.locator("#home .play button:visible").count(), 3);
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 3);
   assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
@@ -256,6 +256,9 @@ async function play(n, d) {
       await guest.locator(".guestRoom").waitFor();
       await guest.reload();
       await guest.locator(".guestRoom").waitFor();
+      await guest.locator("#historyBtn").click();
+      await guest.locator("#pop[open]").waitFor();
+      await guest.locator("#pop > .bar button").click();
       await host.reload();
       await host.locator(".detailEntry").click();
       await host.locator(".tabs button").nth(1).click();

@@ -35,6 +35,9 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
  <div id=standings></div></dialog></section>
  <div class=dock>${live?.players[v]?.ready ? "<small>" + pairText("已准备，开局时自动进入。", "Ready. You’ll join automatically.") + "</small>" + B(pairText("返回等待室", "Back to waiting room"), "guestRoom()", "gold") : live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+  document
+    .querySelector(".finish + .dock")
+    .prepend(document.querySelector(".detailEntry"));
   finalState.me = me;
   finalState.duration =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");

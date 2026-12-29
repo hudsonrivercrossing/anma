@@ -134,10 +134,9 @@ function connect(o) {
     )
       lastKey = "";
     if (d.game?.w >= 0 && d.players[v].ready && !viewingResults) {
-      w = d.game.w;
       lastKey = key;
       if (!document.querySelector(".guestRoom")) closePop();
-      return guestRoom();
+      return renderOnline();
     }
     if (
       d.game &&
@@ -196,6 +195,10 @@ function connect(o) {
             ? "房间已过期"
             : "连接失败，请刷新页面",
       );
+      if (e.code === 4004) {
+        write("last", "");
+        write("token." + o.id, "");
+      }
       $("board").hidden = false;
       $("board").inert = false;
       $("board").innerHTML = B("返回首页", "location.href='./'");

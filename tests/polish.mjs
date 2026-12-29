@@ -47,8 +47,17 @@ try {
           await snap("story");
           await p.locator(".ticketFlip canvas").last().tap();
           await snap("back");
+          await p.evaluate(() => {
+            navigator.canShare = () => true;
+            navigator.share = async ({ files }) => {
+              window.sent = files[0].name;
+            };
+          });
           await p.locator(".ticketShare").last().tap();
           await snap("share");
+          assert.equal(await p.evaluate(() => window.sent), undefined);
+          await p.locator(".confirmShare").click();
+          await p.waitForFunction(() => window.sent === "ANMA-story.png");
           await p.locator("#pop > .bar button").click();
           await p.locator(".detailEntry").tap();
           await snap("details");

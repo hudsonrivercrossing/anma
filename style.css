@@ -870,12 +870,6 @@ td.n {
 #board .dock:has(.pending) {
   max-height: 35dvh;
 }
-#dock:has(button[onclick*="vote"]) .row button:first-child {
-  color: var(--good);
-}
-#dock:has(button[onclick*="vote"]) .row button:last-child {
-  color: var(--bad);
-}
 .finish .tabs {
   gap: 0;
   border-bottom: 1px solid var(--edge);

@@ -324,3 +324,64 @@ body:has(#home:not([hidden])) #badge {
     font-size: 13px;
   }
 }
+.finish + .dock {
+  padding-top: 0;
+}
+.finish + .dock .detailEntry {
+  border: 0;
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+}
+.finish + .dock .row {
+  margin: 0;
+}
+.ticketStage {
+  min-height: min(
+    760px,
+    calc(
+      100svh - 200px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    )
+  );
+  padding-bottom: 8px;
+}
+.ticketStage .ticketBody,
+.homeFlip,
+.ticketShare,
+.ticketIndex button {
+  -webkit-tap-highlight-color: transparent;
+}
+.ticketBack > button {
+  margin-top: 10px;
+}
+@media (max-height: 710px) {
+  .ticketStage {
+    padding: 0;
+    min-height: 0;
+  }
+  .ticketRail {
+    padding-block: 14px;
+    --width: min(85%, max(206px, calc((100svh - 345px) * 0.8)));
+  }
+  .turnHint {
+    margin-top: 2px;
+  }
+  .ticketBack {
+    padding: 32px 10px 14px;
+  }
+  .ticketBack h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .ticketBack p {
+    margin: 6px auto;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #board:has(#dispatch.duel) .intelFlash {
+    animation-delay: 490ms;
+  }
+}
