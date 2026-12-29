@@ -128,9 +128,6 @@
   margin: 6px 0 14px;
 }
 @media (max-height: 700px) {
-  #home .fan {
-    height: 18dvh;
-  }
   .brandLine {
     margin: 4px 0 6px;
   }

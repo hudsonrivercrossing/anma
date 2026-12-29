@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>桌面实验 · Table lab</title>
+    <link rel="stylesheet" href="../../brand/tokens.css" />
+    <link rel="stylesheet" href="table.css" />
+  </head>
+  <body>
+    <main class="lab">
+      <header class="top">
+        <h1>桌面实验 <small>Table lab</small></h1>
+        <div class="tools">
+          <button type="button" id="theme" class="ghost">浅色 <small>Light</small></button>
+          <button type="button" id="reset" class="ghost">重置 <small>Reset</small></button>
+        </div>
+      </header>
+
+      <div class="seg" id="takes" role="group" aria-label="方案 Take">
+        <button type="button" data-take="web" aria-pressed="true">全网 <small>Web</small></button>
+        <button type="button" data-take="focus" aria-pressed="false">聚焦 <small>Focus</small></button>
+        <button type="button" data-take="deal" aria-pressed="false">拖牌 <small>Deal</small></button>
+      </div>
+
+      <div class="row">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="seg small" id="scenes" role="group" aria-label="局面 Scene">
+          <button type="button" data-scene="mid" aria-pressed="true">中盘</button>
+          <button type="button" data-scene="early" aria-pressed="false">开局</button>
+        </div>
+        <button type="button" id="gridToggle" class="ghost" aria-pressed="false">格子 <small>Grid</small></button>
+      </div>
+
+      <section class="stage" id="stage" aria-label="牌桌 Table">
+        <svg id="lines" aria-hidden="true"></svg>
+        <div id="nodes"></div>
+      </section>
+
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="hint" id="hint"></p>
+
+      <section class="grid" id="grid" hidden aria-label="经典格子 Classic grid"></section>
+    </main>
+
+    <div class="scrim" id="scrim" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <h2 id="sheetTitle"></h2>
+        <p id="sheetBody"></p>
+        <div class="choices" id="choices">
+          <button type="button" class="primary" data-choice="coop">合作 <small>Cooperate</small></button>
+          <button type="button" class="danger" data-choice="betray">背叛 <small>Betray</small></button>
+        </div>
+        <button type="button" class="ghost wide" id="sheetClose">取消 <small>Cancel</small></button>
+      </div>
+    </div>
+
+    <script src="../../emblems.js"></script>
+    <script src="table.js"></script>
+  </body>
+</html>

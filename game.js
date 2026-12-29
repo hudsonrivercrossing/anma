@@ -130,6 +130,22 @@ function rules() {
   briefing(true);
   popup("玩法", "", "guide");
 }
+// There is no reporting service. If a script fails, say so once instead of
+// leaving a frozen screen.
+let crashed = false;
+function crashNotice() {
+  if (crashed) return;
+  crashed = true;
+  const note = $("network");
+  if (!note) return;
+  note.hidden = false;
+  note.innerHTML = pairText(
+    "出了点问题。刷新页面可以继续。",
+    "Something went wrong. Reload the page to continue.",
+  );
+}
+addEventListener("error", crashNotice);
+addEventListener("unhandledrejection", crashNotice);
 let live = null;
 function settings() {
   const playing = $("home").hidden && !$("board").hidden;
@@ -304,8 +320,15 @@ function launch(sure = false) {
   localRoom = { match: 0 };
   start();
 }
+function showAlbumLink() {
+  const link = $("albumHome");
+  if (!link || typeof ownedStamps !== "function") return;
+  link.hidden = !ownedStamps().size;
+  if (!link.hidden) link.innerHTML = albumLabel();
+}
 function goHome() {
   clearTimeout(turnPause);
+  showAlbumLink();
   clearVerdict();
   closePop();
   dockSize?.disconnect();
@@ -872,12 +895,5 @@ theme(
   ),
 );
 $("resume").hidden = !read("state");
-try {
-  if (!sessionStorage.getItem("anma-fan") && !location.search) {
-    $("home").classList.add("opening");
-    sessionStorage.setItem("anma-fan", "1");
-    setTimeout(() => $("home").classList.remove("opening"), 600);
-  }
-} catch {}
 if (!read("trained") && !read("state") && !read("last"))
   $("learnNow").hidden = false;

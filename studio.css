@@ -1,7 +1,3 @@
-.shareEntry {
-  width: 100%;
-  margin-top: 12px;
-}
 #printroom {
   text-align: center;
 }
@@ -254,22 +250,7 @@
 #printroom .row button {
   min-width: 0;
 }
-.resultNav {
-  margin: 0 0 12px;
-}
-.resultNav button {
-  background: none;
-  border: 0;
-  padding: 0 4px;
-  min-height: 44px;
-  color: var(--soft);
-  font-size: 14px;
-}
-.resultNav .shareEntry {
-  width: auto;
-  margin: 0 0 0 auto;
-  color: var(--accent);
-}
+
 #printroom > .nativeShare {
   background: var(--primary);
   color: var(--on-primary);

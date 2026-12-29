@@ -124,9 +124,15 @@ export class Room extends DurableObject {
       token: d.players[j].token,
       ...(d.players[j].away ? { away: d.players[j].away } : {}),
     }));
-    d.leaders = remaining.flatMap((j, k) =>
-      d.leaders?.[j] ? [{ ...d.leaders[j], j: k }] : [],
-    );
+    // Humans keep their tally under their new seat. A bot is known by its
+    // seat, so its tally stays only while that seat is still a bot's.
+    const tallies = [];
+    remaining.forEach((j, k) => {
+      if (d.leaders?.[j]) tallies[k] = { ...d.leaders[j], j: k };
+    });
+    for (let k = Math.max(remaining.length, d.players.length); k < 5; k++)
+      if (d.leaders?.[k]) tallies[k] = d.leaders[k];
+    d.leaders = tallies;
     for (const socket of this.ctx.getWebSockets()) {
       const info = socket.deserializeAttachment();
       if (info?.seat == null) continue;

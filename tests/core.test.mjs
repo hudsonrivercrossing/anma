@@ -108,20 +108,23 @@ test("two independent recipients and no public identity hints", () => {
   assert(Math.abs(counts / 12000 - 1 / 3) < 0.02);
   console.log("same recipient", counts);
 });
-test("bot win, human ties, assist, room idempotency", () => {
+test("everyone scores: bot win, ties, assist, room idempotency", () => {
   runInNewContext(
     src +
       `;mode(1);init();P.forEach((p,j)=>p.k.length=[1,2,2,10,4][j])
- P[0].k.length=2; const tiedTop=rankMatch(P,4,4,120).filter(a=>a.humanRank===1); if(tiedTop.length!==3||tiedTop.some(a=>a.points!==7/3))throw Error("first-place ties");P[0].k.length=1
+ P[0].k.length=2; const tied=rankMatch(P,4,4,120).filter(a=>a.rank===2); if(tied.length!==3||tied.some(a=>a.points!==2))throw Error("ties share places two to four");P[0].k.length=1
  let room={match:1},rows=rankMatch(P,4,4,120);credit(room,rows);credit(room,rows)
- if(room.leaders.length!==4||room.leaders.some(p=>p.wins||p.games!==1)||room.leaders[0].points!==4||room.leaders[1].points!==1.5)throw Error()
+ if(room.leaders.length!==5||room.leaders.some(p=>p.games!==1))throw Error("all five are credited once")
+ if(room.leaders[4].wins!==1||room.leaders[4].points!==7)throw Error("the winning bot scores five plus two")
+ if(room.leaders[0].points!==3||room.leaders[1].points!==1.5||room.leaders[3].points!==0||room.leaders[0].wins)throw Error("places")
  room.match++;credit(room,rankMatch(P,0,4,120))
- if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error()
+ if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error("human win")
  P[0].metrics.turns=3;P[0].metrics.auto=2
- room.match++;credit(room,rankMatch(P,0,4,120));if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error()
+ room.match++;credit(room,rankMatch(P,0,4,120));if(room.leaders[0].wins!==1||room.leaders[0].points!==10)throw Error("assisted play scores nothing")
  `,
   );
 });
+
 test("timeouts and bot takeover finish every mode and final data only appears at settlement", () => {
   for (let d = 0; d < 4; d++)
     for (let n = 1; n <= 5; n++) {
@@ -193,7 +196,7 @@ test("progress starts at the conditional count for every deck", () => {
       src +
         `;mode(${n});init();[P[0].metrics.initial,P[0].k.length,rankMatch(P,0,1,P[0].metrics.initial)[0].progress]`,
     );
-    const expected = [24, 120, , 120][n];
+    const expected = [24, 120, null, 120][n];
     assert.deepEqual(Array.from(actual), [expected, expected, 0]);
   }
 });

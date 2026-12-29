@@ -45,26 +45,26 @@ async function play(n, d) {
       await host.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
     );
   };
-  await guideClick("Reveal my role");
-  assert.equal(await host.locator(".lesson0 td.y").count(), 1);
-  await guideClick("Start walkthrough");
+  await guideClick("Turn over my card");
+  assert.equal(await host.locator(".lesson0 .roleReveal").count(), 1);
+  await guideClick("Next");
   await guideClick(n === 5 ? "Cole" : "Leo");
   await host
-    .getByText(n === 5 ? "24 left" : "96 left", { exact: true })
+    .getByText(n === 5 ? "24 possibilities left" : "96 possibilities left", {
+      exact: true,
+    })
     .waitFor();
   await guideClick("Next");
   await guideClick(n === 5 ? "Betray" : "Cooperate");
-  await guideClick("What if Max betrayed?");
   await guideClick("Next");
   await guideClick(n === 5 ? "Blind swap" : "Keep my role");
   await guideClick("Next");
   if (n === 5) {
-    await guideClick("A · Albatross");
-    await guideClick("Submit answer");
-    await host.getByText("Seat 1 guessed wrong.").waitFor();
-    await guideClick("Next turn · Wait");
-  } else await guideClick("Check Max first");
-  await guideClick("Submit answer");
+    await guideClick("Albatross");
+    await host.getByText("Wrong. Max is not the Albatross.").waitFor();
+    await guideClick("Guess again");
+  }
+  await guideClick("Deer");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
   assert.equal(await host.locator(".reference").count(), 8);
@@ -112,6 +112,9 @@ async function play(n, d) {
   await host.waitForFunction((n) => live.players.length === n, n);
   const learner = tabs[1];
   await learner.locator(".learnRoom").click();
+  // Turn over the card, then move on to the check.
+  await learner.locator(".guideActions .gold").click();
+  await learner.locator(".roleReveal").waitFor();
   await learner.locator(".guideActions .gold").click();
   await learner.locator(".lesson1").waitFor();
   await host
@@ -228,7 +231,8 @@ async function play(n, d) {
         await p.locator(".caseLog summary").click();
         assert(await p.locator(".caseLog .logs").isVisible());
         await p.locator(".tabs button").nth(1).click();
-        assert.equal(await p.locator("#standings .placing").count(), n);
+        // The room leaderboard counts every seat, bots included.
+        assert.equal(await p.locator("#standings .placing").count(), 5);
         if (p !== host) await p.locator(".dismissDetails").click();
       }
       for (const width of [320, 375, 430]) {

@@ -142,10 +142,6 @@ try {
           lesson.share = true;
           drawLesson();
         }
-        if (step === 3) {
-          lesson.swap = true;
-          drawLesson();
-        }
       }, step);
       await page.waitForTimeout(step === 0 ? 2500 : 480);
       assert(
