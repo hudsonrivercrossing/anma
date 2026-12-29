@@ -527,7 +527,7 @@
   color: var(--good);
 }
 .ticketStage {
-  --aura: #719fec;
+  --aura: var(--accent);
   isolation: isolate;
   position: relative;
   display: flex;
@@ -540,12 +540,6 @@
     )
   );
   padding: 10px 0 18px;
-}
-.ticketStage[data-ticket="1"] {
-  --aura: #e4ab5b;
-}
-.ticketStage[data-ticket="2"] {
-  --aura: #e95b41;
 }
 .ticketStage:before {
   content: "";
@@ -561,8 +555,8 @@
   margin-inline: -8px;
 }
 .ticketBody {
-  --reverse: #13253c;
-  --letter: #fff2d7;
+  --reverse: var(--panel);
+  --letter: var(--ink);
   position: relative;
   border-radius: 16px;
   box-shadow:
@@ -570,14 +564,6 @@
     0 2px 3px #0003;
   opacity: var(--light, 1);
   perspective: 1200px;
-}
-.ticketSlide:nth-child(2) .ticketBody {
-  --reverse: #eee1bf;
-  --letter: #182e2d;
-}
-.ticketSlide:nth-child(3) .ticketBody {
-  --reverse: #862a21;
-  --letter: #fff0c7;
 }
 .ticketBody:after {
   content: "";

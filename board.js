@@ -32,7 +32,7 @@ function handStatus() {
     '<div id="remaining" class="' +
     (aux && count <= 12 ? "closeCase" : "") +
     '">' +
-    (aux ? "剩 " + count + " 种排列" : "只显示直接证据") +
+    (aux ? "剩 " + count + " 种可能" : "只显示直接证据") +
     (aux ? gauge(count, all.length / letters.length, 1) : "") +
     "</div>";
 }
@@ -331,7 +331,7 @@ function revealChanges(p, prior, state, delta) {
     .slice(0, 4)
     .map((m) => "<div>" + m + "</div>")
     .join("");
-  const duration = messages.length === 1 ? 2650 : 3800;
+  const duration = messages.length === 1 ? 2100 : 3000;
   bubble.style.setProperty("--hold", duration + "ms");
   // Sit above the action dock so the notebook and the progress change stay visible.
   // The dock can still grow by a hint line after this runs, so measure it late.

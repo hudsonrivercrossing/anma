@@ -219,7 +219,7 @@ function buildReplay(trace, log, base, seat) {
     .join("");
   const activity = [
     [t("查验命中", "Checks matched"), stats.hits + " / " + stats.checks],
-    [t("选择合作", "Chose to share"), stats.shares + " / " + stats.talks],
+    [t("选择合作", "Cooperated"), stats.shares + " / " + stats.talks],
     [t("双方合作", "Mutual exchanges"), stats.mutual],
     [t("截获身份", "Roles intercepted"), stats.leaks],
     [t("密谈新线索", "New whisper clues"), stats.fresh],

@@ -159,7 +159,7 @@ const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
   天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
   外交家: ["谈成的每一笔，我都没掺假。", "Every deal I closed was clean."],
-  双面间谍: ["真话和假话，我都说得很真。", "I meant it both times."],
+  双面间谍: ["真话和假话，我都说得很真。", "I meant it every time."],
   神枪手: ["我很少问错人。", "I rarely ask the wrong person."],
   屡败屡战: ["再给我一站，我就猜对了。", "One more stop and I’d have it."],
   绝不信任: ["这节车厢里，我谁也没信。", "I trusted no one in this carriage."],
@@ -401,7 +401,7 @@ function drawTicket(c, d, tall) {
   rect(76, h - 222, 928, 2);
   drawMark(ctx, 76, h - 190, 92, ink, paper);
   textAt(
-    t("暗码   /   第六个名字", "ANMA   /   THE SIXTH NAME"),
+    t("暗码   /   扫码入局", "ANMA   /   SCAN TO PLAY"),
     190,
     h - 134,
     34,
@@ -412,8 +412,8 @@ function drawTicket(c, d, tall) {
   );
   textAt(
     t(
-      "五名特工，六个身份。扫码上车。",
-      "Five agents. Six roles. Scan to board.",
+      "五名特工，六个身份。别信任何人。",
+      "Five agents. Six roles. Trust no one.",
     ),
     190,
     h - 82,

@@ -150,7 +150,7 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
- ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
+ ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · You guessed wrong") + "</div>" : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
@@ -278,8 +278,8 @@ function ownLine(a) {
       "One answer was left. You said it first.",
     ],
     一步之遥: [
-      "你知道答案。只是没轮到你说。",
-      "You knew the answer. It just wasn’t your turn.",
+      "你知道答案。列车没等你说完。",
+      "You knew the answer. The train didn’t wait.",
     ],
     老狐狸: [
       `你背叛了 ${x} 次，对方都选了合作。自己被背叛 ${y} 次。`,
@@ -376,7 +376,7 @@ function publicLine(a) {
     天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${s(x, "role clue")}.`],
     外交家: [
       `双方合作 ${x} 次，全场最多。`,
-      `Led the table with ${x} mutual exchanges.`,
+      `Both cooperated ${s(x, "time")}, the most at the table.`,
     ],
     双面间谍: [
       `合作 ${x} 次，背叛 ${y} 次。`,
@@ -462,7 +462,10 @@ function mountTickets(sceneOnly = false) {
         changes.at(-1)[3]
       : "";
   const detail = line?.startsWith("终")
-    ? t("你已锁定答案，只差提交。", "You had the answer. You ran out of turns.")
+    ? t(
+        "你已锁定答案，只差提交。",
+        "You had the answer. You hadn’t submitted it.",
+      )
     : line
       ? intel(line.split("。收到")[0].replace("（又一条）", ""), true)
       : t("本局记录", "Game journal");

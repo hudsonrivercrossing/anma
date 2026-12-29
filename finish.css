@@ -822,10 +822,10 @@ button.gold:disabled {
   height: 100%;
 }
 .homeSix .down {
-  color: var(--soft);
+  color: var(--ink);
 }
 .homeSix .down svg {
-  width: 62%;
+  width: 84%;
   height: auto;
 }
 @media (max-height: 680px) {
@@ -924,4 +924,14 @@ button.gold:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0.85;
+}
+/* Tall phones: let the notebook take the room instead of leaving a gap. */
+@media (min-height: 780px) {
+  #matrix td {
+    height: clamp(46px, 6.4dvh, 60px);
+  }
+}
+.ratioPref {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
