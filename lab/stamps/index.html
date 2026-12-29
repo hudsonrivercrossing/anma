@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Story stamps: current and redrawn</title>
+    <link rel="stylesheet" href="../../brand/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 32px 24px 64px;
+        background: var(--cream-100);
+        color: var(--green-900);
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      main { max-width: 1040px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 15px; margin: 40px 0 12px; }
+      p { margin: 0 0 8px; max-width: 64ch; color: var(--green-700); }
+      .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+      .pair { background: var(--cream-50); border-radius: 12px; padding: 14px 16px; }
+      .pair h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+      .pair h3 span { font-weight: 400; color: var(--green-600); }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .col { display: flex; align-items: flex-end; gap: 10px; }
+      .col small { display: block; font-size: 11px; color: var(--green-600); margin-bottom: 4px; }
+      .stamp { display: block; }
+      .big .stamp { width: 96px; height: 96px; }
+      .tiny { display: grid; gap: 6px; }
+      .tiny .stamp { width: 24px; height: 24px; }
+      .tiny .dark { background: var(--green-900); color: var(--gold-200); padding: 4px; border-radius: 6px; }
+      .tiny .light { padding: 4px; }
+      .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 18px 10px; padding: 24px; border-radius: 16px; }
+      .album figure { margin: 0; text-align: center; font-size: 11px; }
+      .album .stamp { width: 56px; height: 56px; margin: 0 auto 6px; }
+      .album.dark { background: var(--green-900); color: var(--gold-200); }
+      .album.light { background: var(--cream-50); color: var(--green-900); }
+      .strip { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 24px; border-radius: 12px; margin-top: 10px; }
+      .strip .stamp { width: 24px; height: 24px; }
+      .strip.dark { background: var(--green-900); color: var(--gold-200); }
+      .strip.light { background: var(--cream-50); }
+      .family { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; padding: 24px; border-radius: 16px; background: var(--cream-50); }
+      .family svg { width: 100%; max-width: 96px; height: auto; margin: 0 auto; display: block; }
+      .family.dark { background: var(--green-900); color: var(--gold-200); margin-top: 10px; }
+      canvas { max-width: 100%; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Story stamps: current and redrawn</h1>
+      <p>
+        The redrawn set is one series of round seals: an ink disc with the subject knocked out, sometimes
+        breaking through the rim. Data is in <code>stamps.js</code> as <code>storyStampsNext</code>, in the
+        order of <code>scenesByEvent</code>.
+      </p>
+      <h2>Scene by scene (current on the left, new on the right; 96 px and 24 px)</h2>
+      <div class="pairs" id="pairs"></div>
+      <h2>The album, gold on dark green</h2>
+      <div class="album dark" id="albumDark"></div>
+      <div class="strip dark" id="stripDark"></div>
+      <h2>The album, ink on cream</h2>
+      <div class="album light" id="albumLight"></div>
+      <div class="strip light" id="stripLight"></div>
+      <h2>Beside the six role emblems</h2>
+      <div class="family" id="family"></div>
+      <div class="family dark" id="familyDark"></div>
+      <h2>Through drawEmblem (canvas, as on exported cards)</h2>
+      <canvas id="cv" width="1904" height="224" style="width: 952px"></canvas>
+    </main>
+    <script src="../../emblems.js"></script>
+    <script src="../../stories.js"></script>
+    <script src="./stamps.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const title = (i) => scenesByEvent[i][1][0] + (i === 14 ? "（两个身份）" : "");
+      const english = (i) => scenesByEvent[i][2][0] + (i === 14 ? " II" : "");
+      const column = (label, shape, name) =>
+        '<div><small>' + label + '</small><div class="col"><div class="big">' + stampSVG(shape, name) +
+        '</div><div class="tiny"><div class="dark">' + stampSVG(shape) + '</div><div class="light">' +
+        stampSVG(shape) + "</div></div></div></div>";
+      storyStampsNext.forEach((next, i) => {
+        $("pairs").insertAdjacentHTML(
+          "beforeend",
+          '<section class="pair"><h3>' + i + "　" + title(i) + " <span>" + english(i) +
+            '</span></h3><div class="cols">' + column("current", storyStamps[i], "current " + english(i)) +
+            column("new", next, "new " + english(i)) + "</div></section>",
+        );
+        const fig = "<figure>" + stampSVG(next, english(i)) + title(i) + "</figure>";
+        $("albumDark").insertAdjacentHTML("beforeend", fig);
+        $("albumLight").insertAdjacentHTML("beforeend", fig);
+        $("stripDark").insertAdjacentHTML("beforeend", stampSVG(next));
+        $("stripLight").insertAdjacentHTML("beforeend", stampSVG(next));
+      });
+      const six = [1, 5, 7, 12, 13, 16];
+      for (const id of ["family", "familyDark"]) {
+        $(id).innerHTML =
+          "ABCDEF".split("").map((r) => animal(r, true)).join("") +
+          six.map((i) => stampSVG(storyStampsNext[i], english(i))).join("");
+      }
+      const ctx = $("cv").getContext("2d");
+      ctx.fillStyle = getComputedStyle(document.body).backgroundColor;
+      ctx.fillRect(0, 0, 1904, 224);
+      storyStampsNext.forEach((s, i) => drawEmblem(ctx, s, 56 + i * 112, 112, 96, "#1d3b36"));
+    </script>
+  </body>
+</html>

@@ -3,6 +3,7 @@
 Design explorations. Nothing here is loaded by the game, and nothing here ships until a direction is chosen and rebuilt in the app.
 
 - `table/` — an alternative to the notebook grid: role cards in the middle, players around the edge, links between them. Three takes behind a picker, with the classic grid for comparison.
+- `stamps/` — the redrawn story stamps beside the earlier set; the new set is now in the game.
 - `demos/` — four comparisons: in-game progress information, which result card opens first, the winning moment, and teaching the whisper.
 
 Open them from the local server, for example http://localhost:8000/lab/table/ and http://localhost:8000/lab/demos/.
