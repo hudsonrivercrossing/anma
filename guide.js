@@ -326,20 +326,20 @@ function drawLesson() {
         '<div class="storyLines">' +
         [
           t(
-            "零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。",
+            "零点零五分，末班夜车。六个位子，五个人。没人问第六个。",
             "00:05, the last night train. Six seats, five people. Nobody asks about the sixth.",
           ),
           t(
-            "总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。",
-            "The envelope from head office holds six codenames: Albatross, Bear, Crow, Deer, Eagle, Fox. One each, kept to yourself. The spare stays on the empty seat.",
+            "信封里六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人一张，不许说。多的那张，留在空位上。",
+            "Six codenames in the envelope: Albatross, Bear, Crow, Deer, Eagle, Fox. One each. Say nothing. The spare stays on the empty seat.",
           ),
           t(
-            "任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。",
-            "The job is scrawled on the back: before the last stop, match everyone aboard to their codename.",
+            "背面写着任务：到站前，把每个人和代号对上。",
+            "The job is on the back: before the last stop, match everyone to a codename.",
           ),
           t(
-            "先对全的人，拿走信封里的回程票。票只有一张，不像是数错了。窗外，本该停的那一站亮着灯，过去了。没有人抬头。",
-            "First to match them all takes the return ticket in the envelope. There is only one, and it does not look like a miscount. Outside, the station where the train should have stopped goes by with its lights on. Nobody looks up.",
+            "先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。",
+            "First to do it takes the return ticket. There is only one. It is not a miscount. The station we should have stopped at goes by, lights on. Nobody looks up.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")

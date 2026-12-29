@@ -33,7 +33,7 @@ Players hide a **身份 / role**. Use that word wherever a player reads an instr
 
 The spy story is costume. It adds flavour and never replaces a plain instruction.
 
-> 零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。先对全的人，拿走信封里的回程票。票只有一张，不像是数错了。窗外，本该停的那一站亮着灯，过去了。没有人抬头。
+> 零点零五分，末班夜车。六个位子，五个人。没人问第六个。信封里六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人一张，不许说。多的那张，留在空位上。背面写着任务：到站前，把每个人和代号对上。先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。
 
 The agents are tired employees, not heroes. Head office is vague, the paperwork is careless, and the job sounds routine. Nobody in this world is glamorous, and nobody explains anything.
 
@@ -55,7 +55,7 @@ Two registers, with a firm line between them.
 Rules for the brand voice:
 
 - **Weary, not cool.** The narrator has seen this job before and expects little from it. Instructions arrive half-explained and nobody is impressed.
-- **Dread in plain facts.** Menace is told in the same flat, everyday tone as everything else, through a plain fact that should not be true ("票只有一张，不像是数错了") and a sign that it is already under way ("本该停的那一站亮着灯，过去了"). Never by threats, gore or capital letters.
+- **Dread in plain facts.** Menace is told in the same flat, everyday tone as everything else, through a plain fact that should not be true ("票只有一张。不像是数错了。") and a sign that it is already under way ("本该停的那一站亮着灯，过去了"). Never by threats, gore or capital letters.
 - **Deadpan.** A narrator who reports betrayal as calmly as a timetable. The humour comes from understatement.
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
