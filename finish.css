@@ -963,3 +963,41 @@ button.gold:disabled {
 body:has(#board.ended .finish) #historyBtn {
   visibility: hidden;
 }
+/* v54 • stamp album */
+.albumLink {
+  display: block;
+  margin: 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+.albumLink:empty {
+  display: none;
+}
+.stampGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+  margin: 6px 0 14px;
+  text-align: center;
+}
+.stampCell .stamp {
+  width: 70%;
+  max-width: 64px;
+  height: auto;
+  color: var(--accent);
+}
+.stampCell small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+.stampCell.missing .stamp {
+  color: var(--edge);
+}
+.stampCell.missing small {
+  color: var(--soft);
+}

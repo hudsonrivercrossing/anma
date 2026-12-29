@@ -4,7 +4,9 @@
   "scripts": {
     "test": "node build.mjs && node --test tests/*.test.mjs",
     "build": "node build.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test"
   },
   "repository": {
     "type": "git",
@@ -24,7 +26,10 @@
   "homepage": "https://github.com/hudsonrivercrossing/anma#readme",
   "description": "暗码 · ANMA. A party game of deduction and lies for one to five players, played in the browser.",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "jsdom": "^26.1.0",
     "playwright": "^1.61.1",
     "qrcode": "^1.5.4",

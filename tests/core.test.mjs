@@ -196,7 +196,7 @@ test("progress starts at the conditional count for every deck", () => {
       src +
         `;mode(${n});init();[P[0].metrics.initial,P[0].k.length,rankMatch(P,0,1,P[0].metrics.initial)[0].progress]`,
     );
-    const expected = [24, 120, , 120][n];
+    const expected = [24, 120, null, 120][n];
     assert.deepEqual(Array.from(actual), [expected, expected, 0]);
   }
 });

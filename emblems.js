@@ -118,6 +118,37 @@ function animal(x, full = false) {
   );
 }
 // Canvas version for exported cards. Cut-outs are erased, so the card shows through.
+// Inline SVG for any shape on the grid, for example a story stamp.
+function stampSVG(e, label = "") {
+  const id = "emblem" + emblemSerial++;
+  return (
+    '<svg class="stamp" viewBox="0 0 64 64" ' +
+    (label ? 'role="img" aria-label="' + label + '"' : 'aria-hidden="true"') +
+    '><mask id="' +
+    id +
+    '"><rect width="64" height="64" fill="#fff"/>' +
+    (e.cut ? '<path d="' + e.cut + '"/>' : "") +
+    (e.gap
+      ? '<path d="' +
+        e.gap +
+        '" fill="none" stroke="#000" stroke-width="' +
+        e.gw +
+        '" stroke-linecap="round"/>'
+      : "") +
+    '</mask><g mask="url(#' +
+    id +
+    ')">' +
+    (e.solid ? '<path fill="currentColor" d="' + e.solid + '"/>' : "") +
+    (e.limbs
+      ? '<path d="' +
+        e.limbs +
+        '" fill="none" stroke="currentColor" stroke-width="' +
+        e.lw +
+        '" stroke-linecap="round" stroke-linejoin="round"/>'
+      : "") +
+    "</g></svg>"
+  );
+}
 // x is a role letter, or any shape object on the same grid (a story stamp).
 function drawEmblem(ctx, x, cx, cy, size, color) {
   const e = typeof x === "string" ? emblems[x] : x;

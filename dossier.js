@@ -296,116 +296,129 @@ function drawTicket(c, d, tall) {
     "left",
   );
   rect(76, 151, 928, 3);
-  if (d.score) {
-    // Same skeleton as the other two cards: the emblem leads, the result is
-    // the caption under it.
-    drawEmblem(ctx, d.role, 540, tall ? 560 : 388, tall ? 540 : 360, accent);
+  const k = { ctx, c, h, tall, t, paper, ink, accent, rect, textAt };
+  if (d.score) scoreFace(k, d);
+  else if (d.story) storyFace(k, d);
+  else roleFace(k, d);
+  ticketFooter(k, d);
+}
+// Each face draws the middle of one card. They share the frame, the header and
+// the footer, so the three read as one set.
+function scoreFace(k, d) {
+  const { ctx, c, tall, t, accent, rect, textAt } = k;
+  // Same skeleton as the other two cards: the emblem leads, the result is
+  // the caption under it.
+  drawEmblem(ctx, d.role, 540, tall ? 560 : 388, tall ? 540 : 360, accent);
+  textAt(
+    d.win
+      ? d.left === 1
+        ? t("破案", "CASE SOLVED")
+        : t("大胆猜中", "BOLD GUESS")
+      : t("本局排名", "FINAL RANK"),
+    540,
+    tall ? 930 : 640,
+    40,
+    "Arial",
+    accent,
+  );
+  textAt("#" + d.rank, 540, tall ? 1150 : 820, tall ? 230 : 190);
+  // Deduction progress as one plain bar.
+  const barY = tall ? 1230 : 872;
+  ctx.globalAlpha = 0.25;
+  rect(290, barY, 500, 8, accent);
+  ctx.globalAlpha = 1;
+  rect(290, barY, 5 * d.progress, 8, accent);
+  textAt(
+    t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
+    540,
+    barY + 62,
+    34,
+    "Arial",
+    accent,
+  );
+  textAt(
+    t("第 " + d.round + " 轮", "Round " + d.round) + "     /     " + d.duration,
+    540,
+    tall ? 1440 : 1014,
+    44,
+  );
+  textAt(
+    d.highlight
+      ? t(...d.highlight)
+      : d.left === 1
+        ? t("锁定唯一答案", "Solved with one answer left")
+        : t(
+            "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
+            "From " +
+              all.length / letters.length +
+              " possibilities to " +
+              d.left,
+          ),
+    540,
+    tall ? 1540 : 1084,
+    37,
+    "Arial",
+    accent,
+  );
+  c.setAttribute(
+    "aria-label",
+    "#" + d.rank + " · " + d.progress + "% · " + d.duration,
+  );
+}
+function storyFace(k, d) {
+  const { ctx, c, tall, ink, accent, textAt } = k;
+  const scene = d.choices[d.scene];
+  const [headline, ...body] = scene[en ? 2 : 1];
+  // The tall format gets a larger emblem and type so the page stays full.
+  // The scene's own stamp leads the story card. The role only gives the ink.
+  drawEmblem(
+    ctx,
+    storyStamps[scenesByEvent.indexOf(scene)] || d.role,
+    540,
+    tall ? 640 : 440,
+    tall ? 740 : 430,
+    accent,
+  );
+  const top = tall ? 1200 : 783;
+  textAt(headline, 540, top, tall ? 104 : 83, "Georgia", ink);
+  body.forEach((line, j) =>
     textAt(
-      d.win
-        ? d.left === 1
-          ? t("破案", "CASE SOLVED")
-          : t("大胆猜中", "BOLD GUESS")
-        : t("本局排名", "FINAL RANK"),
+      line,
       540,
-      tall ? 930 : 640,
-      40,
-      "Arial",
-      accent,
-    );
-    textAt("#" + d.rank, 540, tall ? 1150 : 820, tall ? 230 : 190);
-    // Deduction progress as one plain bar.
-    const barY = tall ? 1230 : 872;
-    ctx.globalAlpha = 0.25;
-    rect(290, barY, 500, 8, accent);
-    ctx.globalAlpha = 1;
-    rect(290, barY, 5 * d.progress, 8, accent);
-    textAt(
-      t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
-      540,
-      barY + 62,
-      34,
-      "Arial",
-      accent,
-    );
-    textAt(
-      t("第 " + d.round + " 轮", "Round " + d.round) +
-        "     /     " +
-        d.duration,
-      540,
-      tall ? 1440 : 1014,
-      44,
-    );
-    textAt(
-      d.highlight
-        ? t(...d.highlight)
-        : d.left === 1
-          ? t("锁定唯一答案", "Solved with one answer left")
-          : t(
-              "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
-              "From " +
-                all.length / letters.length +
-                " possibilities to " +
-                d.left,
-            ),
-      540,
-      tall ? 1540 : 1084,
-      37,
-      "Arial",
-      accent,
-    );
-    c.setAttribute(
-      "aria-label",
-      "#" + d.rank + " · " + d.progress + "% · " + d.duration,
-    );
-  } else if (d.story) {
-    const scene = d.choices[d.scene];
-    const [headline, ...body] = scene[en ? 2 : 1];
-    // The tall format gets a larger emblem and type so the page stays full.
-    // The scene's own stamp leads the story card. The role only gives the ink.
-    drawEmblem(
-      ctx,
-      storyStamps[scenesByEvent.indexOf(scene)] || d.role,
-      540,
-      tall ? 640 : 440,
-      tall ? 740 : 430,
-      accent,
-    );
-    const top = tall ? 1200 : 783;
-    textAt(headline, 540, top, tall ? 104 : 83, "Georgia", ink);
-    body.forEach((line, j) =>
-      textAt(
-        line,
-        540,
-        top + (tall ? 160 : 97) + j * (tall ? 104 : 74),
-        tall ? (en ? 50 : 56) : en ? 42 : 46,
-        "Georgia",
-        ink,
-      ),
-    );
-    c.setAttribute("aria-label", [headline, ...body].join(" "));
-  } else {
-    if (emblems[d.role])
-      drawEmblem(ctx, d.role, 540, tall ? 610 : 420, tall ? 680 : 470, ink);
-    else textAt(d.role, 540, tall ? 690 : 500, 240);
-    const base = h - (tall ? 855 : 597);
-    textAt(
-      d.role + "   /   " + (en ? alias(d.role).toUpperCase() : alias(d.role)),
-      540,
-      base,
-      41,
-      "Arial",
-      ink,
-    );
-    textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
-    textAt(
-      t(...motto(d.role, d.title)),
-      540,
-      base + (tall ? 285 : 240),
-      44,
+      top + (tall ? 160 : 97) + j * (tall ? 104 : 74),
+      tall ? (en ? 50 : 56) : en ? 42 : 46,
       "Georgia",
       ink,
-    );
-  }
+    ),
+  );
+  c.setAttribute("aria-label", [headline, ...body].join(" "));
+}
+function roleFace(k, d) {
+  const { ctx, h, tall, t, ink, textAt } = k;
+  if (emblems[d.role])
+    drawEmblem(ctx, d.role, 540, tall ? 610 : 420, tall ? 680 : 470, ink);
+  else textAt(d.role, 540, tall ? 690 : 500, 240);
+  const base = h - (tall ? 855 : 597);
+  textAt(
+    d.role + "   /   " + (en ? alias(d.role).toUpperCase() : alias(d.role)),
+    540,
+    base,
+    41,
+    "Arial",
+    ink,
+  );
+  textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+  textAt(
+    t(...motto(d.role, d.title)),
+    540,
+    base + (tall ? 285 : 240),
+    44,
+    "Georgia",
+    ink,
+  );
+}
+function ticketFooter(k, d) {
+  const { ctx, h, t, paper, ink, accent, rect, textAt } = k;
   rect(76, h - 222, 928, 2);
   drawMark(ctx, 76, h - 190, 92, ink, paper);
   textAt(

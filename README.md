@@ -8,11 +8,11 @@
 
 ```sh
 npm ci
-npm test
+npm run check
 python3 -m http.server 8000
 ```
 
-打开 http://localhost:8000/ 进入练习。默认联机地址在 online.js 中，指向线上服务。测试时使用独立房间。改动后端前，请使用本地 Wrangler 环境并在本地副本中调整 WebSocket 地址。
+npm run check 依次运行 lint 和单元测试，PR 上的检查跑的是同一条命令。打开 http://localhost:8000/ 进入练习。默认联机地址在 online.js 中，指向线上服务。测试时使用独立房间。改动后端前，请使用本地 Wrangler 环境并在本地副本中调整 WebSocket 地址。
 
 ## 模块边界
 

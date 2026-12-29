@@ -382,3 +382,5 @@ const storyStamps = [
     cut: "M43 3a23 23 0 1 1 -.01 0Z",
   },
 ];
+// The home link to the album needs the scene list above.
+if (typeof showAlbumLink === "function") showAlbumLink();

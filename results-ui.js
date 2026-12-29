@@ -152,6 +152,7 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
+ <button class="albumLink" onclick="stampAlbum()"></button>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · You guessed wrong") + "</div>" : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
@@ -466,12 +467,78 @@ function nextScene(count) {
   mountTickets(true);
   document.querySelector(".nextScene")?.focus({ preventScroll: true });
 }
-function mountTickets(sceneOnly = false) {
-  const rail = document.querySelector(".ticketRail");
-  if (!rail) return;
-  const { me, duration, rows } = finalState;
+// Story stamps a player has earned are kept in this browser only. There is no
+// account, so another device or cleared site data starts an empty album.
+function ownedStamps() {
+  try {
+    return new Set(JSON.parse(read("stamps") || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+// Returns how many of these scenes are new to the album.
+function collectStamps(scenes) {
+  const owned = ownedStamps();
+  let fresh = 0;
+  for (const scene of scenes) {
+    const key = scene[1][0];
+    if (!owned.has(key)) {
+      owned.add(key);
+      fresh++;
+    }
+  }
+  if (fresh) write("stamps", JSON.stringify([...owned]));
+  return fresh;
+}
+function albumLabel(fresh = 0) {
+  const total = scenesByEvent.length;
+  // Two scenes share one title, so count titles.
+  const titles = new Set(scenesByEvent.map((s) => s[1][0])).size;
+  const have = ownedStamps().size;
+  return (
+    pairText("印章册 ", "Stamps ") +
+    have +
+    " / " +
+    Math.min(total, titles) +
+    (fresh ? pairText(" · 新 ", " · new ") + fresh : "")
+  );
+}
+function stampAlbum() {
+  const owned = ownedStamps();
+  const seen = new Set();
+  const cells = scenesByEvent
+    .map((scene, n) => {
+      const key = scene[1][0];
+      if (seen.has(key)) return "";
+      seen.add(key);
+      const have = owned.has(key);
+      return (
+        '<div class="stampCell' +
+        (have ? "" : " missing") +
+        '">' +
+        stampSVG(storyStamps[n]) +
+        "<small>" +
+        (have ? pairText(scene[1][0], scene[2][0]) : "?") +
+        "</small></div>"
+      );
+    })
+    .join("");
+  popup(
+    en ? "Stamps" : "印章册",
+    '<div class="stampGrid">' +
+      cells +
+      "</div><p class=sub>" +
+      pairText(
+        "每个故事一枚印章，打出那段故事就能拿到。保存在这台设备的浏览器里。",
+        "One stamp per story. Play the story to earn it. Kept in this browser on this device.",
+      ) +
+      "</p>",
+    "album",
+  );
+}
+// Which story the player gets, and the one real event behind it.
+function storyForCard(me) {
   const t = (zh, eng) => (en ? eng : zh);
-  const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
   const wrong = P[me.j].bad || [];
   const journal = personalLog(P[me.j].log || [], me.j, {
     oneLeft: !me.win && me.left === 1,
@@ -512,26 +579,12 @@ function mountTickets(sceneOnly = false) {
     : line
       ? intel(line.split("。收到")[0].replace("（又一条）", ""), true)
       : t("本局记录", "Game journal");
-  let hint = rail.parentElement.querySelector(".sceneControl");
-  if (!hint) {
-    hint = document.createElement("div");
-    hint.className = "sceneControl";
-    rail.parentElement.append(hint);
-  }
-  hint.innerHTML =
-    scenes.length > 1
-      ? B(
-          t("换个片段", "Next scene") +
-            " · " +
-            ((finalState.scene || 0) + 1) +
-            "/" +
-            scenes.length,
-          "nextScene(" + scenes.length + ")",
-          "nextScene",
-        )
-      : "";
-
-  const backs = [
+  return { scenes, scene, detail, evidence };
+}
+// The reverse sides: who was who, the player's title, the event behind the story.
+function ticketBacks(me, rows, story) {
+  const t = (zh, eng) => (en ? eng : zh);
+  return [
     cards(w, true) +
       "<p>" +
       (rows[0].left > 1
@@ -556,53 +609,88 @@ function mountTickets(sceneOnly = false) {
       t(...ownLine(me)) +
       "</p>",
     "<h2>" +
-      scene[en ? 2 : 1][0] +
+      story.scene[en ? 2 : 1][0] +
       "</h2><p>" +
-      detail +
+      story.detail +
       "</p><strong>" +
-      evidence +
+      story.evidence +
       "</strong>" +
       B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
-  if (sceneOnly) {
-    const card = rail.lastElementChild;
-    const back = card.querySelector(".ticketBack");
-    back.innerHTML =
-      back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
-    paint(card.querySelector("canvas"), 2);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
-    return;
+}
+function sceneControl(rail, scenes) {
+  let hint = rail.parentElement.querySelector(".sceneControl");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.className = "sceneControl";
+    rail.parentElement.append(hint);
   }
-  const index = document.querySelector(".ticketIndex");
-  index.innerHTML = labels
-    .map((label, j) => B(label, "goTicket(" + j + ")"))
-    .join("");
-  rail.innerHTML = labels
-    .map(
-      (label, j) => `<article class="ticketSlide">
- <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
- <div class=ticketBack inert>${sixthMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
- <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
-    )
-    .join("");
+  hint.innerHTML =
+    scenes.length > 1
+      ? B(
+          (en ? "Next scene" : "换个片段") +
+            " · " +
+            ((finalState.scene || 0) + 1) +
+            "/" +
+            scenes.length,
+          "nextScene(" + scenes.length + ")",
+          "nextScene",
+        )
+      : "";
+}
+// Draw one ticket front and prepare its share files.
+function paintTicket(c, j, me, scene, label) {
+  if (!window.Path2D) return;
+  c.shareFile = null;
+  const ticket = (c.ticketData = {
+    ...me,
+    role: T[me.j],
+    duration: finalState.duration,
+    round: r,
+    score: j === 0,
+    story: j === 2,
+    highlight: highlight(me, finalState.acts),
+    choices: [scene],
+    scene: 0,
+  });
+  drawTicket(c, ticket, false);
+  c.setAttribute(
+    "aria-label",
+    label + " · " + c.getAttribute("aria-label") + (en ? " · Flip" : " · 翻面"),
+  );
+  c.toBlob((blob) => {
+    if (blob && c.ticketData === ticket)
+      c.shareFile = new File(
+        [blob],
+        "ANMA-" + ["score", "role", "story"][j] + ".png",
+        { type: "image/png" },
+      );
+    prepareTall(c);
+  });
+}
+// Swiping, arrows, the index and the depth effect of the rail. Returns a
+// function that reports which ticket is in front.
+function bindTicketRail(rail, index, stage, me) {
   const slides = Array.from(rail.children);
   const nav = index.parentElement;
+  let current = -1;
   nav.replaceChildren(index);
   for (const step of [-1, 1]) {
     const arrow = document.createElement("button");
     arrow.className = "deckArrow";
     arrow.ariaLabel =
-      step < 0 ? t("上一张", "Previous card") : t("下一张", "Next card");
+      step < 0
+        ? en
+          ? "Previous card"
+          : "上一张"
+        : en
+          ? "Next card"
+          : "下一张";
     arrow.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
     arrow.onclick = () => goTicket(current + step);
     index.insertAdjacentElement(step < 0 ? "beforebegin" : "afterend", arrow);
   }
-  const stage = rail.closest(".ticketStage");
-  stage.classList.toggle("learned", read("flipped") === "1");
-  stage.style.setProperty("--mine", palette.dark.roles[T[me.j]] || "");
-  let current = -1;
   const update = () => {
     const progress =
       rail.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft || 1);
@@ -648,70 +736,91 @@ function mountTickets(sceneOnly = false) {
     slides[next].querySelector("canvas").focus({ preventScroll: true });
   };
   update();
-  Array.from(rail.children).forEach((slide, j) => {
-    const flip = slide.querySelector(".ticketFlip"),
-      c = flip.firstElementChild,
-      back = c.nextElementSibling;
-    const toggle = () => {
-      if (
-        flip
-          .getAnimations?.()
-          .some(
-            (a) =>
-              a.transitionProperty === "transform" && a.playState === "running",
-          )
-      )
-        return;
-      stage.classList.add("learned");
-      write("flipped", "1");
-      const turned = flip.classList.toggle("turned");
-      back.inert = !turned;
-      c.setAttribute("aria-pressed", String(turned));
-    };
-    flip.onclick = () => {
-      if (!rail.classList.contains("dragged"))
-        j === current ? toggle() : goTicket(j);
-    };
-    c.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    };
-    paint(c, j);
-  });
-  function paint(c, j) {
-    if (!window.Path2D) return;
-    c.shareFile = null;
-    const ticket = (c.ticketData = {
-      ...me,
-      role: T[me.j],
-      duration,
-      round: r,
-      score: j === 0,
-      story: j === 2,
-      highlight: highlight(me, finalState.acts),
-      choices: [scene],
-      scene: 0,
-    });
-    drawTicket(c, ticket, false);
-    c.setAttribute(
-      "aria-label",
-      labels[j] +
-        " · " +
-        c.getAttribute("aria-label") +
-        t(" · 翻面", " · Flip"),
-    );
-    c.toBlob((blob) => {
-      if (blob && c.ticketData === ticket)
-        c.shareFile = new File(
-          [blob],
-          "ANMA-" + ["score", "role", "story"][j] + ".png",
-          { type: "image/png" },
-        );
-      prepareTall(c);
-    });
+  return () => current;
+}
+// Tap or Enter turns the front ticket over. One turn at a time.
+function bindTicketFlip(slide, j, rail, stage, front) {
+  const flip = slide.querySelector(".ticketFlip"),
+    c = flip.firstElementChild,
+    back = c.nextElementSibling;
+  const toggle = () => {
+    if (
+      flip
+        .getAnimations?.()
+        .some(
+          (a) =>
+            a.transitionProperty === "transform" && a.playState === "running",
+        )
+    )
+      return;
+    stage.classList.add("learned");
+    write("flipped", "1");
+    const turned = flip.classList.toggle("turned");
+    back.inert = !turned;
+    c.setAttribute("aria-pressed", String(turned));
+  };
+  flip.onclick = () => {
+    if (!rail.classList.contains("dragged"))
+      j === front() ? toggle() : goTicket(j);
+  };
+  c.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+  };
+  return c;
+}
+function mountTickets(sceneOnly = false) {
+  const rail = document.querySelector(".ticketRail");
+  if (!rail) return;
+  const { me, rows } = finalState;
+  const t = (zh, eng) => (en ? eng : zh);
+  const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
+  const story = storyForCard(me);
+  const backs = ticketBacks(me, rows, story);
+  sceneControl(rail, story.scenes);
+  // Samples and previews do not earn stamps.
+  if (!sceneOnly && $("board").classList.contains("ended"))
+    finalState.freshStamps = collectStamps(story.scenes);
+  const album = document.querySelector(".finish .albumLink");
+  if (album) album.innerHTML = albumLabel(finalState.freshStamps);
+  if (sceneOnly) {
+    // Changing the scene redraws the story ticket only.
+    const card = rail.lastElementChild;
+    const back = card.querySelector(".ticketBack");
+    back.innerHTML =
+      back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
+    paintTicket(card.querySelector("canvas"), 2, me, story.scene, labels[2]);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
+    return;
   }
+  const index = document.querySelector(".ticketIndex");
+  index.innerHTML = labels
+    .map((label, j) => B(label, "goTicket(" + j + ")"))
+    .join("");
+  rail.innerHTML = labels
+    .map(
+      (label, j) => `<article class="ticketSlide">
+ <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
+ <div class=ticketBack inert>${sixthMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
+ <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
+    )
+    .join("");
+  const stage = rail.closest(".ticketStage");
+  stage.classList.toggle("learned", read("flipped") === "1");
+  stage.style.setProperty("--mine", palette.dark.roles[T[me.j]] || "");
+  const front = bindTicketRail(rail, index, stage, me);
+  Array.from(rail.children).forEach((slide, j) =>
+    paintTicket(
+      bindTicketFlip(slide, j, rail, stage, front),
+      j,
+      me,
+      story.scene,
+      labels[j],
+    ),
+  );
 }
 // Touch and trackpad use native momentum. Only emulate drag for a mouse.
 function bindTicketDrag(rail) {
@@ -836,7 +945,7 @@ async function shareTicket(j, confirmed = false) {
       c.shareFile,
   ];
   const turned = !!c.closest(".turned");
-  let native = false;
+  let native;
   try {
     native = !!(files[0] && navigator.share && navigator.canShare?.({ files }));
     if (native && (confirmed || !turned)) {
