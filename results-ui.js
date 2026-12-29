@@ -25,7 +25,7 @@ function deeds(log, seat) {
 // Everyone gets an ending of their own. The winner's name moves below it.
 function ending(me, d) {
   return me.win
-    ? ["回程票是你的", "The return ticket is yours"]
+    ? ["你破解了暗码", "You cracked the code"]
     : me.left === 1
       ? ["只差一步", "One move away"]
       : d.leaks >= 2
@@ -584,12 +584,15 @@ function stampAlbum(from) {
       seen.add(key);
       const number = "<i>" + stampNumber(n) + "</i>",
         fresh = justEarned.includes(key);
-      // A missing stamp is an empty box.
+      // A missing stamp is the same picture, faint and grey: printed on the
+      // form, not yet stamped.
       if (!owned.has(key))
         return (
           '<div class="stampCell missing">' +
           number +
-          '<span class="slot"></span><small>' +
+          '<span class="slot">' +
+          stampSVG(storyStamps[n]) +
+          "</span><small>" +
           pairText("未盖", "Blank") +
           "</small></div>"
         );
@@ -939,7 +942,7 @@ function mountTickets(sceneOnly = false) {
     .map(
       (label, j) => `<article class="ticketSlide">
  <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
- <div class=ticketBack inert>${sixthMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
+ <div class=ticketBack inert>${brandMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
  <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
     )
     .join("");

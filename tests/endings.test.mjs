@@ -36,10 +36,7 @@ test("a seat's own actions are counted from its private journal", () => {
 test("every player gets an ending and the winner keeps theirs", () => {
   const end = (me, d = {}) =>
     run(`ending(${JSON.stringify(me)}, ${JSON.stringify(d)})`)[1];
-  assert.equal(
-    end({ win: true, left: 1, rank: 1 }),
-    "The return ticket is yours",
-  );
+  assert.equal(end({ win: true, left: 1, rank: 1 }), "You cracked the code");
   assert.equal(end({ left: 1, rank: 2 }), "One move away");
   // "Nearly" needs almost nothing left, not just second place.
   assert.equal(end({ left: 3, rank: 2 }, {}), "Nearly there");

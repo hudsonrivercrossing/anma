@@ -1,10 +1,10 @@
 // Renders the icons and the link preview from the same emblems and palette the
-// game uses. Run after changing emblems.js, sixth.svg or the colour script.
+// game uses. Run after changing emblems.js, mark.svg or the colour script.
 import { chromium } from "playwright";
 import fs from "node:fs";
 const root = import.meta.dirname + "/..";
 const read = (f) => fs.readFileSync(root + "/" + f, "utf8");
-const mark = read("sixth.svg");
+const mark = read("mark.svg");
 const b = await chromium.launch();
 for (const [n, file, inset] of [
   [180, "icon-180.png", 1],

@@ -27,7 +27,13 @@ function handStatus() {
     roleCode(T[v]) +
     "</em></button>" +
     (mask
-      ? "<small>◇ " + tag(mask.a) + " · R" + mask.r + " 面具</small>"
+      ? "<small>" +
+        maskGlyph() +
+        " " +
+        tag(mask.a) +
+        " · R" +
+        mask.r +
+        " 面具</small>"
       : "") +
     '<div id="remaining" class="' +
     (aux && count <= 12 ? "closeCase" : "") +

@@ -35,7 +35,7 @@ async function play(n, d) {
   );
   assert.equal(await host.locator("#pen").count(), 0);
   await host.getByRole("button", { name: "How to play", exact: true }).click();
-  await host.getByText("00:05 · The Night Express").waitFor();
+  await host.getByText("00:05 · The Last Night Train").waitFor();
   const guideClick = async (name) => {
     await host
       .locator("#briefing")

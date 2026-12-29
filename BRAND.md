@@ -156,7 +156,20 @@ The animals lead on every surface. The mark signs off: icon, favicon, card foote
 
 ### Story stamps
 
-Each story scene has its own stamp, drawn on the same grid and in the same solid, cut-out style as the role emblems. The story card leads with the stamp and takes only its ink colour from the holder's role. Stamps are meant to be collected: seventeen exist today, in `stories.js`.
+Each story scene has its own stamp, drawn on the same grid and in the same solid, cut-out style as the role emblems. The story card leads with the stamp and takes only its ink colour from the holder's role. Stamps are meant to be collected: seventeen drawings exist today, in `stories.js`, for sixteen titles: one story has two versions and one box in the album.
+
+### Type
+
+Two faces, on screens and on share cards alike.
+
+| Face    | Stack                                                              | Used for                                     |
+| ------- | ------------------------------------------------------------------ | -------------------------------------------- |
+| Display | Iowan Old Style, Palatino Linotype, Georgia; Songti SC for Chinese | the name, headings, story lines, card titles |
+| Reading | Avenir Next, Segoe UI; PingFang SC for Chinese                     | everything a player reads to act             |
+
+No web font is loaded, so Android and Windows fall back along the stack. A bundled Chinese display face is still an open decision.
+
+The Mask has its own glyph, a domino mask. The diamond belongs to the mark only.
 
 ## 8. Motion
 

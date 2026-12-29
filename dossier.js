@@ -9,7 +9,7 @@ function flipHome(button) {
   button.innerHTML = [..."ABCDEF"]
     .map((x) =>
       x === down
-        ? '<i class="down">' + sixthMark(64) + "</i>"
+        ? '<i class="down">' + brandMark(64) + "</i>"
         : "<i>" + animal(x, true) + "</i>",
     )
     .join("");
@@ -123,12 +123,12 @@ function paintDossier() {
   drawTicket(c, d, tall);
   prepareShare(c);
 }
-// The game's mark: the sixth card, face down. One shape and one cut.
+// The game's mark: one card, face down. One shape and one cut.
 const markPath =
   "M21 7H43Q48 7 48 12V52Q48 57 43 57H21Q16 57 16 52V12Q16 7 21 7ZM32 20 41 32 32 44 23 32Z";
-function sixthMark(size = 32) {
+function brandMark(size = 32) {
   return (
-    '<svg class="sixthMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
+    '<svg class="brandMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
     size +
     '" height="' +
     size +
@@ -158,25 +158,25 @@ const roleMotto = {
 // What a title is called on screen. The rules and the room server keep their
 // own names for them; these are the dry labels a tired head office would file.
 const titleLabels = {
-  赌神: "蒙对的",
+  赌神: "蒙对了",
   神探: "按时交差",
-  一步之遥: "差一个签字",
-  老狐狸: "说谎熟练工",
-  信任派: "容易相信人",
-  天选之人: "碰巧在场",
+  一步之遥: "只差签字",
+  老狐狸: "撒谎熟手",
+  信任派: "耳根子软",
+  天选之人: "碰巧路过",
   外交家: "好商量",
-  双面间谍: "两头都答应",
+  双面间谍: "两头答应",
   神枪手: "一查一个准",
   屡败屡战: "屡教不改",
-  绝不信任: "概不合作",
+  绝不信任: "概不配合",
   老好人: "好说话",
   千面人: "换了个人",
   虚晃一枪: "原样退回",
-  独行侠: "不参加团建",
-  迷雾之中: "尚无头绪",
-  情报员: "听来的",
+  独行侠: "团建缺席",
+  迷雾之中: "暂无头绪",
+  情报员: "道听途说",
   调查员: "亲自跑腿",
-  观察者: "在场",
+  观察者: "仅到场",
 };
 function titleLabel(title) {
   return en ? english(title) : titleLabels[title] || title;
@@ -252,7 +252,7 @@ function motto(role, title) {
   return (
     pairedMotto[title]?.[role] ||
     titleMotto[title] ||
-    roleMotto[role] || ["午夜列车", "Night Express"]
+    roleMotto[role] || ["末班夜车", "Last Night Train"]
   );
 }
 // One base palette and the accent of the role the card belongs to. Cards keep
@@ -293,8 +293,8 @@ function drawTicket(c, d, tall) {
       size +
       "px " +
       (font === "Georgia"
-        ? 'Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif'
-        : 'Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif');
+        ? '"Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif'
+        : '"Avenir Next", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif');
     ctx.fillText(str, x, y, width);
   }
   ctx.globalAlpha = 1;

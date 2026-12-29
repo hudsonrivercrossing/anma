@@ -3,8 +3,8 @@ function fieldGuide(t) {
     [
       t("怎样获胜", "How to win"),
       t(
-        "午夜列车上有五名特工、六个身份。一个身份无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
-        "Five agents board the Night Express. One of six roles goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
+        "末班夜车上有五名特工、六个身份。一个身份无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
+        "Five agents board the last night train. One of six roles goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
       ),
     ],
     [
@@ -271,7 +271,7 @@ function drawLesson() {
     ? ["You", "Max", "Iris", "Leo", "Cole"]
     : ["你", "麦克斯", "艾瑞丝", "里奥", "科尔"];
   const titles = [
-    t("00:05 · 午夜列车", "00:05 · The Night Express"),
+    t("00:05 · 末班夜车", "00:05 · The Last Night Train"),
     t("查验", "Check"),
     t("密谈", "Whisper"),
     t("面具", "The Mask"),
@@ -391,7 +391,7 @@ function drawLesson() {
           ),
           t(
             "先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。",
-            "First to do it takes the return ticket. There is only one. It is not a miscount. The station we should have stopped at goes by, lights on. Nobody looks up.",
+            "First to do it takes the return ticket. There is only one. It does not look like a miscount. The station where the train should have stopped goes by, lights on. Nobody looks up.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")
@@ -402,7 +402,7 @@ function drawLesson() {
     } else {
       lead = t(
         "你摸出自己那一张，只翻给自己看。这个代号，就是你这一局的身份。",
-        "You find your own slip and turn it over where only you can see. That codename is your role for this game.",
+        "You find your own card and turn it over where only you can see. That codename is your role for this game.",
       );
       visual =
         '<div class="roleReveal role demoFlip" data-role="C">' +
@@ -605,8 +605,8 @@ function drawLesson() {
       note = answer(
         t("破案成功", "Case solved"),
         t(
-          "第六个身份" + alias(spare) + "没人认领。破案不用管它。",
-          "The sixth role, the " +
+          "多出来的那个身份是" + alias(spare) + "，没人认领。破案不用管它。",
+          "The spare role, the " +
             alias(spare) +
             ", went unclaimed. You never need to name it.",
         ),

@@ -378,7 +378,7 @@ body:has(#home:not([hidden])) #badge {
     animation-delay: 490ms;
   }
 }
-/* Night Express • sixth file */
+/* Last night train */
 #learnNow {
   background: none;
   border: 0;
@@ -508,7 +508,7 @@ body:has(#home:not([hidden])) #badge {
   margin-right: 3px;
 }
 
-.ticketBack .sixthMark {
+.ticketBack .brandMark {
   flex: none;
   opacity: 0.7;
   margin-bottom: 6px;
@@ -1296,12 +1296,16 @@ button.stampCell:focus-visible {
   width: 100%;
   height: 100%;
 }
-/* An empty box: the printed ring where the stamp goes. */
+/* An empty box: the stamp's picture printed faintly, waiting for ink. */
 .stampCell .slot {
-  box-sizing: border-box;
-  border: 1px dashed var(--line);
-  border-radius: 50%;
-  opacity: 0.55;
+  display: block;
+  color: var(--soft);
+  opacity: 0.22;
+}
+.stampCell .slot .stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .stampCell small {
   display: block;
@@ -1466,4 +1470,24 @@ button.stampCell:focus-visible {
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
     }
   }
+}
+
+/* Home: the album link is a quiet text link, the same as the one for new
+   players, and sits clear of the button above it. */
+#albumHome {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#albumHome + #learnNow {
+  margin-top: 0;
+}
+
+.maskGlyph {
+  vertical-align: -0.2em;
+}
+/* Home: break the tagline into even lines. */
+.pitch {
+  text-wrap: balance;
 }
