@@ -1,7 +1,6 @@
 {
   "name": "anma",
   "version": "1.0.0",
-  "main": "game.js",
   "scripts": {
     "test": "node build.mjs && node --test tests/*.test.mjs",
     "build": "node build.mjs",
@@ -11,14 +10,19 @@
     "type": "git",
     "url": "git+https://github.com/hudsonrivercrossing/anma.git"
   },
-  "keywords": [],
+  "keywords": [
+    "game",
+    "deduction",
+    "party-game",
+    "multiplayer"
+  ],
   "author": "",
   "license": "UNLICENSED",
   "bugs": {
     "url": "https://github.com/hudsonrivercrossing/anma/issues"
   },
   "homepage": "https://github.com/hudsonrivercrossing/anma#readme",
-  "description": "",
+  "description": "暗码 · ANMA. A party game of deduction and lies for one to five players, played in the browser.",
   "devDependencies": {
     "esbuild": "^0.28.2",
     "jsdom": "^26.1.0",
@@ -26,5 +30,6 @@
     "qrcode": "^1.5.4",
     "wrangler": "^4.177.0",
     "ws": "^8.23.4"
-  }
+  },
+  "private": true
 }

@@ -228,15 +228,6 @@ body:has(#home:not([hidden])) #badge {
   .roleFile .animal {
     animation: stampIn 320ms var(--arrive);
   }
-  #home.opening .fan i {
-    animation: dealFan 480ms var(--arrive) both;
-  }
-  @keyframes dealFan {
-    from {
-      transform: rotate(0);
-      opacity: 0.5;
-    }
-  }
   @keyframes stampIn {
     from {
       opacity: 0.1;
@@ -459,12 +450,6 @@ body:has(#home:not([hidden])) #badge {
   border: 1px solid var(--edge);
   min-width: 60px;
 }
-#printroom .printFrame {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: auto;
-}
 @media (max-height: 700px) {
   .finish:has(.readyAction) .ticketRail {
     --width: min(84%, max(195px, calc((100svh - 365px) * 0.8)));
@@ -671,11 +656,6 @@ body:has(#home:not([hidden])) #badge {
 .card [data-role-code],
 .ticketBack .card {
   font-size: 11px;
-}
-@media (max-height: 600px) {
-  #home .route {
-    display: none;
-  }
 }
 /* v51 • brand. Colours come from brand/tokens.css. Each role carries its own
    accent wherever its emblem appears on the app's own surfaces. */

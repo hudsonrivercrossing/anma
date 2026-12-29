@@ -5,7 +5,7 @@ Baseline 73a028d. Work down the list in order. Test with npm test and the rooms.
 - [x] 1. Mask card, private miss stamp, interruptible reading and visibility-aware verdicts.
 - [x] 2. Night Express, six lessons, private isolated branches, local hints, eight replayable references, room entry and resume.
 - [x] 3. Verify production Pages on mobile layouts, practice, five humans, two humans with bots and share.
-- [ ] 4. After acceptance, clean up common code and stale assets, document, retest and confirm release.
+- [x] 4. After acceptance, clean up common code and stale assets, document, retest and confirm release. Done on 2026-12-29 after version 53: unused styles and translations removed, the colour preview generated, docs brought up to date. The three themes named above were later replaced by two; see BRAND.md.
 
 Manual follow-up requires actual phones. Check lock/unlock during reveal, touch feedback, system share and learnability with first-time players. Device emulation does not establish these results.
 

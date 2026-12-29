@@ -108,39 +108,7 @@ h1 {
   text-indent: 0.25em;
   font-family: var(--face);
 }
-.fan {
-  position: relative;
-  height: clamp(144px, 26dvh, 235px);
-  margin: 3vh 0 1vh;
-}
-.fan i {
-  position: absolute;
-  bottom: 7%;
-  left: 36%;
-  width: 28%;
-  aspect-ratio: 0.7;
-  border-radius: var(--radius);
-  border: 1px solid var(--edge);
-  outline: 1px solid var(--accent);
-  outline-offset: -7px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--panel) 0 5px,
-    var(--bg) 5px 6px
-  );
-  transform-origin: 50% 110%;
-  transform: rotate(calc(var(--n) * 19deg));
-  box-shadow: 0 10px 28px #0003;
-  display: grid;
-  place-items: center;
-  font: 48px var(--face);
-  color: var(--accent);
-}
-.fan i:last-child {
-  background: var(--ink);
-  color: var(--bg);
-  outline-color: var(--bg);
-}
+
 dialog {
   margin: auto auto 0;
   max-height: 88dvh;
@@ -298,11 +266,6 @@ td.n {
     color: var(--on-primary);
   }
 }
-@media (min-width: 500px) {
-  .fan {
-    min-height: 214px;
-  }
-}
 @media (max-height: 690px) {
   .card {
     padding: 2px;
@@ -365,14 +328,6 @@ td.n {
   }
   .dock {
     padding-inline: 8px;
-  }
-  .fan {
-    height: 168px;
-  }
-}
-@media (min-width: 366px) and (max-width: 499px) {
-  .fan {
-    min-height: 185px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -460,36 +415,11 @@ td.n {
 #matrix td.y {
   font-weight: 650;
 }
-#matrix .oldHint {
-  color: var(--ink);
-  border-left: 2px solid var(--accent);
-  padding-left: 8px;
-}
+
 #matrix .lit {
   outline-offset: -1px;
 }
-.brief {
-  width: 100%;
-  background: none;
-  border: none;
-  border-top: 1px solid var(--edge);
-  border-radius: 0;
-  text-align: left;
-  padding: 11px 0;
-  color: var(--ink);
-}
-.brief small {
-  color: var(--soft);
-  display: block;
-  margin-bottom: 3px;
-}
-.brief span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 14px;
-}
+
 #dock {
   border-radius: var(--radius) var(--radius) 0 0;
   padding-top: 15px;
@@ -527,10 +457,7 @@ td.n {
 #content > .gold {
   width: 100%;
 }
-#board:has(#done) .brief,
-.brief:has(+ #dock .result) {
-  display: none;
-}
+
 #reveal {
   width: 100%;
   background: var(--primary);
@@ -554,9 +481,7 @@ td.n {
   #matrix th button {
     min-width: 38px;
   }
-  #matrix .size7 td {
-    font-size: 17px;
-  }
+
   body {
     padding-inline: 9px;
   }
@@ -571,9 +496,6 @@ td.n {
   }
   #matrix th button {
     min-height: 42px;
-  }
-  .brief {
-    padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -660,9 +582,7 @@ td.n {
 #board > .bar {
   min-height: 38px;
 }
-#home .fan {
-  height: clamp(145px, 23dvh, 214px);
-}
+
 #roomForm input:not([type="checkbox"]) {
   height: 48px;
 }
@@ -943,16 +863,7 @@ html[lang="zh-CN"] .pitch [lang="en"] {
 #home {
   padding: clamp(8px, 3dvh, 32px) 4px 0;
 }
-#home .route {
-  font:
-    600 11px ui-monospace,
-    monospace;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-}
-#home .fan {
-  height: clamp(130px, 25dvh, 235px);
-}
+
 #home .pitch {
   max-width: 29ch;
   min-height: 3em;
@@ -1010,11 +921,7 @@ html[lang="zh-CN"] .pitch [lang="en"] {
   min-width: 0;
   padding-inline: 2px;
 }
-.brief span span,
-.brief span small {
-  display: inline;
-  font-size: inherit;
-}
+
 .yes,
 .logs h3 {
   color: var(--good);
@@ -1045,9 +952,6 @@ html[lang="en"] #dock .row {
   gap: 4px;
 }
 @media (max-height: 680px) {
-  #home .fan {
-    height: 135px;
-  }
   #home .pitch {
     margin-top: 0;
   }
@@ -1095,11 +999,7 @@ html[lang="en"] #dock .row {
   font-size: 10px;
   letter-spacing: 0;
 }
-#home .fan i {
-  width: min(28%, 16dvh);
-  left: 50%;
-  translate: -50% 0;
-}
+
 #matrix th button bdi {
   margin: auto;
 }

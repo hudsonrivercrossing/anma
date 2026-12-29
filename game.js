@@ -872,12 +872,5 @@ theme(
   ),
 );
 $("resume").hidden = !read("state");
-try {
-  if (!sessionStorage.getItem("anma-fan") && !location.search) {
-    $("home").classList.add("opening");
-    sessionStorage.setItem("anma-fan", "1");
-    setTimeout(() => $("home").classList.remove("opening"), 600);
-  }
-} catch {}
 if (!read("trained") && !read("state") && !read("last"))
   $("learnNow").hidden = false;
