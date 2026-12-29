@@ -960,3 +960,6 @@ button.gold:disabled {
   padding-bottom: max(4px, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--bg) 10px);
 }
+body:has(#board.ended .finish) #historyBtn {
+  visibility: hidden;
+}

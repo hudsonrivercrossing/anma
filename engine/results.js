@@ -61,16 +61,18 @@ function rankMatch(players, winner, n, initial) {
   rank(rows, "rank");
   const real = rows.filter((x) => !x.bot);
   rank(real, "humanRank");
-  if (n > 1)
-    for (const a of real) {
-      const tied = real.filter((x) => x.humanRank === a.humanRank);
-      let points =
-        tied.reduce(
-          (sum, _, j) => sum + (a.humanRank + j === 1 ? n : n - a.humanRank - j),
-          0,
-        ) / tied.length;
-      if (!a.assisted) a.points = points + (a.win ? 2 : 0);
-    }
+  // Everyone at the table scores, bots included. First place is worth the
+  // table size, then one less per place, and ties share. Solving adds two.
+  const size = rows.length;
+  for (const a of rows) {
+    const tied = rows.filter((x) => x.rank === a.rank);
+    const points =
+      tied.reduce(
+        (sum, _, j) => sum + (a.rank + j === 1 ? size : size - a.rank - j),
+        0,
+      ) / tied.length;
+    if (!a.assisted) a.points = points + (a.win ? 2 : 0);
+  }
   const used = new Set();
   const maxHits = Math.max(
     ...players.map((p) =>
@@ -155,8 +157,7 @@ function credit(room, rows) {
   if (!rows || room.credited === room.match) return;
   room.credited = room.match;
   room.leaders ??= [];
-  if (rows.filter((a) => !a.bot).length < 2) return;
-  for (const a of rows.filter((a) => !a.bot)) {
+  for (const a of rows) {
     const t = (room.leaders[a.j] ??= {
       j: a.j,
       points: 0,

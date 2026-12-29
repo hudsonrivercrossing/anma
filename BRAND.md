@@ -139,6 +139,10 @@ The animals lead on every surface. The mark signs off: icon, favicon, card foote
 - **Contrast:** body text meets 7:1 and every other text or emblem pair meets 4.5:1, in both themes. Accents are also checked for distance from each other, from the status colours and from gold, including under simulated red-green colour blindness. The script fails if any check does.
 - **Open:** the values are applied to the game but have not been reviewed on real phones. Gold has little to do in the light theme.
 
+### Story stamps
+
+Each story scene has its own stamp, drawn on the same grid and in the same solid, cut-out style as the role emblems. The story card leads with the stamp and takes only its ink colour from the holder's role. Stamps are meant to be collected: seventeen exist today, in `stories.js`.
+
 ## 8. Motion
 
 A quiet table with an occasional dramatic reveal. Frequent actions get short feedback, and only the final reveal is allowed to be long. Timing values live in the stylesheet as named tokens.

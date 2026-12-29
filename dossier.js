@@ -361,7 +361,15 @@ function drawTicket(c, d, tall) {
     const scene = d.choices[d.scene];
     const [headline, ...body] = scene[en ? 2 : 1];
     // The tall format gets a larger emblem and type so the page stays full.
-    drawEmblem(ctx, d.role, 540, tall ? 640 : 440, tall ? 740 : 430, accent);
+    // The scene's own stamp leads the story card. The role only gives the ink.
+    drawEmblem(
+      ctx,
+      storyStamps[scenesByEvent.indexOf(scene)] || d.role,
+      540,
+      tall ? 640 : 440,
+      tall ? 740 : 430,
+      accent,
+    );
     const top = tall ? 1200 : 783;
     textAt(headline, 540, top, tall ? 104 : 83, "Georgia", ink);
     body.forEach((line, j) =>

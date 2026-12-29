@@ -143,6 +143,8 @@ function showResults(rows, leaders = [], elapsed) {
   const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
   const seconds = Math.floor((elapsed || 0) / 1000);
   const acts = deeds(P[me.j].log || [], me.j);
+  // The log lives under "Game details" here, so the header button steps aside.
+  $("board").classList.add("ended");
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
@@ -171,9 +173,14 @@ function showResults(rows, leaders = [], elapsed) {
   scrollTo(0, 0);
 }
 function ladder(leaders, rows = []) {
-  if (!leaders?.length) return "<p>房间内至少两位真人完成一局后开始计分。</p>";
+  if (!leaders?.filter(Boolean).length)
+    return (
+      "<p>" +
+      pairText("完成一局后开始计分。", "Scoring starts after the first game.") +
+      "</p>"
+    );
   const order = (a, b) => b.points - a.points || b.wins - a.wins || a.j - b.j;
-  const list = [...leaders].sort(order);
+  const list = leaders.filter(Boolean).sort(order);
   const rankOf = (arr, a) =>
     1 + arr.findIndex((x) => x.points === a.points && x.wins === a.wins);
   const delta = (a) => rows.find((x) => x.j === a.j);
@@ -189,7 +196,12 @@ function ladder(leaders, rows = []) {
     })
     .sort(order);
   return (
-    "<p class=sub>仅真人 · 胜场只计算击败全场的破案者</p>" +
+    "<p class=sub>" +
+    pairText(
+      "真人和电脑都计分 · 托管超过半局不计分",
+      "Humans and bots both score · no points if auto-played for over half a game",
+    ) +
+    "</p>" +
     list
       .map((a, j) => {
         const before = previous.find((x) => x.j === a.j);
@@ -255,7 +267,7 @@ function resultTab(n) {
                 a,
               ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
- <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p>${scoreParts(a, rows)}</details>`,
+ <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${!live && H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p>${scoreParts(a, rows)}</details>`,
             )
             .join("");
   if (n === 1) revealScores();
@@ -350,7 +362,7 @@ function ownLine(a) {
 }
 // How a human's points for this game add up, shown inside the opened row.
 function scoreParts(a, rows) {
-  if (a.bot || H < 2) return "";
+  if (!live && H < 2) return "";
   const t = pairText;
   if (a.assisted)
     return (
@@ -369,8 +381,8 @@ function scoreParts(a, rows) {
       "This game +" + formatPoints(a.points) + ": ",
     ) +
     t(
-      "真人第 " + a.humanRank + " 名 +" + formatPoints(a.points - bonus),
-      "human rank " + a.humanRank + " +" + formatPoints(a.points - bonus),
+      "第 " + a.rank + " 名 +" + formatPoints(a.points - bonus),
+      "place " + a.rank + " +" + formatPoints(a.points - bonus),
     ) +
     (bonus ? t("，破案 +2", ", solved +2") : "") +
     (rows[0].bot

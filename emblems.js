@@ -118,8 +118,9 @@ function animal(x, full = false) {
   );
 }
 // Canvas version for exported cards. Cut-outs are erased, so the card shows through.
+// x is a role letter, or any shape object on the same grid (a story stamp).
 function drawEmblem(ctx, x, cx, cy, size, color) {
-  const e = emblems[x];
+  const e = typeof x === "string" ? emblems[x] : x;
   if (!e || !window.Path2D) return;
   const layer = document.createElement("canvas");
   layer.width = layer.height = Math.ceil(size);
@@ -127,7 +128,7 @@ function drawEmblem(ctx, x, cx, cy, size, color) {
   g.scale(size / 64, size / 64);
   g.fillStyle = g.strokeStyle = color;
   g.lineCap = g.lineJoin = "round";
-  g.fill(new Path2D(e.solid));
+  if (e.solid) g.fill(new Path2D(e.solid));
   if (e.limbs) {
     g.lineWidth = e.lw;
     g.stroke(new Path2D(e.limbs));

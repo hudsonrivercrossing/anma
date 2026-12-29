@@ -228,7 +228,8 @@ async function play(n, d) {
         await p.locator(".caseLog summary").click();
         assert(await p.locator(".caseLog .logs").isVisible());
         await p.locator(".tabs button").nth(1).click();
-        assert.equal(await p.locator("#standings .placing").count(), n);
+        // The room leaderboard counts every seat, bots included.
+        assert.equal(await p.locator("#standings .placing").count(), 5);
         if (p !== host) await p.locator(".dismissDetails").click();
       }
       for (const width of [320, 375, 430]) {

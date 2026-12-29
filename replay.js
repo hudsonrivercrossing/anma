@@ -436,6 +436,8 @@ function sampleReplay() {
     P[0].k = [T];
     $("badge").textContent = en ? "Sample game" : "示例对局";
     showResults(rankMatch(P, w, H, 120), [], 642000);
+    // The sample uses the header button as its way home.
+    $("board").classList.remove("ended");
     document.querySelector(".dock .row").innerHTML = B(
       pairText("返回首页", "Home"),
       "location.assign(location.pathname)",
