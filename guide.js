@@ -142,7 +142,10 @@ function briefing(resume = false) {
     ref: false,
     checked: 0,
     share: null,
-    partner: true,
+    // Max betrays first, so the first thing a new player learns is that
+    // people here lie. They can replay every outcome afterwards.
+    partner: false,
+    seen: [],
     swap: null,
     pick: "",
     result: "",
@@ -176,7 +179,8 @@ function tutorialStep(step) {
   if (step <= 1) lesson.checked = 0;
   if (step <= 2) {
     lesson.share = null;
-    lesson.partner = true;
+    lesson.partner = false;
+    lesson.seen = [];
   }
   if (step <= 3) lesson.swap = null;
   lesson.pick = lesson.result = "";
@@ -396,6 +400,27 @@ function drawLesson() {
     } else {
       done = true;
       const sent = persons[s.checked] + (s.checked === 4 ? " = " : " ≠ ") + "B";
+      // One deadpan line per outcome, then the plain facts under it.
+      const outcome = (s.share ? "C" : "B") + (s.partner ? "C" : "B");
+      s.seen = [...new Set([...(s.seen || []), outcome])];
+      const verdictLine = {
+        CB: t(
+          "他收下了你的线索。你收到一个空信封。",
+          "He took your clue. You got an empty envelope.",
+        ),
+        BB: t(
+          "两个空信封，郑重地交换了。",
+          "Two empty envelopes, solemnly exchanged.",
+        ),
+        BC: t(
+          "他递来一条真线索。你递回去的信封是空的。",
+          "He handed over a real clue. Your envelope was empty.",
+        ),
+        CC: t(
+          "你们各得一条真线索。这种事偶尔也会发生。",
+          "You each got a real clue. It does happen.",
+        ),
+      }[outcome];
       visual =
         '<div class="choices demoFlip"><b class="' +
         (s.share ? "shared" : "betrayed") +
@@ -462,6 +487,20 @@ function drawLesson() {
           " →</span><span>← " +
           persons[2] +
           " = E</span></div>";
+      visual +=
+        '<p class="whisperLine">' +
+        verdictLine +
+        '</p><div class="whisperSeen" role="status">' +
+        ["CB", "BB", "BC", "CC"]
+          .map(
+            (x) => '<i class="' + (s.seen.includes(x) ? "on" : "") + '"></i>',
+          )
+          .join("") +
+        t(
+          "已见 " + s.seen.length + " / 4 种结局",
+          s.seen.length + " of 4 outcomes seen",
+        ) +
+        "</div>";
       visual += action(
         t("更改我的选择", "Try my other choice"),
         "share=!lesson.share",

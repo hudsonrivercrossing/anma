@@ -54,7 +54,7 @@ async function play(n, d) {
     .waitFor();
   await guideClick("Next");
   await guideClick(n === 5 ? "Betray" : "Cooperate");
-  await guideClick("What if Max betrayed?");
+  await guideClick("What if Max cooperated?");
   await guideClick("Next");
   await guideClick(n === 5 ? "Blind swap" : "Keep my role");
   await guideClick("Next");

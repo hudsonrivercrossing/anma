@@ -1001,3 +1001,30 @@ body:has(#board.ended .finish) #historyBtn {
 .stampCell.missing small {
   color: var(--soft);
 }
+/* The whisper lesson: one line for what just happened, and how many of the
+   four outcomes have been seen. */
+.whisperLine {
+  margin: 12px 0 6px;
+  font: 600 16px/1.5 var(--face);
+}
+.whisperSeen {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.whisperSeen i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+}
+.whisperSeen i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.whisperSeen i:last-of-type {
+  margin-right: 5px;
+}

@@ -28,14 +28,17 @@ test("guided choices, private branches and reference leave practice untouched", 
     assert.match(root.textContent, /96 种/);
     press("下一步");
     press("背叛");
-    press("如果麦克斯背叛呢？");
+    // Max betrays first, so two betrayals are the opening outcome.
     assert.match(root.textContent, /身份泄露/);
+    assert.match(root.textContent, /两个空信封/);
+    assert.match(root.textContent, /已见 1 \/ 4/);
     press("同一人截获");
     assert.equal(root.querySelectorAll(".tradePaths span").length, 2);
     press("更改我的选择");
     assert.match(root.textContent, /没有收到线索/);
     press("如果麦克斯合作呢？");
     assert(root.querySelector(".exchange"));
+    assert.match(root.textContent, /已见 3 \/ 4/);
     press("玩法速查");
     assert.equal(root.querySelectorAll(".reference").length, 8);
     press("试玩教学");
