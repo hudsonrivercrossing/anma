@@ -1270,3 +1270,12 @@ button.unclaimed:disabled {
     animation: none;
   }
 }
+
+/* The release number, at the foot of Settings. */
+.buildNote {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

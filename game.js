@@ -173,7 +173,11 @@ function settings() {
       feedbackOptions() +
       tipSettings() +
       actions +
-      "</div>",
+      '</div><p class="buildNote" translate="no">' +
+      pairText("暗码 · 第 ", "ANMA · version ") +
+      buildNumber() +
+      pairText(" 版", "") +
+      "</p>",
     "settings",
   );
   theme(themes.indexOf(document.documentElement.dataset.theme));
@@ -181,6 +185,16 @@ function settings() {
 }
 // The top-right button follows the screen: the room leaderboard while waiting
 // for the next game, the stamp album on the results, the log during play.
+// The release number is the cache stamp on the page's own stylesheet link, so
+// there is one place to bump it.
+function buildNumber() {
+  return (
+    document
+      .querySelector('link[href*="style.css?v="]')
+      ?.getAttribute("href")
+      .match(/v=(\d+)/)?.[1] || "?"
+  );
+}
 function labelHeader() {
   const b = $("historyBtn");
   const waiting = document.querySelector(".guestRoom"),
