@@ -1124,3 +1124,8 @@ body:has(#board.ended .finish) #historyBtn {
   width: 36px;
   height: 36px;
 }
+/* The player's own miss is a quiet clause in the subtitle, not a red banner. */
+.recapTitle .verdictNote {
+  color: inherit;
+  font-weight: inherit;
+}

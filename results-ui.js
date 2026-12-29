@@ -148,12 +148,11 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + "</small>"}</div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + (miss ? ' <span class="verdictNote">' + pairText("你在第 " + miss[0] + " 轮破案失败过。", "You missed in round " + miss[0] + ".") + "</span>" : "") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
  <button class="albumLink" onclick="stampAlbum()"></button>
- ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · You guessed wrong") + "</div>" : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
