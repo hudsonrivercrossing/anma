@@ -1220,3 +1220,53 @@ button.stampCell {
 button.unclaimed:disabled {
   text-decoration: line-through;
 }
+
+/* v55 • The notice can be held and tapped, shows its time left, and hands over
+   to the record it became. The timing itself is set in showNotice. */
+.intelFlash {
+  display: block;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  padding-bottom: 14px;
+  animation: noticeIn 220ms var(--arrive) both;
+}
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.intelFlash.held {
+  border-color: var(--accent);
+}
+.noticeTime {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--soft);
+  opacity: 0.5;
+  transform-origin: 0 50%;
+}
+#dispatch {
+  transition:
+    background-color 600ms ease-out,
+    box-shadow 600ms ease-out;
+  border-radius: 10px;
+}
+#dispatch.noticed {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent);
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intelFlash {
+    display: block;
+    animation: none;
+  }
+}
