@@ -26,7 +26,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${tag(w)} 破案成功</strong></div>
+ <div class="recapTitle"><strong>${tag(w)}${pairText("破案成功", " solved the case")}</strong></div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
