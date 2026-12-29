@@ -25,7 +25,7 @@ function deeds(log, seat) {
 // Everyone gets an ending of their own. The winner's name moves below it.
 function ending(me, d) {
   return me.win
-    ? ["你破解了暗码", "You cracked the code"]
+    ? ["回程票是你的", "The return ticket is yours"]
     : me.left === 1
       ? ["只差一步", "One move away"]
       : d.leaks >= 2
@@ -264,7 +264,7 @@ function resultTab(n) {
             .map(
               (
                 a,
-              ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
+              ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${pairText(titleLabels[a.title] || a.title, english(a.title))}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
  <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${!live && H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p>${scoreParts(a, rows)}</details>`,
             )
@@ -737,7 +737,7 @@ function ticketBacks(me, rows, story) {
     "<h2>" +
       alias(T[me.j]) +
       " · " +
-      (en ? english(me.title) : me.title) +
+      titleLabel(me.title) +
       "</h2><p>" +
       t(...ownLine(me)) +
       "</p>",

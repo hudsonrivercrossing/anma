@@ -155,6 +155,32 @@ const roleMotto = {
   E: ["我在高处，每张桌子都看得见。", "From up here I can see every table."],
   F: ["你猜，我说了几句真话？", "Guess how many true things I said."],
 };
+// What a title is called on screen. The rules and the room server keep their
+// own names for them; these are the dry labels a tired head office would file.
+const titleLabels = {
+  赌神: "蒙对的",
+  神探: "按时交差",
+  一步之遥: "差一个签字",
+  老狐狸: "说谎熟练工",
+  信任派: "容易相信人",
+  天选之人: "碰巧在场",
+  外交家: "好商量",
+  双面间谍: "两头都答应",
+  神枪手: "一查一个准",
+  屡败屡战: "屡教不改",
+  绝不信任: "概不合作",
+  老好人: "好说话",
+  千面人: "换了个人",
+  虚晃一枪: "原样退回",
+  独行侠: "不参加团建",
+  迷雾之中: "尚无头绪",
+  情报员: "听来的",
+  调查员: "亲自跑腿",
+  观察者: "在场",
+};
+function titleLabel(title) {
+  return en ? english(title) : titleLabels[title] || title;
+}
 const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
   天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
@@ -235,10 +261,7 @@ function drawTicket(c, d, tall) {
   const t = (a, b) => (en ? b : a);
   const ctx = c.getContext("2d"),
     h = c.height;
-  c.setAttribute(
-    "aria-label",
-    alias(d.role) + " · " + (en ? english(d.title) : d.title),
-  );
+  c.setAttribute("aria-label", alias(d.role) + " · " + titleLabel(d.title));
   const dark = palette.dark,
     light = palette.light;
   const own = dark.roles[d.role] || dark.accent;
@@ -407,7 +430,7 @@ function roleFace(k, d) {
     "Arial",
     ink,
   );
-  textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+  textAt(titleLabel(d.title), 540, base + 128, 103);
   textAt(
     t(...motto(d.role, d.title)),
     540,
