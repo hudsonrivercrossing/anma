@@ -131,7 +131,7 @@ try {
       },
       [english, skin],
     );
-    for (let step = 0; step <= 4; step++) {
+    for (let step = 0; step <= 5; step++) {
       await page.evaluate((step) => {
         tutorialStep(step);
         if (step === 1) {
@@ -147,7 +147,7 @@ try {
       assert(
         await page.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
       );
-      if (width === 320 || step === 1 || step === 3)
+      if (width === 320 || step === 1 || step === 4)
         await page.screenshot({
           path: "visual/lesson-" + width + "-" + step + ".png",
         });

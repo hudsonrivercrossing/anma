@@ -1120,3 +1120,7 @@ body:has(#board.ended .finish) #historyBtn {
 #briefing .steps {
   margin-top: 12px;
 }
+.lesson .maskPair .drawn .animal {
+  width: 36px;
+  height: 36px;
+}

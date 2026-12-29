@@ -57,6 +57,8 @@ async function play(n, d) {
   await guideClick("Next");
   await guideClick(n === 5 ? "Betray" : "Cooperate");
   await guideClick("Next");
+  await guideClick(n === 5 ? "Blind swap" : "Keep my role");
+  await guideClick("Next");
   if (n === 5) {
     await guideClick("Albatross");
     await host.getByText("Wrong. Max is not the Albatross.").waitFor();

@@ -44,6 +44,9 @@ test("guided choices, private branches and reference leave practice untouched", 
     assert.equal(root.querySelectorAll(".reference").length, 8);
     press("试玩教学");
     press("下一步");
+    press("盲换身份");
+    assert.match(root.textContent, /你现在是赤狐/);
+    press("下一步");
     press("信天翁");
     assert.match(root.textContent, /猜错了/);
     press("再猜一次");

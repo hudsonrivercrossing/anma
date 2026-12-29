@@ -131,7 +131,7 @@ $("briefing").addEventListener(
 // A separate scripted hand. Never use the room RNG, session or current notebook.
 let lesson;
 function briefing(resume = false) {
-  if (resume && lesson && lesson.step < 4) {
+  if (resume && lesson && lesson.step < 5) {
     drawLesson();
     return;
   }
@@ -143,6 +143,7 @@ function briefing(resume = false) {
     share: null,
     partner: false,
     seen: [],
+    swap: null,
     pick: "",
     result: "",
   };
@@ -151,7 +152,7 @@ function briefing(resume = false) {
       const state = JSON.parse(read("lesson"));
       if (
         state &&
-        [0, 1, 2, 3].includes(state.step) &&
+        [0, 1, 2, 3, 4].includes(state.step) &&
         [0, 1, 2, 3, 4].includes(state.checked) &&
         ["", "A", "D"].includes(state.pick) &&
         ["", "miss", "win"].includes(state.result)
@@ -177,6 +178,7 @@ function tutorialStep(step) {
     lesson.partner = false;
     lesson.seen = [];
   }
+  if (step <= 3) lesson.swap = null;
   lesson.pick = lesson.result = "";
   drawLesson();
 }
@@ -189,11 +191,11 @@ function lessonWhisper(share) {
 }
 function drawLesson() {
   if (!new URLSearchParams(location.search).has("guide"))
-    if (lesson.step === 4) {
+    if (lesson.step === 5) {
       write("trained", "1");
       if ($("learnNow")) $("learnNow").hidden = true;
     }
-  write("lesson", lesson.step === 4 ? "" : JSON.stringify(lesson));
+  write("lesson", lesson.step === 5 ? "" : JSON.stringify(lesson));
   const root = $("briefing"),
     key = document.activeElement?.getAttribute("onclick");
   const y = $("pop").scrollTop;
@@ -224,6 +226,7 @@ function drawLesson() {
     t("00:05 · 午夜列车", "00:05 · The Night Express"),
     t("查验", "Check"),
     t("密谈", "Whisper"),
+    t("面具", "The Mask"),
     t("破案", "Solve"),
     t("准备出发", "Ready to board"),
   ];
@@ -323,18 +326,21 @@ function drawLesson() {
         '<div class="storyLines">' +
         [
           t(
-            "零点零五分，末班夜车驶出站台。",
-            "00:05. The last night train leaves the platform.",
+            "零点零五分，末班夜车驶出站台。外面下着雨，整节车厢只有五个人。",
+            "00:05. The last night train pulls out in the rain. Five people have the carriage to themselves.",
           ),
           t(
-            "车上五名特工，各带一个身份。乘客名单上却写着六个。",
-            "Five agents aboard, one role each. The passenger list has six.",
+            "五个人都是特工，各带一个身份。乘客名单上，却写着六个。",
+            "All five are agents, one role each. The passenger list has six.",
           ),
           t(
-            "隧道里，灯灭了三秒。再亮起时，名单上的名字全被擦掉了。",
+            "进隧道时，灯灭了三秒。再亮起来，名单上的名字全被擦掉了。",
             "In the tunnel the lights go out for three seconds. When they return, every name on the list has been wiped.",
           ),
-          t("没有人承认是自己擦的。", "Nobody admits to it."),
+          t(
+            "没有人承认是自己擦的。也没有人打算下车。",
+            "Nobody admits to it. Nobody plans to get off, either.",
+          ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")
           .join("") +
@@ -343,8 +349,8 @@ function drawLesson() {
         "</div>";
     } else {
       lead = t(
-        "你翻开自己的身份牌。只有你看得见。",
-        "You turn over your own card. Only you can see it.",
+        "你摸出自己的身份牌，只翻给自己看。",
+        "You find your own card and turn it over where only you can see.",
       );
       visual =
         '<div class="roleReveal role demoFlip" data-role="C">' +
@@ -353,8 +359,8 @@ function drawLesson() {
         t("你是乌鸦", "You are the Crow") +
         "</b></div>";
       note = t(
-        "到站之前，认出另外四个人各是谁。先认全的人赢。",
-        "Before the last stop, work out who the other four are. First to name them all wins.",
+        "终点站之前，认出另外四个人各是谁。先认全的人赢。其余的人，到站再解释。",
+        "Before the last stop, work out who the other four are. First to name them all wins. The rest can explain themselves on arrival.",
       );
       done = true;
     }
@@ -469,7 +475,54 @@ function drawLesson() {
       "Cooperate: hand over clues. Betray: take without giving.",
     );
   }
+  // After a blind swap the player holds the Fox and the Crow goes unclaimed.
+  const mine = s.swap ? "F" : "C",
+    spare = s.swap ? "C" : "F";
   if (k === 3) {
+    const card = (x) =>
+      '<b class="drawn' +
+      (x === "?" ? "" : " role") +
+      '" data-role="' +
+      x +
+      '">' +
+      (x === "?" ? "?" : animal(x)) +
+      "</b>";
+    visual =
+      '<div class="maskPair">' +
+      card(mine) +
+      maskCard() +
+      card(s.swap ? "C" : "?") +
+      "</div><small>" +
+      t("你的身份　 /　 没人认领的", "Your role　 /　 The unclaimed one") +
+      "</small>";
+    if (s.swap === null) {
+      lead = t(
+        "你又查验了一次。这回抽到的不是身份牌，是面具。",
+        "You check again. This time you draw the Mask, not a role card.",
+      );
+      visual += row(
+        action(t("不换身份", "Keep my role"), "swap=false") +
+          action(t("盲换身份", "Blind swap"), "swap=true"),
+      );
+      note = t(
+        "可以和没人认领的那个身份对调，换之前看不到它是谁。只能现在决定。",
+        "You may trade roles with the unclaimed one, unseen. Decide now or never.",
+      );
+    } else {
+      done = true;
+      lead = s.swap
+        ? t(
+            "你现在是赤狐。乌鸦成了没人认领的身份。",
+            "You are now the Fox. The Crow is the unclaimed role.",
+          )
+        : t("你还是乌鸦。", "You are still the Crow.");
+      note = t(
+        "别人只知道你抽到了面具，不知道你换没换。他们之前关于你的线索，可能已经作废。",
+        "Others know only that you drew the Mask, not whether you swapped. What they knew about you may no longer hold.",
+      );
+    }
+  }
+  if (k === 4) {
     const solved = s.result === "win",
       miss = s.result === "miss";
     lead = solved
@@ -484,7 +537,7 @@ function drawLesson() {
             "A few rounds later, two blanks remain. Who is Max? Leo gets the other.",
           );
     visual = deck(
-      "C" +
+      mine +
         (s.pick || "?") +
         "E" +
         (s.pick ? (s.pick === "D" ? "A" : "D") : "?") +
@@ -502,8 +555,10 @@ function drawLesson() {
       note = answer(
         t("破案成功", "Case solved"),
         t(
-          "第六个身份赤狐没人认领。破案不用管它。",
-          "The sixth role, the Fox, went unclaimed. You never need to name it.",
+          "第六个身份" + alias(spare) + "没人认领。破案不用管它。",
+          "The sixth role, the " +
+            alias(spare) +
+            ", went unclaimed. You never need to name it.",
         ),
       );
     else if (miss) {
@@ -537,7 +592,7 @@ function drawLesson() {
       );
     }
   }
-  if (k === 4) {
+  if (k === 5) {
     lead = t(
       "知道真相的人，未必愿意告诉你。",
       "The people who know the truth may not care to tell you.",
@@ -586,7 +641,7 @@ function drawLesson() {
             (k ? B(t("上一步", "Back"), "tutorialStep(" + (k - 1) + ")") : "") +
               (done || s.result === "win"
                 ? B(
-                    k === 3
+                    k === 4
                       ? t("完成教学", "Finish walkthrough")
                       : t("下一步", "Next"),
                     "tutorialStep(" + (k + 1) + ")",
@@ -610,7 +665,7 @@ function drawLesson() {
     "</h3>" +
     (lead ? "<p>" + lead + "</p>" : "") +
     '<div class="lesson lesson' +
-    [0, 1, 2, 4, 5][k] +
+    k +
     '">' +
     visual +
     "</div>" +
