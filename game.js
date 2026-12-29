@@ -608,37 +608,7 @@ function drawGrid() {
           "</tr>",
       )
       .join("") +
-    "</table>" +
-    (hidden && aux
-      ? unclaimedLine(letters.filter((x) => p.k.some((s) => !s.includes(x))))
-      : "") +
-    (p.history?.length
-      ? '<div class="reserve">◷ ' +
-        pairText(
-          "面具前的线索，点格子查看",
-          "Before the Mask · tap a cell for details",
-        ) +
-        "</div>"
-      : "");
-}
-// The list is candidates until one remains. Say so.
-function unclaimedLine(open) {
-  return (
-    '<div class="reserve">' +
-    (open.length === 1
-      ? pairText("无人认领的是 ", "Unclaimed: ") +
-        "<b>" +
-        animal(open[0]) +
-        roleCode(open[0]) +
-        "</b>"
-      : (open.length === 2
-          ? pairText("无人认领 · 二选一", "Unclaimed · one of two")
-          : pairText("可能无人认领", "Possibly unclaimed")) +
-        "　<b>" +
-        open.map((x) => animal(x)).join("") +
-        "</b>") +
-    "</div>"
-  );
+    "</table>";
 }
 function menu() {
   if (live) return renderOnline();
