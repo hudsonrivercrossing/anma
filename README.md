@@ -32,3 +32,9 @@ python3 -m http.server 8000
 前端改动同步更新 index.html 的资源版本。确认 Pages 已发布当前提交，再手动运行 rooms.yml。该工作流连接线上页面，测试单人、独立浏览器联机和模拟移动设备分享。视觉截图保存在 mobile-boards 构建产物。仅前端改动无需发布 Worker。
 
 真实手机、系统分享面板和首次玩家体验单独验收，见 [P2-CHECKS.md](P2-CHECKS.md)。
+
+## 版权与许可
+
+本项目不是开源项目，保留所有权利。未经书面许可，不得复制、修改、分发或用于商业用途，详见 [LICENSE](LICENSE)。随游戏发布的第三方组件及其许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+ANMA is proprietary and all rights are reserved. See [LICENSE](LICENSE).
