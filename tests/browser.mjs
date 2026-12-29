@@ -318,6 +318,12 @@ async function play(n, d) {
           .getByRole("button", { name: /^(背叛|Betray)$/, exact: true })
           .click();
       }
+    } else if (!tabs[g.i]) {
+      // Bots hold for a beat after a human acts. Wait for the room to move on.
+      await host.waitForFunction(
+        (step) => live.game.step !== step || live.game.w >= 0,
+        g.step,
+      );
     } else {
       const p = tabs[g.i];
       const st = await p.evaluate(() => [

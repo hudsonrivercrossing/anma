@@ -68,6 +68,11 @@ test("all modes and seat counts survive turn-by-turn rehydration", () => {
         let s = structuredClone(g.snapshot());
         g = instance();
         g.load(s);
+        // Bots hold for a beat after a human acts. The room resumes them.
+        if (s.stage.kind === "bots") {
+          g.resume();
+          continue;
+        }
         let j = s.i;
         if (s.stage.kind === "whisper")
           j = [j, s.stage.j].find((a) => s.choices[a] === undefined);
@@ -126,6 +131,10 @@ test("timeouts and bot takeover finish every mode and final data only appears at
       for (let t = 0; t < 250 && g.snapshot().w < 0; t++) {
         const s = g.snapshot();
         assert(!g.view(0).mine.trace);
+        if (s.stage.kind === "bots") {
+          g.resume();
+          continue;
+        }
         const j =
           s.stage.kind === "whisper"
             ? [s.i, s.stage.j].find((j) => s.choices[j] === undefined)
@@ -187,4 +196,51 @@ test("progress starts at the conditional count for every deck", () => {
     const expected = [24, 120, , 120][n];
     assert.deepEqual(Array.from(actual), [expected, expected, 0]);
   }
+});
+
+test("bots wait for the room after a human acts, then play on", () => {
+  const g = instance();
+  g.begin(2, 3);
+  const first = g.snapshot();
+  // Seat 0 checks. Seat 1 is human, so play passes straight on.
+  g.act(0, { step: first.step, action: "draw" });
+  let s = g.snapshot();
+  if (s.stage.kind === "mask")
+    g.act(0, { step: s.step, action: "mask", value: false });
+  else {
+    const view = g.view(0);
+    const target = [0, 1, 2, 3, 4].find(
+      (a) =>
+        view.mine.k.some((k) => k[a] === view.phase.x) &&
+        view.mine.k.some((k) => k[a] !== view.phase.x),
+    );
+    g.act(0, { step: s.step, action: "check", value: target });
+  }
+  s = g.snapshot();
+  assert.equal(s.stage.kind, "turn");
+  assert.equal(s.i, 1);
+  // Seat 1 acts. A bot is next, so the game holds and nobody may act.
+  g.act(1, { step: s.step, action: "draw" });
+  s = g.snapshot();
+  if (s.stage.kind === "mask")
+    g.act(1, { step: s.step, action: "mask", value: false });
+  else {
+    const view = g.view(1);
+    const target = [0, 1, 2, 3, 4].find(
+      (a) =>
+        view.mine.k.some((k) => k[a] === view.phase.x) &&
+        view.mine.k.some((k) => k[a] !== view.phase.x),
+    );
+    g.act(1, { step: s.step, action: "check", value: target });
+  }
+  s = g.snapshot();
+  assert.equal(s.stage.kind, "bots");
+  assert.equal(g.view(0).phase.kind, "wait");
+  assert.throws(() => g.act(0, { step: s.step, action: "draw" }));
+  const held = s.step;
+  g.resume();
+  s = g.snapshot();
+  assert(s.step > held);
+  assert(["turn", "whisper", "end"].includes(s.stage.kind));
+  assert.throws(() => g.resume());
 });
