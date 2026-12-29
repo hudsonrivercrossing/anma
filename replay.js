@@ -422,6 +422,27 @@ function sampleReplay() {
     "R2　P1 与 P4 密谈",
     "R1　查验　P2 ≠ B",
   ];
+  if (new URLSearchParams(location.search).get("replay") === "cards") {
+    mode(3);
+    v = 0;
+    r = 6;
+    w = 0;
+    T = "FCEAB";
+    P = [1, 4, 8, 12, 24].map((count, j) => ({
+      k: all.filter((s) => s[j] === T[j]).slice(0, count),
+      metrics: { ...newCounters(), trace: j ? [] : trace },
+      log: j ? [] : log,
+    }));
+    P[0].k = [T];
+    $("badge").textContent = en ? "Sample game" : "示例对局";
+    showResults(rankMatch(P, w, H, 120), [], 642000);
+    document.querySelector(".dock").innerHTML = B(
+      pairText("返回首页", "Home"),
+      "location.assign(location.pathname)",
+      "gold",
+    );
+    return;
+  }
   $("board").innerHTML =
     '<div class="bar"><h2>' +
     pairText("我的复盘", "My replay") +
@@ -432,7 +453,7 @@ function sampleReplay() {
   activateReplay();
 }
 if (
-  new URLSearchParams(location.search).get("replay") === "1" &&
+  ["1", "cards"].includes(new URLSearchParams(location.search).get("replay")) &&
   !roomId &&
   !studio &&
   !demoChoice &&
