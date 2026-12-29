@@ -147,7 +147,7 @@ function historyView() {
   if (w >= 0) return review();
   if ($("reveal")) return rules();
   popup(
-    name(v) + " · 情报记录",
+    "情报记录",
     "<div class=logs>" +
       journal(P[v].log) +
       (P[v].bad.length ? "已猜错 " + P[v].bad.join(" / ") : "") +
@@ -318,9 +318,11 @@ function playerPanel(a) {
       .map((f) => "面具前 · " + intel(desc(f))),
   ].filter(Boolean);
   popup(
-    name(a) + " · " + (a === v ? "你" : a < H ? "真人" : "Bot"),
+    person(a) + (a === v ? "" : " · " + (a < H ? "真人" : "Bot")),
     "<div class=logs>" +
-      tag(a) +
+      "<small>" +
+      name(a) +
+      "</small>" +
       details.map((t) => "<p>" + t + "</p>").join("") +
       "</div>" +
       (canInvite
@@ -377,7 +379,7 @@ function screen(s, stage = "action") {
     let fs = p.f.filter((f) => f[0] == a && f[1] == letters[x]),
       hist = (p.history || []).filter((f) => f[0] == a && f[1] == letters[x]);
     popup(
-      name(a) + " · " + letters[x] + " " + alias(letters[x]),
+      person(a) + " · " + alias(letters[x]),
       "<p>" +
         (fs.map((f) => intel(note(f))).join(" / ") ||
           (cell.textContent == "·"
@@ -512,7 +514,10 @@ function turnPanel(drawAction, talkAction) {
       : r == 1
         ? pairText("你的身份是", "Your role is ") +
           roleCode(T[i]) +
-          pairText("。先查验一位玩家。", ". Check someone first.")
+          pairText(
+            "。先查验一位玩家。第 2 轮起可密谈，第 3 轮起可破案。",
+            ". Check someone first. Whispers open in round 2, solving in round 3.",
+          )
         : r == 2
           ? "密谈已开放，下轮可破案。"
           : "轮到你了") +
@@ -744,7 +749,17 @@ function renderGuess() {
           : "<p>与证据冲突，点选身份修改。</p>") +
       row(
         B("返回", "menu()") +
-          B("提交 " + picks.join(""), "submitAnswer()", "gold", !valid),
+          B(
+            slot >= 0
+              ? pairText(
+                  "还差 " + picks.filter((x) => !x).length + " 人",
+                  picks.filter((x) => !x).length + " to go",
+                )
+              : pairText("提交答案", "Submit answer"),
+            "submitAnswer()",
+            "gold",
+            !valid,
+          ),
       ),
   );
 }

@@ -422,6 +422,7 @@ const pattern = new RegExp(
 );
 function chinese(s) {
   return s
+    .replace(/([一-龥]) BOT ([一-龥])/gi, "$1电脑$2")
     .replace(/\bBOT\b/gi, "电脑")
     .replace(/\bR(\d+)\b/g, "第$1轮")
     .replace(/\bP([1-5])\b/g, "$1号")
@@ -614,8 +615,11 @@ function tag(j) {
 }
 function intel(text, lines = false) {
   if (!text) return "";
-  const label = (j) => tag(j) + " <small>" + name(j) + "</small>";
+  // Nicknames are unique in a room, so the seat number adds nothing here.
+  const label = (j) => tag(j);
   return escapeText(text)
+    .replace(/【(新|已知)】/g, '<i class="clueTag">$1</i>')
+    .replaceAll("、", lines ? "<br>" : "、")
     .replace(/P([1-5])(?: (是|≠) ([A-G]))?/g, (_, n, op, x) => {
       if (!op) return label(n - 1);
       return (
@@ -626,8 +630,7 @@ function intel(text, lines = false) {
         "</span> " +
         label(n - 1) +
         " · " +
-        x +
-        " " +
+        animal(x) +
         roleCode(x)
       );
     })
