@@ -212,39 +212,9 @@
     transparent calc(10% - 2px) 10%
   );
 }
-.intelFlash {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  translate: -50% 0;
-  pointer-events: none;
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  box-shadow: 0 9px 28px #0003;
-  width: max-content;
-  max-width: 88vw;
-  text-align: center;
-  overflow-wrap: anywhere;
-  padding: 12px 18px;
-  z-index: 4;
-  line-height: 1.5;
-  font-weight: 600;
-  animation: fly27 var(--hold) ease-out both;
-}
-.intelFlash div + div {
-  font-size: 14px;
-  color: var(--soft);
-}
 @media (prefers-reduced-motion: no-preference) {
   #matrix td.deduced:not(.fresh) {
     animation: clueRing 0.67s 0.38s ease-out backwards;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intelFlash {
-    display: none;
   }
 }
 #printroom .row button {

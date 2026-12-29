@@ -488,8 +488,15 @@ try {
   await demo.locator("#dock button").nth(1).click();
   assert.equal(await demo.locator(".choices b").count(), 2);
   assert.match(await demo.locator("#remaining").innerText(), /120.*96/);
-  await demo.locator("#dispatch summary").click();
-  assert.match(await demo.locator("#dispatch").innerText(), /已知.*新/s);
+  // The panel is an inbox: the newest result on top, earlier ones beneath,
+  // and nothing in it to press.
+  assert.match(await demo.locator("#dispatch .tally").innerText(), /已知/);
+  assert.equal(
+    await demo.locator("#dispatch summary, #dispatch button").count(),
+    0,
+  );
+  assert((await demo.locator("#dispatch .inbox li").count()) >= 1);
+  assert.equal(await demo.locator(".intelFlash").count(), 0);
   assert(
     await demo.evaluate(
       () => !live && document.documentElement.scrollWidth <= 390,
