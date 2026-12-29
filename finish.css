@@ -960,8 +960,19 @@ button.gold:disabled {
   padding-bottom: max(4px, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, var(--bg) 10px);
 }
-body:has(#board.ended .finish) #historyBtn {
-  visibility: hidden;
+/* A dot on the header button when this game earned a new stamp. */
+#historyBtn.fresh {
+  position: relative;
+}
+#historyBtn.fresh::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 /* v54 • stamp album */
 .albumLink {
@@ -1128,4 +1139,134 @@ body:has(#board.ended .finish) #historyBtn {
 .recapTitle .verdictNote {
   color: inherit;
   font-weight: inherit;
+}
+
+/* The card's shadow and edge live on its two faces, so they turn with it.
+   On the wrapper they stayed flat while the card flipped. */
+.ticketBody {
+  box-shadow: none;
+}
+.ticketBody::after {
+  content: none;
+}
+.ticketFlip canvas,
+.ticketBack {
+  box-shadow:
+    0 10px 18px -9px #0009,
+    0 2px 3px #0003;
+}
+.ticketFlip canvas {
+  outline: 1px solid #ffffff24;
+  outline-offset: -1px;
+}
+/* Score card back: rank, emblem, role. */
+.ticketBack .cards.ranked .card strong {
+  font: 700 clamp(15px, 6cqw, 22px) / 1.2 var(--face);
+  font-variant-numeric: tabular-nums;
+}
+.ticketBack .cards.ranked .card .animal {
+  width: clamp(18px, 8cqw, 30px);
+  height: clamp(18px, 8cqw, 30px);
+  margin: 2px auto;
+}
+/* Album: earned stamps are buttons, new ones carry a label. */
+button.stampCell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.stampCell em {
+  position: absolute;
+  top: -4px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11px/1.5 var(--ui, system-ui);
+  font-style: normal;
+}
+.stampStory {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 6px 0 18px;
+  text-align: center;
+}
+.stampStory .stamp {
+  width: 128px;
+  height: 128px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.stampStory p {
+  margin: 0;
+  font: 500 16px/1.6 var(--face);
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.stampCell:active .stamp {
+    transform: scale(0.96);
+    transition: transform var(--press) ease-out;
+  }
+}
+/* Solve: the role nobody holds is shown but cannot be picked. */
+button.unclaimed:disabled {
+  text-decoration: line-through;
+}
+
+/* v55 • The notice can be held and tapped, shows its time left, and hands over
+   to the record it became. The timing itself is set in showNotice. */
+.intelFlash {
+  display: block;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  padding-bottom: 14px;
+  animation: noticeIn 220ms var(--arrive) both;
+}
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.intelFlash.held {
+  border-color: var(--accent);
+}
+.noticeTime {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--soft);
+  opacity: 0.5;
+  transform-origin: 0 50%;
+}
+#dispatch {
+  transition:
+    background-color 600ms ease-out,
+    box-shadow 600ms ease-out;
+  border-radius: 10px;
+}
+#dispatch.noticed {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent);
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intelFlash {
+    display: block;
+    animation: none;
+  }
 }

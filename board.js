@@ -336,16 +336,19 @@ function revealChanges(p, prior, state, delta) {
   }
   if (aux && state.count === 1 && prior.count > 1)
     messages.unshift(pairText("已锁定唯一解", "Only one solution left"));
-  if (!messages.length || $("done") || matchMediaSafe()) return;
+  if (!messages.length || $("done")) return;
+  showNotice(messages.slice(0, 4));
+}
+// The notice stays for as long as it takes to read, waits while a finger is on
+// it, and leaves toward the record it became, which lights up as it goes.
+function showNotice(messages) {
+  document.querySelector(".intelFlash")?.remove();
   const bubble = document.createElement("aside");
   bubble.className = "intelFlash";
   bubble.setAttribute("role", "status");
-  bubble.innerHTML = messages
-    .slice(0, 4)
-    .map((m) => "<div>" + m + "</div>")
-    .join("");
-  const duration = messages.length === 1 ? 2100 : 3000;
-  bubble.style.setProperty("--hold", duration + "ms");
+  bubble.innerHTML =
+    messages.map((m) => "<div>" + m + "</div>").join("") +
+    '<i class="noticeTime" aria-hidden="true"></i>';
   // Sit above the action dock so the notebook and the progress change stay visible.
   // The dock can still grow by a hint line after this runs, so measure it late.
   const lift = () =>
@@ -353,7 +356,65 @@ function revealChanges(p, prior, state, delta) {
   lift();
   requestAnimationFrame(lift);
   $("board").append(bubble);
-  setTimeout(() => bubble.remove(), duration);
+  // Only the language on screen counts: innerText skips the hidden one.
+  const shown = bubble.innerText || bubble.textContent;
+  // A floor, then time per character. Latin text reads faster per character.
+  const hold = Math.min(
+    6500,
+    Math.max(1800, 900 + shown.length * (en ? 55 : 95)),
+  );
+  const still = matchMediaSafe();
+  let gone = false;
+  const leave = (tapped) => {
+    if (gone) return;
+    gone = true;
+    const record = $("dispatch");
+    if (record?.childElementCount) {
+      record.classList.add("noticed");
+      setTimeout(() => record.classList.remove("noticed"), 1600);
+    }
+    if (!bubble.animate) return bubble.remove();
+    // A short step toward the record, not a flight across the screen.
+    const up =
+      !record ||
+      record.getBoundingClientRect().top < bubble.getBoundingClientRect().top;
+    bubble.animate(
+      [
+        { opacity: 1, transform: "none" },
+        {
+          opacity: 0,
+          transform:
+            still || tapped
+              ? "none"
+              : "translateY(" + (up ? -16 : 16) + "px) scale(0.98)",
+        },
+      ],
+      { duration: 200, easing: "ease-in", fill: "forwards" },
+    ).onfinish = () => bubble.remove();
+  };
+  const line = bubble.lastElementChild;
+  if (!line.animate) return setTimeout(leave, hold);
+  const clock = line.animate(
+    [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
+    { duration: hold, easing: "linear", fill: "forwards" },
+  );
+  clock.onfinish = () => leave();
+  let downAt = 0;
+  const release = (tap) => {
+    if (!downAt) return;
+    const quick = tap && performance.now() - downAt < 220;
+    downAt = 0;
+    bubble.classList.remove("held");
+    if (quick) leave(true);
+    else clock.play();
+  };
+  bubble.onpointerdown = () => {
+    downAt = performance.now();
+    clock.pause();
+    bubble.classList.add("held");
+  };
+  bubble.onpointerup = () => release(true);
+  bubble.onpointercancel = bubble.onpointerleave = () => release(false);
 }
 function matchMediaSafe() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

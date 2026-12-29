@@ -158,6 +158,14 @@ async function play(n, d) {
           await p.evaluate(() => live.results),
           await host.evaluate(() => live.results),
         );
+        // The final reveal stays until the player taps through it.
+        while (await p.locator("#verdict button").count()) {
+          await p
+            .locator("#verdict button")
+            .click({ timeout: 2000 })
+            .catch(() => {});
+          await wait(150);
+        }
         if (p === host && n === 5) {
           await p.waitForSelector("#verdict", { state: "detached" });
           await p.evaluate(() => scrollTo(0, 0));
@@ -262,6 +270,11 @@ async function play(n, d) {
       await guest.locator(".guestRoom").waitFor();
       await guest.locator("#historyBtn").click();
       await guest.locator("#pop[open]").waitFor();
+      // In the waiting room the header button opens the room leaderboard.
+      assert.match(
+        await guest.locator("#titlebar").innerText(),
+        /房间排行|Room leaderboard/,
+      );
       await guest.locator("#pop > .bar button").click();
       await host.reload();
       await host.locator(".detailEntry").click();

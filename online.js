@@ -137,6 +137,8 @@ function connect(o) {
     $("board").hidden = false;
     $("badge").textContent = d.game?.w < 0 ? "R" + d.game.r : d.code;
     $("historyBtn").textContent = d.game ? "记录" : "房间";
+    // The screen is drawn after this, so relabel once it is.
+    queueMicrotask(labelHeader);
     statusText(
       "● 在线　" +
         d.players.filter((p) => p.online).length +
@@ -425,7 +427,7 @@ function guestRoom() {
   const t = pairText,
     state = roomState(),
     { roster, ok, ready, left, host, invite, away } = state;
-  const old = document.querySelector(".guestRoom details");
+  const old = document.querySelector(".guestRoom");
   const before = [...document.querySelectorAll(".guestRoom .seat")].map(
     (x) => x.dataset.ready,
   );
@@ -469,8 +471,9 @@ function guestRoom() {
    .join("")}
  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
  <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 先到站，用了 " + r + " 轮。", " got there first, in " + r + " rounds.")}</small></span> <span>›</span></button>
- <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room leaderboard")}</summary>${ladder(live.leaders)}</details></section>
+</section>
  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel(state), "sendMove('start')", "gold", !!left) : B(t("取消准备", "Undo ready"), "sendMove('ready',false)", "undoReady")))}</div>`;
+  labelHeader();
   if (!old) scrollTo(0, 0);
 }
 function roomMenu() {

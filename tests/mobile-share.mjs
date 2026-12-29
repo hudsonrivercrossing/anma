@@ -64,6 +64,8 @@ for (const [type, profile] of [
     await page.locator('#verdict[data-kind="end"] button').click();
     await page.locator(".verdictDemo button").nth(1).click();
     await page.locator('#verdict[data-kind="success"] button').click();
+    // The final reveal waits for a tap.
+    await page.locator('#verdict[data-kind="end"] button').click();
     await page.waitForSelector("#verdict", { state: "detached" });
     assert.deepEqual(errors, []);
     console.log(
