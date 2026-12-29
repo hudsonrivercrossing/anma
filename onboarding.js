@@ -45,29 +45,9 @@ const tips = {
     "One possibility left. Solve when eligible.",
   ],
 };
-function tipSettings() {
-  return (
-    '<div class="feedback"><label>' +
-    pairText("新手提示", "Beginner hints") +
-    '<input id="hintToggle" type="checkbox" role="switch" onchange="toggleTips(this.checked)" ' +
-    (read("tips") !== "off" ? "checked" : "") +
-    "></label></div>" +
-    B(pairText("重置新手提示", "Reset hints"), "resetTips(this)", "resetTips")
-  );
-}
-function toggleTips(enabled) {
-  write("tips", enabled ? "on" : "off");
-  if (!enabled) $("coach")?.remove();
-}
-function resetTips(btn) {
-  write("learned", "");
-  toggleTips(true);
-  $("hintToggle").checked = true;
-  btn.innerHTML = pairText("提示已重置", "Hints reset");
-}
 function teachTurn(p, stage, log) {
-  if (previewStyle || (!live && H !== 1) || read("tips") === "off" || w >= 0)
-    return;
+  // Hints are always on. Each one shows until the player has done that step.
+  if (previewStyle || (!live && H !== 1) || w >= 0) return;
   const dock = $("dock");
 
   const turn = stage === "turn";

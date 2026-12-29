@@ -185,9 +185,8 @@ const translations = {
   第一次密谈: "First whisper",
   对方上次合作: "They cooperated last time",
   对方上次背叛: "They betrayed last time",
-  游戏振动: "Game vibration",
-  支持时: "if supported",
-  游戏提示音: "Game sounds",
+  振动: "Vibration",
+  提示音: "Sounds",
   从: "Solved among",
   种可能中猜中: "possibilities",
   锁定唯一答案: "Unique solution",
@@ -476,8 +475,9 @@ function preferences() {
     "<p translate=no>" +
     (en ? "Language" : "语言") +
     "</p><div class=row translate=no>" +
-    B(en ? "Chinese" : "中文", en ? "switchLang()" : "", en ? "" : "on") +
-    B(en ? "English" : "英文", en ? "" : "switchLang()", en ? "on" : "") +
+    // Each language is named in itself, so either reader can find theirs.
+    B("中文", en ? "switchLang()" : "", en ? "" : "on") +
+    B("English", en ? "" : "switchLang()", en ? "on" : "") +
     "</div><p translate=no>" +
     (en ? "Appearance" : "外观") +
     "</p>" +

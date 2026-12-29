@@ -171,7 +171,6 @@ function settings() {
           ' onchange="aux=this.checked;grid()">自动推理</label>'
         : "") +
       feedbackOptions() +
-      tipSettings() +
       actions +
       '</div><p class="buildNote" translate="no">' +
       pairText("暗码 · 第 ", "ANMA · version ") +

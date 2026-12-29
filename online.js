@@ -734,8 +734,8 @@ function feedbackOptions() {
   return (
     '<div class="feedback">' +
     [
-      ["sound", "游戏提示音"],
-      ["haptic", "游戏振动（支持时）"],
+      ["sound", "提示音"],
+      ["haptic", "振动"],
     ]
       .map(
         ([key, label]) =>

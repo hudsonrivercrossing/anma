@@ -365,16 +365,12 @@
   text-align: left;
   color: var(--soft);
 }
-#pop .resetTips,
 .lobby button.learnRoom {
   background: none;
   border: none;
   color: var(--soft);
   font-size: 14px;
   min-height: 44px;
-}
-#pop .resetTips {
-  margin: 0;
 }
 #briefing .lesson .flipMask {
   margin: 0;

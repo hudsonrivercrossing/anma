@@ -26,8 +26,8 @@ async function play(n, d) {
   assert.equal(await host.locator("#home .play button:visible").count(), 3);
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 2);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
-  await host.getByRole("button", { name: "英文", exact: true }).click();
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "English", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   assert.equal(
     await host.evaluate(() => english("还剩 24 种可能，你押中了正确答案。")),
@@ -74,8 +74,8 @@ async function play(n, d) {
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 2);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
-  await host.getByRole("button", { name: "Chinese", exact: true }).click();
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "中文", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   await host.getByText("创建房间", { exact: true }).click();
   assert.equal(await host.locator("#level, #rule").count(), 0);
@@ -433,11 +433,9 @@ async function practice() {
   await p.locator("#pop > .bar button").click();
   await p.locator(".practice").click();
   await p.locator("#coach").waitFor();
+  // Hints are always on, so Settings carries no switch for them.
   await p.locator("#gear").click();
-  await p.locator("#hintToggle").uncheck();
-  assert.equal(await p.locator("#coach").count(), 0);
-  await p.locator(".resetTips").click();
-  assert(await p.locator("#hintToggle").isChecked());
+  assert.equal(await p.locator("#hintToggle, .resetTips").count(), 0);
   await p.locator("#pop > .bar button").click();
   await p.waitForSelector("#matrix");
   assert.equal(await p.evaluate(() => H), 1);
