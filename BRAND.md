@@ -33,11 +33,11 @@ Players hide a **身份 / role**. Use that word wherever a player reads an instr
 
 The spy story is costume. It adds flavour and never replaces a plain instruction.
 
-> 零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。先对全的人可以下车。其余的人，信封里没写。
+> 零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。先对全的人，下一站下车。信封里只放了一张回程票。从那以后，列车没有再减速。
 
 The agents are tired employees, not heroes. Head office is vague, the paperwork is careless, and the job sounds routine. Nobody in this world is glamorous, and nobody explains anything.
 
-Under the routine there is something larger that no one mentions. The danger is never stated. It shows as an omission: a sixth seat nobody asks about, an instruction that stops one sentence early.
+Under the routine there is something larger that no one mentions. The danger is never stated. It shows in plain facts: a sixth seat nobody asks about, one return ticket for five people, a train that no longer slows down. The reader should feel that something large is about to arrive, and that everyone aboard already suspects it.
 
 Buttons stay literal: 创建房间, 加入房间, 查验, 密谈, 破案.
 
@@ -55,7 +55,7 @@ Two registers, with a firm line between them.
 Rules for the brand voice:
 
 - **Weary, not cool.** The narrator has seen this job before and expects little from it. Instructions arrive half-explained and nobody is impressed.
-- **Unease by omission.** Menace is told in the same flat, everyday tone as everything else, and by what is left out ("其余的人，信封里没写"). Never by threats, gore or capital letters.
+- **Dread in plain facts.** Menace is told in the same flat, everyday tone as everything else, through a plain fact that should not be true ("信封里只放了一张回程票") and a sign that it is already under way ("列车没有再减速"). Never by threats, gore or capital letters.
 - **Deadpan.** A narrator who reports betrayal as calmly as a timetable. The humour comes from understatement.
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
