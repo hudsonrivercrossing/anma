@@ -10,7 +10,7 @@ function personalRole() {
   const code = T[v],
     history = P[v].log.filter((x) => /　(已盲换 |保留 )/.test(x));
   popup(
-    en ? "Your role" : "我的身份",
+    en ? "My role" : "我的身份",
     '<div class="roleFile" data-role="' +
       code +
       '">' +
@@ -85,7 +85,7 @@ function paintDossier() {
         d.story ? "gold" : "",
       ) +
         B(
-          t("个人档案", "Dossier"),
+          t("身份卡", "Role card"),
           "portrait.story=false;paintDossier()",
           d.story ? "" : "gold",
         ),
@@ -123,7 +123,7 @@ function sixthMark(size = 32) {
     '" height="' +
     size +
     '"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">' +
-    [-44, -22, 0, 22, 44]
+    [-34, -17, 0, 17, 34]
       .map(
         (a) =>
           '<rect x="24" y="7" width="16" height="25" rx="3" transform="rotate(' +
@@ -141,7 +141,7 @@ function drawMark(ctx, x, y, size, ink, paper) {
   ctx.strokeStyle = ink;
   ctx.lineWidth = 2.4;
   ctx.lineJoin = "round";
-  for (const a of [-44, -22, 0, 22, 44]) {
+  for (const a of [-34, -17, 0, 17, 34]) {
     ctx.save();
     ctx.translate(32, 54);
     ctx.rotate((a * Math.PI) / 180);
@@ -176,8 +176,8 @@ const titleMotto = {
   神枪手: ["我很少问错人。", "I rarely ask the wrong person."],
   屡败屡战: ["再给我一站，我就猜对了。", "One more stop and I’d have it."],
   绝不信任: ["这节车厢里，我谁也没信。", "I trusted no one in this carriage."],
-  老好人: ["我给出去的，都是真的。", "Everything I gave away was true."],
-  虚晃一枪: ["我拿起面具，又放下了。", "I picked up the mask. I put it down."],
+  老好人: ["我每次都说了真话。没人道谢。", "Always honest. Nobody thanked me."],
+  虚晃一枪: ["面具我看过了，不合适。", "I tried the Mask. Not my size."],
 };
 const pairedMotto = {
   老狐狸: {
@@ -333,7 +333,7 @@ function drawTicket(c, d, tall) {
     textAt(
       d.win
         ? d.left === 1
-          ? t("完美破案", "CASE SOLVED")
+          ? t("破案", "CASE SOLVED")
           : t("大胆猜中", "BOLD GUESS")
         : t("本局排名", "FINAL RANK"),
       540,

@@ -216,6 +216,9 @@ function revealChanges(p, prior, state, delta) {
   if (!prior || prior.logSize == null) return;
 
   const hand = $("remaining").querySelector(".gauge i");
+  // After a whisper the order is: choices turn over, the clue appears, the
+  // cells update, then progress moves. Other events have no flip to wait for.
+  const afterWhisper = delta.some((line) => /　你(合作|背叛)，对方/.test(line));
   if (hand && prior.count !== state.count && !matchMediaSafe()) {
     const from =
       100 * (1 - Math.log(prior.count) / Math.log(all.length / letters.length));
@@ -224,7 +227,12 @@ function revealChanges(p, prior, state, delta) {
         { width: from + "%" },
         { width: hand.parentElement.style.getPropertyValue("--fill") },
       ],
-      { duration: 320, delay: 420, fill: "backwards", easing: "ease-out" },
+      {
+        duration: 320,
+        delay: afterWhisper ? 700 : 420,
+        fill: "backwards",
+        easing: "ease-out",
+      },
     );
   }
   cells.forEach((cell, index) => {
@@ -259,7 +267,7 @@ function revealChanges(p, prior, state, delta) {
           ? pairText("截获", "Intercepted")
           : op === "是"
             ? pairText("确认", "Confirmed")
-            : pairText("排除", "Excluded")) +
+            : pairText("排除", "Ruled out")) +
           " · " +
           clue(n - 1, op, x),
       );

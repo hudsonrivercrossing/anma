@@ -31,10 +31,11 @@ function ending(me, d) {
       : d.leaks >= 2
         ? ["秘密找上了你", "Secrets found you"]
         : d.fox >= 2
-          ? ["没人识破你的谎言", "Nobody saw through you"]
-          : me.rank === 2
-            ? ["险些破案", "So close"]
-            : ["真相揭晓", "The truth is out"];
+          ? ["你的谎言很有市场", "Your lies found buyers"]
+          : // "Nearly" has to be true: second place with almost nothing left.
+            me.rank === 2 && me.left <= 3
+            ? ["险些破案", "Nearly there"]
+            : ["列车到站了", "The train has arrived"];
 }
 // One line for the score ticket, taken from what the player actually did.
 function highlight(me, d) {
@@ -54,25 +55,25 @@ function highlight(me, d) {
     ];
   if (me.left === 1)
     return [
-      "只剩一种可能。可惜，列车已经到站。",
+      "只剩一种可能。列车先到站了。",
       "One possibility left. The train pulled in first.",
     ];
   if (d.fox >= 2)
     return [
-      d.fox + " 次背叛，全都得手。",
-      d.fox + " betrayals. Every one paid off.",
+      "背叛得手 " + d.fox + " 次。对方都选了合作。",
+      d.fox + " betrayals landed. They had all cooperated.",
     ];
   if (d.leaks)
     return [
-      "别人互相背叛，你截获了 " + d.leaks + " 个身份。",
-      "They double-crossed each other. You caught " +
+      "别人互相背叛，我截获了 " + d.leaks + " 个身份。",
+      "They double-crossed each other. I caught " +
         times(d.leaks, "a role", " roles") +
         ".",
     ];
   if (d.victim >= 2 && d.victim === d.talks)
     return [
-      "你相信了 " + d.victim + " 次，" + d.victim + " 次都被骗了。",
-      "You trusted " + d.victim + " times. All " + d.victim + " lied.",
+      "我相信了 " + d.victim + " 次，" + d.victim + " 次都被骗了。",
+      "I trusted " + d.victim + " times. All " + d.victim + " lied.",
     ];
   if (d.victim >= 2)
     return [
@@ -106,17 +107,9 @@ function finishLocal() {
   endVerdict(w, H === 1 ? 0 : -1);
   showResults(rows, localRoom.leaders, Date.now() - startedAt);
 }
-function showResults(rows, leaders = [], elapsed) {
-  freeTurn = false;
-  dockSize?.disconnect();
-  finalState = { rows, leaders, elapsed };
-  const me =
-    live || H === 1 ? rows.find((x) => x.j === (live ? v : 0)) : rows[0];
-  const personal = live ? P[v]?.trace : H === 1 ? P[0]?.metrics?.trace : [];
-  const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
-  const seconds = Math.floor((elapsed || 0) / 1000);
-  const acts = deeds(P[me.j].log || [], me.j);
-  const dock = !live
+// The dock under the result tickets, always built from the room's real state.
+function dockHTML() {
+  return !live
     ? row(B("返回首页", "goHome()") + B("再来一局", "start()", "gold"))
     : live.players[v]?.ready
       ? "<div class=readyButtons></div>"
@@ -131,6 +124,25 @@ function showResults(rows, leaders = [], elapsed) {
               "gold",
             ),
         );
+}
+function resultsDock() {
+  const dock = document.querySelector(".finish + .dock");
+  if (!dock || !live) return;
+  const entry = dock.querySelector(".detailEntry");
+  dock.innerHTML = dockHTML();
+  if (entry) dock.prepend(entry);
+  readyDock();
+}
+function showResults(rows, leaders = [], elapsed) {
+  freeTurn = false;
+  dockSize?.disconnect();
+  finalState = { rows, leaders, elapsed };
+  const me =
+    live || H === 1 ? rows.find((x) => x.j === (live ? v : 0)) : rows[0];
+  const personal = live ? P[v]?.trace : H === 1 ? P[0]?.metrics?.trace : [];
+  const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
+  const seconds = Math.floor((elapsed || 0) / 1000);
+  const acts = deeds(P[me.j].log || [], me.j);
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
@@ -142,7 +154,7 @@ function showResults(rows, leaders = [], elapsed) {
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
  <div id=standings></div></dialog></section>
- <div class=dock>${dock}</div>`;
+ <div class=dock>${dockHTML()}</div>`;
   document
     .querySelector(".finish + .dock")
     .prepend(document.querySelector(".detailEntry"));
@@ -254,10 +266,11 @@ function resultTab(n) {
 // the rules' sentence, so this works with any server wording.
 function ownLine(a) {
   const [x, y] = a.line.match(/\d+/g) || [];
+  const s = (n, one, many = one + "s") => n + " " + (n == 1 ? one : many);
   const copy = {
     赌神: [
       `还剩 ${x} 种可能，你没有等。你猜对了。`,
-      `${x} possibilities left. You didn’t wait. You were right.`,
+      `${s(x, "possibility", "possibilities")} left. You didn’t wait. You were right.`,
     ],
     神探: [
       "只剩一个答案。你把它说了出来，比别人早。",
@@ -269,11 +282,11 @@ function ownLine(a) {
     ],
     老狐狸: [
       `你背叛了 ${x} 次，对方都选了合作。自己被背叛 ${y} 次。`,
-      `You betrayed ${x} partners who cooperated. You were betrayed ${y} times.`,
+      `You betrayed ${s(x, "partner")} who cooperated. You were betrayed ${s(y, "time")}.`,
     ],
     信任派: [
       `你选了合作，被背叛 ${x} 次。下一次你大概还会合作。`,
-      `You cooperated and were betrayed ${x} times. You would probably do it again.`,
+      `You cooperated and were betrayed ${s(x, "time")}. You would probably do it again.`,
     ],
     天选之人: [
       `别人互相背叛，${x} 个身份自己送上门。`,
@@ -285,27 +298,27 @@ function ownLine(a) {
     ],
     双面间谍: [
       `合作 ${x} 次，背叛 ${y} 次。两种你都很认真。`,
-      `Cooperated ${x} times, betrayed ${y}. You meant it both ways.`,
+      `Cooperated ${s(x, "time")}, betrayed ${y}. You meant it both ways.`,
     ],
     神枪手: [
       `查验 ${x} 次，命中 ${y} 次。运气这个词你不爱听。`,
-      `${y} hits in ${x} checks. You would rather not call it luck.`,
+      `${s(y, "hit")} in ${s(x, "check")}. You would rather not call it luck.`,
     ],
     屡败屡战: [
       `你猜错了 ${x} 次。每一次都很有把握。`,
-      `You guessed wrong ${x} times. Confidently, each time.`,
+      `You guessed wrong ${s(x, "time")}. Confidently, each time.`,
     ],
     绝不信任: [
       `${x} 次密谈，${x} 次背叛。至少很稳定。`,
-      `${x} whispers, ${x} betrayals. Consistent, at least.`,
+      `${s(x, "whisper")}, ${s(x, "betrayal")}. Consistent, at least.`,
     ],
     老好人: [
       `${x} 次密谈，你每次都合作。有人注意到了。`,
-      `${x} whispers. You cooperated every time. Someone noticed.`,
+      `${s(x, "whisper")}. You cooperated every time. Someone noticed.`,
     ],
     千面人: [
       "你换了身份，没看换成了谁。",
-      "You swapped roles without looking at the new one.",
+      "You swapped roles. You didn’t look first.",
     ],
     虚晃一枪: [
       "你拿起面具，想了想，放下了。",
@@ -313,16 +326,19 @@ function ownLine(a) {
     ],
     独行侠: [
       `查验 ${x} 次，一次密谈都没发起。`,
-      `${x} checks. You never started a whisper.`,
+      `${s(x, "check")}. You never started a whisper.`,
     ],
     迷雾之中: [
       `揭晓时还剩 ${x} 种可能。雾一直没散。`,
-      `${x} possibilities left at the reveal. The fog never lifted.`,
+      `${s(x, "possibility", "possibilities")} left at the reveal. The fog never lifted.`,
     ],
-    情报员: [`密谈给了你 ${x} 条新线索。`, `Whispers gave you ${x} new clues.`],
+    情报员: [
+      `${x} 条新线索，都是听来的。`,
+      `${s(x, "new clue")}. All hearsay.`,
+    ],
     调查员: [
       `你亲自查验了 ${x} 次。别人说的，你听听而已。`,
-      `You ran ${x} checks yourself. What others said was just talk.`,
+      `You ran ${s(x, "check")} yourself. What others said was just talk.`,
     ],
     观察者: [
       `你把范围缩到 ${x} 种，然后列车到站了。`,
@@ -334,10 +350,11 @@ function ownLine(a) {
 // Keep the personal award in second person and the table in neutral voice.
 function publicLine(a) {
   const [x, y] = a.line.match(/\d+/g) || [];
+  const s = (n, one, many = one + "s") => n + " " + (n == 1 ? one : many);
   const copy = {
     赌神: [
       `从 ${x} 种可能中猜中答案。`,
-      `Guessed correctly with ${x} possibilities left.`,
+      `Guessed correctly with ${s(x, "possibility", "possibilities")} left.`,
     ],
     神探: [
       "锁定唯一解，率先破案。",
@@ -353,21 +370,27 @@ function publicLine(a) {
     ],
     信任派: [
       `选择合作，却被背叛 ${x} 次。`,
-      `Trusted a partner and was betrayed ${x} times.`,
+      `Trusted a partner and was betrayed ${s(x, "time")}.`,
     ],
-    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${x} role clues.`],
+    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${s(x, "role clue")}.`],
     外交家: [
       `双方合作 ${x} 次，全场最多。`,
       `Led the table with ${x} mutual exchanges.`,
     ],
     双面间谍: [
       `合作 ${x} 次，背叛 ${y} 次。`,
-      `Shared ${x} times and betrayed ${y} times.`,
+      `Cooperated ${s(x, "time")} and betrayed ${s(y, "time")}.`,
     ],
-    神枪手: [`查验 ${x} 次，命中 ${y} 次。`, `${y} hits in ${x} checks.`],
-    屡败屡战: [`尝试破案，猜错 ${x} 次。`, `${x} unsuccessful guesses.`],
-    绝不信任: [`${x} 次密谈，次次背叛。`, `Betrayed in all ${x} whispers.`],
-    老好人: [`${x} 次密谈，始终合作。`, `Shared in all ${x} whispers.`],
+    神枪手: [
+      `查验 ${x} 次，命中 ${y} 次。`,
+      `${s(y, "hit")} in ${s(x, "check")}.`,
+    ],
+    屡败屡战: [
+      `尝试破案，猜错 ${x} 次。`,
+      `${s(x, "wrong guess", "wrong guesses")}.`,
+    ],
+    绝不信任: [`${x} 次密谈，次次背叛。`, `Betrayed in every whisper (${x}).`],
+    老好人: [`${x} 次密谈，始终合作。`, `Cooperated in every whisper (${x}).`],
     千面人: [
       "选择盲换，旧身份从此无人认领。",
       "Swapped blindly. The old role went unclaimed.",
@@ -378,15 +401,18 @@ function publicLine(a) {
     ],
     独行侠: [
       `查验 ${x} 次，从未主动密谈。`,
-      `Made ${x} checks without initiating a whisper.`,
+      `Made ${s(x, "check")} without starting a whisper.`,
     ],
     迷雾之中: [
       `揭晓前还剩 ${x} 种可能。`,
-      `${x} possibilities remained at the reveal.`,
+      `${s(x, "possibility", "possibilities")} remained at the reveal.`,
     ],
     情报员: [`密谈获得 ${x} 条新证据。`, `New clues from whispers: ${x}.`],
     调查员: [`完成 ${x} 次查验。`, `Checks made: ${x}.`],
-    观察者: [`锁定在 ${x} 种可能内。`, `${x} possibilities remained.`],
+    观察者: [
+      `锁定在 ${x} 种可能内。`,
+      `${s(x, "possibility", "possibilities")} remained.`,
+    ],
   };
   return pairText(...(copy[a.title] || [a.title, english(a.title)]));
 }

@@ -60,11 +60,11 @@ async function play(n, d) {
   await guideClick("Next");
   if (n === 5) {
     await guideClick("A · Albatross");
-    await guideClick("Submit guess");
+    await guideClick("Submit answer");
     await host.getByText("Seat 1 guessed wrong.").waitFor();
     await guideClick("Next turn · Wait");
   } else await guideClick("Check Max first");
-  await guideClick("Submit guess");
+  await guideClick("Submit answer");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
   assert.equal(await host.locator(".reference").count(), 8);

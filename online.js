@@ -44,8 +44,10 @@ function netForm(create, code = "") {
     const nick = $("nickname").value.trim(),
       id = create ? "new" : $("code").value.trim().toUpperCase();
     if (!/^[\p{L}\p{N}_-]{1,12}$/u.test(nick))
-      return ($("formError").textContent =
-        "昵称限汉字、字母、数字、下划线和短横线");
+      return ($("formError").innerHTML = pairText(
+        "昵称只能用汉字、字母、数字、_ 和 -",
+        "Use letters, numbers, _ and - only",
+      ));
     if (!create && !validCode(id))
       return ($("formError").textContent = "请检查房间号");
     write("nickname", nick);
@@ -110,7 +112,12 @@ function connect(o) {
           netForm(false, o.id);
           $("formError").textContent = d.error;
         }
-      } else statusText(d.error);
+      } else {
+        statusText(d.error);
+        // A refused request must not leave an optimistic button behind.
+        readyPulse = false;
+        resultsDock();
+      }
       return;
     }
     $("board").inert = false;
@@ -165,7 +172,9 @@ function connect(o) {
     ) {
       if (d.game.w >= 0 && $("standings")) {
         finalState.leaders = d.leaders;
-        readyDock();
+        // Reconnects, host changes and reseating all land here. Redraw from
+        // what the server says, never from what was tapped.
+        resultsDock();
         return;
       }
       updateTimer();
@@ -272,7 +281,7 @@ function people() {
         "</b><span>" +
         (j < H
           ? nick(j) +
-            (v === j ? " · 我" : "") +
+            (v === j ? " · 你" : "") +
             (j === live.host ? " · 房主" : "")
           : live.fill
             ? tag(j) + " · Bot"
@@ -588,7 +597,12 @@ function renderOnline() {
           " 选择</div><small>双方提交后同时揭晓。</small>",
       );
     case "whisper":
-      return waitBoard(label(i) + " 与 " + label(phase.j) + " 正在密谈");
+      return waitBoard(
+        label(i) +
+          pairText(" 与 ", " and ") +
+          label(phase.j) +
+          pairText(" 正在密谈", " are whispering"),
+      );
     case "maskWait":
       return waitBoard(label(i) + " 抽到了面具牌");
     default:

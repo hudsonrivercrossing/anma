@@ -212,8 +212,37 @@ function enter() {
   $("badge").textContent = "暗码";
   scrollTo(0, 0);
 }
+// A save from before the six-role cap, or a damaged one, cannot be resumed.
+function staleSave(o) {
+  return (
+    !o ||
+    o.d == 2 ||
+    !Array.isArray(o.P) ||
+    o.P.length !== 5 ||
+    /[^A-F?]/.test(o.T || "") ||
+    o.P.some((p) => !Array.isArray(p.k) || p.k.some((k) => /[^A-F]/.test(k)))
+  );
+}
 function restore() {
-  let o = JSON.parse(read("state"));
+  let o = null;
+  try {
+    o = JSON.parse(read("state"));
+  } catch {}
+  if (staleSave(o)) {
+    removeSave();
+    $("resume").hidden = true;
+    return popup(
+      en ? "This save can’t be resumed" : "这个存档无法继续",
+      "<p>" +
+        pairText(
+          "它来自旧版本的规则。已为你清除，可以直接开一局新的。",
+          "It comes from an older version of the rules. It has been cleared, and you can start a new game.",
+        ) +
+        "</p>" +
+        B(pairText("开始新的一局", "Start a new game"), "launch(true)", "gold"),
+      "confirm",
+    );
+  }
   localRoom = o.localRoom || { match: 0 };
   startedAt = o.startedAt || Date.now();
   mode(o.d);
@@ -330,7 +359,11 @@ function playerPanel(a) {
       details.map((t) => "<p>" + t + "</p>").join("") +
       "</div>" +
       (canInvite
-        ? B("邀请 " + tag(a) + " 密谈", "inviteFromPanel(" + a + ")", "gold")
+        ? B(
+            pairText("邀请 ", "Whisper with ") + tag(a) + pairText(" 密谈", ""),
+            "inviteFromPanel(" + a + ")",
+            "gold",
+          )
         : ""),
     "seat",
   );
@@ -590,7 +623,7 @@ function checkTargets(x, action) {
       x +
       "</b> " +
       roleCode(x) +
-      " 查验谁？" +
+      pairText(" 查验谁？", " · Who do you check?") +
       row(
         options(v, x)
           .map((a) => B(tag(a), action(a)))

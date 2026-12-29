@@ -106,7 +106,7 @@ const replayLabels = {
   截获: "Intercept",
   面具: "Mask",
   密谈: "Whisper",
-  破案失败: "Miss",
+  破案失败: "Wrong guess",
 };
 let caseReview;
 function replay() {
@@ -359,7 +359,7 @@ function selectReplayEvent(index, focus = false) {
       "<br>" +
       pairText(
         "旧线索可能失效，候选范围扩大。",
-        "Earlier clues may be stale. More orders are possible.",
+        "Earlier clues may be stale. More possibilities are open.",
       );
   $("caseDetail").innerHTML =
     '<div class="caseChange"><strong>' +
@@ -367,7 +367,7 @@ function selectReplayEvent(index, focus = false) {
     " → " +
     e.to +
     " " +
-    pairText("种", "orders") +
+    pairText("种", "possibilities") +
     '</strong></div><div class="caseClue">' +
     text +
     "</div>";

@@ -81,7 +81,7 @@ const translations = {
   继续吗: "Continue",
   本人: "You",
   冷却: "Locked",
-  已谈: "Spoke",
+  已谈: "Whispered",
   面具: "Mask",
   可邀: "Invite",
   候选身份: "Possible roles",
@@ -117,7 +117,7 @@ const translations = {
   剩: "",
   种排列: "possibilities",
   只显示直接证据: "Direct evidence only",
-  确认: "Known",
+  确认: "Confirmed",
   排除: "Ruled out",
   未知: "Open",
   席位: "Seat",
@@ -299,13 +299,14 @@ const translations = {
   截获: "Intercepted",
   你的身份已泄露: "Your role leaked",
   新: "New",
-  已知: "Known",
+  已知: "Seen before",
   对方: "They chose",
   收到: "Received",
   对方没有可分享的记录: "No clues to share",
   无: "None",
   送出: "Sent",
   破案失败: "guessed wrong",
+  "6 位房间号": "6-character code",
   赌神: "High Roller",
   还剩: "With",
   种可能: "possibilities left",
@@ -313,10 +314,10 @@ const translations = {
   神探: "Ace Detective",
   你锁定了唯一答案: "You found the unique solution",
   抢先破案: "and solved first",
-  一步之遥: "So Close",
+  一步之遥: "One Stop Short",
   你已经锁定答案: "You knew the answer",
   只差提交: "just one turn short",
-  老狐狸: "The Fox",
+  老狐狸: "Silver Tongue",
   你成功背叛了: "You pulled off ",
   次: " times",
   被单方面背叛了: "They betrayed you ",
@@ -532,7 +533,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 午夜列车";
+  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 第六个名字";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")
@@ -612,6 +613,14 @@ function intel(text, lines = false) {
   // Nicknames are unique in a room, so the seat number adds nothing here.
   const label = (j) => tag(j);
   return escapeText(text)
+    .replace(
+      /P([1-5]) 与 P([1-5]) 密谈/g,
+      (_, a, b) =>
+        label(a - 1) +
+        pairText(" 与 ", " whispered with ") +
+        label(b - 1) +
+        pairText(" 密谈", ""),
+    )
     .replace(/【(新|已知)】/g, '<i class="clueTag">$1</i>')
     .replaceAll("、", lines ? "<br>" : "、")
     .replace(/P([1-5])(?: (是|≠) ([A-F]))?/g, (_, n, op, x) => {

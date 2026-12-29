@@ -11,7 +11,7 @@ const emblems = {
   },
   B: {
     solid:
-      "M32 12C46 12 57 22 57 36 57 50 46 60 32 60 18 60 7 50 7 36 7 22 18 12 32 12ZM13 6.5a7.5 7.5 0 1 0 .01 0ZM51 6.5a7.5 7.5 0 1 0 .01 0Z",
+      "M32 12C46 12 57 22 57 36 57 50 46 60 32 60 18 60 7 50 7 36 7 22 18 12 32 12ZM13 6.5a7.5 7.5 0 1 1 -.01 0ZM51 6.5a7.5 7.5 0 1 1 -.01 0Z",
     cut: "M23.5 26.4a2.8 2.8 0 1 0 .01 0ZM40.5 26.4a2.8 2.8 0 1 0 .01 0ZM27.5 38H36.5L32 43.5Z",
     gap: "M32 33.5a11 10 0 1 0 .01 0Z",
     gw: 2.4,
@@ -70,18 +70,34 @@ function animal(x, full = false) {
       (full ? e.lw : e.lw + 1) +
       '" stroke-linecap="round" stroke-linejoin="round"/>'
     : "";
-  if (!full)
+  // Overlapping parts of one solid (the bear's ears and head) must union, so
+  // every subpath of a solid runs clockwise and the fill is never even-odd.
+  // The small cut's few cut-outs go through a mask.
+  if (!full && !e.small)
     return (
       '<svg aria-hidden="true" class="animal" data-role="' +
       x +
-      '" viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="' +
+      '" viewBox="0 0 64 64"><path fill="currentColor" d="' +
       e.solid +
-      (e.small || "") +
       '"/>' +
       limbs +
       "</svg>"
     );
   const id = "emblem" + emblemSerial++;
+  if (!full)
+    return (
+      '<svg aria-hidden="true" class="animal" data-role="' +
+      x +
+      '" viewBox="0 0 64 64"><mask id="' +
+      id +
+      '"><rect width="64" height="64" fill="#fff"/><path d="' +
+      e.small +
+      '"/></mask><path fill="currentColor" mask="url(#' +
+      id +
+      ')" d="' +
+      e.solid +
+      '"/></svg>'
+    );
   return (
     '<svg aria-hidden="true" class="animal full" data-role="' +
     x +

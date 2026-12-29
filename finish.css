@@ -303,7 +303,10 @@ body:has(#home:not([hidden])) #badge {
     animation: settleIn 190ms 450ms both;
   }
   #board:has(#dispatch.duel) #matrix td.deduced {
-    animation-delay: calc(460ms + var(--lag, 0ms));
+    animation-delay: calc(520ms + var(--lag, 0ms));
+  }
+  #board:has(#dispatch.duel) #remaining .deltaNote {
+    animation-delay: 700ms;
   }
   #hand.dealt .animal {
     animation: stampIn 560ms var(--arrive);
@@ -775,4 +778,9 @@ select,
 }
 button:disabled {
   border-color: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #board:has(#dispatch.duel) #remaining .deltaNote {
+    animation-delay: 700ms;
+  }
 }
