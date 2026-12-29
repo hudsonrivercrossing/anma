@@ -110,6 +110,22 @@ export class Room extends DurableObject {
       if (next >= 0) d.host = next;
     }
   }
+  reseat(d, remaining) {
+    d.host = Math.max(0, remaining.indexOf(d.host ?? 0));
+    d.players = remaining.map((j) => ({
+      nick: d.players[j].nick,
+      token: d.players[j].token,
+    }));
+    d.leaders = remaining.flatMap((j, k) =>
+      d.leaders?.[j] ? [{ ...d.leaders[j], j: k }] : [],
+    );
+    for (const socket of this.ctx.getWebSockets()) {
+      const info = socket.deserializeAttachment();
+      if (info?.seat == null) continue;
+      const seat = remaining.indexOf(info.seat);
+      socket.serializeAttachment(seat < 0 ? {} : { ...info, seat });
+    }
+  }
   broadcast() {
     const d = this.data;
     if (!d) return;
@@ -184,6 +200,7 @@ export class Room extends DurableObject {
           assert(d, "房间不存在");
           let seat = d.players.findIndex((p) => p.token === m.token);
           const joining = seat < 0;
+          if (seat >= 0) assert(!d.players[seat].removed, "原座位已失效");
           if (joining) {
             assert(!m.resume, "原座位已失效");
             assert(!d.game && d.players.length < 5, "已开局或房间已满");
@@ -215,13 +232,44 @@ export class Room extends DurableObject {
             s.serializeAttachment({});
             s.close(4002, "Left");
             this.transfer(d);
+            if (!d.game)
+              this.reseat(
+                d,
+                d.players.flatMap((p, j) => (p.out ? [] : [j])),
+              );
             await this.persist(d, false);
+            this.broadcast();
+            return;
+          }
+          if (m.action === "removeOffline") {
+            const j = m.value?.seat;
+            const target = d.players[j];
+            assert(
+              z === (d.host ?? 0) &&
+                (!d.game || d.game.w >= 0) &&
+                Number.isInteger(j) &&
+                j !== z &&
+                target?.away &&
+                !target.out &&
+                target.away === m.value.away &&
+                !this.connected(j) &&
+                Date.now() - target.away >= 60000,
+            );
+            target.out = true;
+            target.removed = true;
+            delete target.ready;
+            if (!d.game)
+              this.reseat(
+                d,
+                d.players.flatMap((p, k) => (p.out ? [] : [k])),
+              );
+            await this.persist(d);
             this.broadcast();
             return;
           }
           if (m.action === "ready") {
             assert(d.game?.w >= 0 && !d.players[z].out);
-            d.players[z].ready = true;
+            d.players[z].ready = m.value !== false;
             await this.persist(d);
             this.broadcast();
             return;
@@ -235,20 +283,7 @@ export class Room extends DurableObject {
                 "等待所有玩家准备",
               );
               // Retire departed seats only after everyone is done reading the previous match.
-              d.host = remaining.indexOf(z);
-              d.players = remaining.map((j) => ({
-                nick: d.players[j].nick,
-                token: d.players[j].token,
-              }));
-              d.leaders = remaining.flatMap((j, k) =>
-                d.leaders?.[j] ? [{ ...d.leaders[j], j: k }] : [],
-              );
-              for (const socket of this.ctx.getWebSockets()) {
-                const info = socket.deserializeAttachment();
-                if (info?.seat == null) continue;
-                const seat = remaining.indexOf(info.seat);
-                socket.serializeAttachment(seat < 0 ? {} : { ...info, seat });
-              }
+              this.reseat(d, remaining);
               if (!d.fill && d.players.length < 5) {
                 d.game = null;
                 d.results = null;
