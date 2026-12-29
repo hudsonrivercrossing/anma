@@ -25,10 +25,12 @@ function showResults(rows, leaders = [], elapsed) {
   const seconds = Math.floor((elapsed || 0) / 1000);
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
- <div class="bar recapTitle"><strong>${tag(w)} 破案成功</strong><small>${pairText("轻点翻面", "Tap to flip")}</small></div>
+ <div class="ticketStage">
+ <div class="recapTitle"><strong>${tag(w)} 破案成功</strong></div>
  <div class="ticketRail"></div><div class="ticketIndex"></div>
+ <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
- <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ")")).join("")}</div>
+ </div><div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
  <div id=standings></div></section>
  <div class=dock>${live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
   finalState.me = me;
@@ -101,7 +103,11 @@ function revealScores() {
     );
   });
 }
-function resultTab(n) {
+function resultTab(n, focus = false) {
+  if (focus)
+    document
+      .querySelector(".finish .tabs")
+      ?.scrollIntoView?.({ block: "start" });
   const { rows, leaders } = finalState;
   document
     .querySelectorAll(".tabs button")
@@ -234,16 +240,29 @@ function mountTickets() {
   rail.innerHTML = labels
     .map(
       (label, j) => `<article class="ticketSlide">
- <div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
- <div class=ticketBack inert>${backs[j]}</div></div>
- <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4"/></svg></button></article>`,
+ <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
+ <div class=ticketBack inert><small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
+ <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 14V2m-4 4 4-4 4 4"/></svg></button></div></article>`,
     )
     .join("");
+  const slides = Array.from(rail.children);
+  const stage = rail.closest(".ticketStage");
+  let current = -1;
   const update = () => {
-    const n = Math.round(
-      rail.scrollLeft /
-        (rail.children[1].offsetLeft - rail.children[0].offsetLeft || 1),
-    );
+    const progress =
+      rail.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft || 1);
+    const n = Math.max(0, Math.min(2, Math.round(progress)));
+    slides.forEach((slide, j) => {
+      const delta = Math.max(-1, Math.min(1, j - progress));
+      const distance = Math.abs(delta);
+      const body = slide.firstElementChild;
+      body.style.setProperty("--depth", String(1 - distance * 0.09));
+      body.style.setProperty("--tilt", delta * -9 + "deg");
+      body.style.setProperty("--light", String(1 - distance * 0.56));
+    });
+    if (n === current) return;
+    current = n;
+    stage.dataset.ticket = n;
     Array.from(index.children).forEach((b, j) =>
       b.setAttribute("aria-pressed", String(j === n)),
     );
@@ -251,7 +270,7 @@ function mountTickets() {
   rail.onscroll = update;
   update();
   Array.from(rail.children).forEach((slide, j) => {
-    const flip = slide.firstElementChild,
+    const flip = slide.querySelector(".ticketFlip"),
       c = flip.firstElementChild,
       back = c.nextElementSibling;
     const toggle = () => {

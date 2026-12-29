@@ -102,11 +102,13 @@ function drawTicket(c, d, tall, edition) {
     "aria-label",
     alias(d.role) + " · " + (en ? english(d.title) : d.title),
   );
-  const [paper, ink, accent] = [
-    ["#eee1bf", "#182e2d", "#a83c22"],
-    ["#101724", "#faf4db", "#9ebbf8"],
-    ["#922e22", "#fff0c7", "#ffbb76"],
-  ][edition];
+  const [paper, ink, accent] = d.score
+    ? ["#101d31", "#fff2d7", "#efc681"]
+    : [
+        ["#eee1bf", "#182e2d", "#a83c22"],
+        ["#101724", "#faf4db", "#9ebbf8"],
+        ["#922e22", "#fff0c7", "#ffbb76"],
+      ][edition];
   function rect(x, y, w, h, color = ink) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
@@ -152,25 +154,55 @@ function drawTicket(c, d, tall, edition) {
   );
   rect(76, 151, 928, 3);
   if (d.score) {
-    textAt(t("本局排名", "FINAL RANK"), 540, 305, 44, "Arial", accent);
-    textAt("#" + d.rank, 540, 685, 390);
+    // The dial doubles as a progress scale. Keep the exported artwork static.
+    ctx.save();
+    ctx.translate(540, 550);
+    const glow = ctx.createRadialGradient(0, -55, 10, 0, 0, 470);
+    glow.addColorStop(0, "#2b4463");
+    glow.addColorStop(1, paper);
+    rect(-460, -390, 920, 810, glow);
+    ctx.strokeStyle = accent;
+    for (let k = 0; k < 3; k++) {
+      ctx.globalAlpha = [0.55, 0.22, 0.38][k];
+      ctx.lineWidth = k === 1 ? 5 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 374 - k * 10, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (let k = 0; k < 120; k++) {
+      const major = k % 10 === 0;
+      ctx.globalAlpha = k < Math.round(d.progress * 1.2) ? 1 : 0.19;
+      rect(major ? -3 : -2, -341, major ? 6 : 4, major ? 39 : 20, accent);
+      ctx.rotate(Math.PI / 60);
+    }
+    ctx.globalAlpha = 1;
+    for (const x of [-422, 422]) {
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.rotate(Math.PI / 4);
+      rect(-12, -12, 24, 24, accent);
+      ctx.restore();
+    }
+    ctx.restore();
+    textAt(t("本局排名", "FINAL RANK"), 540, 390, 40, "Arial", accent);
+    textAt("#" + d.rank, 540, 660, 305);
     textAt(
       d.win
         ? t("破案成功", "CASE SOLVED")
         : t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
       540,
-      810,
-      64,
+      760,
+      42,
+      "Arial",
+      accent,
     );
-    rect(110, 878, 860, 12, ink);
-    rect(110, 878, (860 * d.progress) / 100, 12, accent);
     textAt(
       t("第 " + d.round + " 轮", "Round " + d.round) +
         "     /     " +
         d.duration,
       540,
-      1025,
-      52,
+      1040,
+      54,
     );
     c.setAttribute(
       "aria-label",

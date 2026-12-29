@@ -318,18 +318,20 @@
   }
 }
 .recapTitle {
-  margin: 6px 0 12px;
+  text-align: center;
+  font: 600 clamp(17px, 2.5dvh, 22px)/1.25 var(--face);
+  overflow-wrap: anywhere;
 }
 .ticketRail {
-  --width: min(86%, 360px, 45dvh);
+  --width: min(85%, 392px, max(214px, calc((100svh - 325px) * 0.8)));
   display: flex;
   position: relative;
-  gap: 14px;
+  gap: 2px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  padding-block: 4px;
+  padding-block: 24px;
 }
 .ticketRail::-webkit-scrollbar {
   display: none;
@@ -372,8 +374,9 @@
   justify-content: center;
   text-align: center;
   transform: rotateY(180deg);
-  background: var(--panel);
-  padding: 40px 10px 12px;
+  background: var(--reverse);
+  color: var(--letter);
+  padding: 48px 16px 18px;
   border: 1px solid var(--edge);
   overflow: auto;
 }
@@ -414,7 +417,7 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin: 4px auto 14px;
+  margin: -10px auto 0;
 }
 .ticketIndex button {
   background: transparent;
@@ -425,7 +428,7 @@
 }
 .ticketIndex button[aria-pressed="true"] {
   color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ticketFlip {
@@ -447,4 +450,151 @@
 }
 .guestRoom .seat[data-ready="true"] > span {
   color: var(--good);
+}
+.ticketStage {
+  --aura: #719fec;
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(
+    760px,
+    calc(
+      100svh - 213px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    )
+  );
+  padding: 10px 0 18px;
+}
+.ticketStage[data-ticket="1"] {
+  --aura: #e4ab5b;
+}
+.ticketStage[data-ticket="2"] {
+  --aura: #e95b41;
+}
+.ticketStage:before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--aura);
+  background: radial-gradient(ellipse closest-side, currentColor, transparent);
+  opacity: 0.36;
+}
+.ticketRail {
+  margin-inline: -8px;
+}
+.ticketBody {
+  --reverse: #13253c;
+  --letter: #fff2d7;
+  position: relative;
+  border-radius: 16px;
+  box-shadow:
+    0 10px 18px -9px #0009,
+    0 2px 3px #0003;
+  opacity: var(--light, 1);
+  perspective: 1200px;
+}
+.ticketSlide:nth-child(2) .ticketBody {
+  --reverse: #eee1bf;
+  --letter: #182e2d;
+}
+.ticketSlide:nth-child(3) .ticketBody {
+  --reverse: #862a21;
+  --letter: #fff0c7;
+}
+.ticketBody:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 1px #ffffff47,
+    inset 0 0 0 1px #ffffff24;
+}
+.ticketBack {
+  outline: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  outline-offset: -10px;
+  justify-content: safe center;
+}
+.ticketBack .reverseLabel {
+  color: inherit;
+  letter-spacing: 0.15em;
+  opacity: 0.78;
+  margin-bottom: 12px;
+}
+.ticketBack p {
+  max-width: 26ch;
+  line-height: 1.75;
+}
+.ticketBack .card,
+.ticketBack button {
+  color: var(--ink);
+  background: var(--panel);
+}
+.ticketBack .card.mine {
+  color: var(--bg);
+  background: var(--accent);
+}
+.ticketShare {
+  right: 8px;
+  top: 8px;
+  background: #101d31e6;
+}
+.ticketIndex button {
+  position: relative;
+  min-width: 64px;
+}
+.ticketIndex button:after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  margin-left: -10px;
+  width: 20px;
+  height: 3px;
+  border-radius: 4px;
+  background: currentColor;
+  transform: scaleX(0.2);
+  opacity: 0.42;
+}
+.ticketIndex button[aria-pressed="true"]:after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+.turnHint {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 9px;
+}
+.finish .tabs {
+  margin: 0;
+  scroll-margin-top: 56px;
+  border-top: 1px solid var(--edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticketBody {
+    transform: rotateY(var(--tilt, 0deg)) scale(var(--depth, 1));
+  }
+  .ticketStage:before {
+    transition: color 320ms ease-out;
+  }
+  .ticketIndex button:after {
+    transition:
+      transform 200ms ease-out,
+      opacity 160ms;
+  }
+  .ticketFlip:active canvas {
+    filter: brightness(0.96);
+  }
+  .ticketFlip.turned {
+    transform: rotateY(180deg);
+  }
+  .ticketFlip {
+    transition: transform 440ms cubic-bezier(0.23, 0.78, 0.27, 1);
+  }
 }
