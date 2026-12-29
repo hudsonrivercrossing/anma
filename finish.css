@@ -784,3 +784,20 @@ button:disabled {
     animation-delay: 700ms;
   }
 }
+/* Outlined and secondary buttons need an edge that can be seen. */
+button:not(.gold):not(.on) {
+  border-color: var(--line);
+}
+button:disabled {
+  opacity: 1;
+  color: var(--soft);
+  border-style: dashed;
+}
+#dock button:disabled {
+  opacity: 1;
+}
+button.gold:disabled {
+  color: var(--on-primary);
+  opacity: 0.55;
+  border-style: solid;
+}

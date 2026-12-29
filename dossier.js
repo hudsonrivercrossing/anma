@@ -449,7 +449,12 @@ function drawTicket(c, d, tall) {
   );
   if (window.drawQR) {
     const qr = document.createElement("canvas");
-    drawQR(qr, publicURL, { width: 154, margin: 4 });
+    // Palette colours keep the code part of the card and still scan at 15:1.
+    drawQR(qr, publicURL, {
+      width: 154,
+      margin: 4,
+      color: { dark: palette.deep, light: palette.cream },
+    });
     ctx.drawImage(qr, 850, h - 202);
   }
   if (d.sample)
