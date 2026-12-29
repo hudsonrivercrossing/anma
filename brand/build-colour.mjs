@@ -152,6 +152,9 @@ const themes = {
     soft: sg[300],
     accent: o[200],
     "on-accent": g[900],
+    line: g[500],
+    primary: o[200],
+    "on-primary": g[900],
     good: at(0.85, 160, 0.6),
     bad: at(0.76, 35, 0.6),
   },
@@ -163,6 +166,9 @@ const themes = {
     soft: g[700],
     accent: o[600],
     "on-accent": c[50],
+    line: c[600],
+    primary: g[800],
+    "on-primary": c[50],
     good: at(0.42, 160, 0.9),
     bad: at(0.44, 35, 0.9),
   },
@@ -197,6 +203,17 @@ for (const [name, t] of Object.entries(themes)) {
     "button label",
   );
   check(name, "edge on bg", t.edge, t.bg, 1.15, "hairline, decorative");
+  check(name, "line on bg", t.line, t.bg, 3, "control border");
+  check(name, "line on panel", t.line, t.panel, 3, "control border");
+  check(
+    name,
+    "on-primary on primary",
+    t["on-primary"],
+    t.primary,
+    7,
+    "main button label",
+  );
+  check(name, "primary on bg", t.primary, t.bg, 3, "main button fill");
   check(name, "good on bg", t.good, t.bg, 4.5, "status text");
   check(name, "good on panel", t.good, t.panel, 4.5, "status text");
   check(name, "bad on bg", t.bad, t.bg, 4.5, "status text");

@@ -111,3 +111,16 @@ test("the story leads with the most dramatic thing that happened", () => {
   assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个身份。");
   assert.equal(pick(1, { oneLeft: true })[1], "到站铃·到站铃先响了。");
 });
+
+test("a player's own title is told in the brand voice in both languages", () => {
+  const rows = run(
+    `"赌神 神探 一步之遥 老狐狸 信任派 天选之人 外交家 双面间谍 神枪手 屡败屡战 绝不信任 老好人 千面人 虚晃一枪 独行侠 迷雾之中 情报员 调查员 观察者".split(" ").map((title) => ownLine({ title, line: "数字 3 和 2" }))`,
+  );
+  assert.equal(rows.length, 19);
+  for (const [zh, en] of rows) {
+    assert.doesNotMatch(zh + en, /[!！]|恭喜|undefined/);
+    assert.doesNotMatch(en, /[一-龥]/);
+  }
+  // An unknown title falls back to the rules' own sentence.
+  assert.equal(run(`ownLine({ title: "新头衔", line: "原句" })`)[0], "原句");
+});

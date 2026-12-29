@@ -54,8 +54,8 @@ h3 {
 }
 .gold,
 .on {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   border-color: transparent;
   font-weight: 650;
 }
@@ -294,8 +294,8 @@ td.n {
 }
 @keyframes light {
   from {
-    background: var(--accent);
-    color: var(--bg);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 }
 @media (min-width: 500px) {
@@ -533,8 +533,8 @@ td.n {
 }
 #reveal {
   width: 100%;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 #board section:has(#reveal) {
   margin-top: 26dvh;
@@ -902,8 +902,8 @@ button:focus-visible,
 }
 .gold {
   box-shadow:
-    inset 0 1px color-mix(in oklch, var(--gold-50) 40%, transparent),
-    inset 0 -2px color-mix(in oklch, var(--gold-700) 25%, transparent);
+    inset 0 1px color-mix(in oklch, white 22%, transparent),
+    inset 0 -2px color-mix(in oklch, black 20%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes settle {
@@ -1170,7 +1170,7 @@ html[lang="zh-CN"] #home .pitch {
   padding: 0;
 }
 :is(#fill, #timed, .feedback input):checked {
-  background: var(--accent);
+  background: var(--primary);
 }
 :is(#fill, #timed, .feedback input):before {
   content: "";
@@ -1253,8 +1253,8 @@ html[lang="zh-CN"] #home .pitch {
   background: transparent;
 }
 .prefs .row button.on {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .prefs .skins button {
   font-size: 13px;

@@ -8,6 +8,9 @@ const palette = {
     "soft": "#a1bfb9",
     "accent": "#f3cf8c",
     "on-accent": "#112623",
+    "line": "#4d877d",
+    "primary": "#f3cf8c",
+    "on-primary": "#112623",
     "good": "#86e5b4",
     "bad": "#e39d8c",
     "roles": {
@@ -27,6 +30,9 @@ const palette = {
     "soft": "#294d47",
     "accent": "#72592b",
     "on-accent": "#f8f5ed",
+    "line": "#645d4b",
+    "primary": "#1b3632",
+    "on-primary": "#f8f5ed",
     "good": "#135b3c",
     "bad": "#8f2b11",
     "roles": {

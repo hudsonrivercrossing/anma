@@ -58,6 +58,9 @@
   --soft: var(--sage-300);
   --accent: var(--gold-200);
   --on-accent: var(--green-900);
+  --line: var(--green-500);
+  --primary: var(--gold-200);
+  --on-primary: var(--green-900);
   --good: oklch(0.85 0.115 160);
   --bad: oklch(0.76 0.087 35);
   --role-albatross: oklch(0.77 0.09 228);
@@ -75,6 +78,9 @@
   --soft: var(--green-700);
   --accent: var(--gold-600);
   --on-accent: var(--cream-50);
+  --line: var(--cream-600);
+  --primary: var(--green-800);
+  --on-primary: var(--cream-50);
   --good: oklch(0.42 0.086 160);
   --bad: oklch(0.44 0.14 35);
   --role-albatross: oklch(0.44 0.052 228);

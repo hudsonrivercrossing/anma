@@ -384,15 +384,16 @@ function drawTicket(c, d, tall) {
   } else if (d.story) {
     const scene = d.choices[d.scene];
     const [headline, ...body] = scene[en ? 2 : 1];
-    drawEmblem(ctx, d.role, 540, tall ? 640 : 440, tall ? 560 : 430, accent);
-    const top = tall ? 1114 : 783;
-    textAt(headline, 540, top, 83, "Georgia", ink);
+    // The tall format gets a larger emblem and type so the page stays full.
+    drawEmblem(ctx, d.role, 540, tall ? 640 : 440, tall ? 740 : 430, accent);
+    const top = tall ? 1200 : 783;
+    textAt(headline, 540, top, tall ? 104 : 83, "Georgia", ink);
     body.forEach((line, j) =>
       textAt(
         line,
         540,
-        top + (tall ? 145 : 97) + j * (tall ? 100 : 74),
-        en ? 42 : 46,
+        top + (tall ? 160 : 97) + j * (tall ? 104 : 74),
+        tall ? (en ? 50 : 56) : en ? 42 : 46,
         "Georgia",
         ink,
       ),

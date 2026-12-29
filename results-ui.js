@@ -242,13 +242,94 @@ function resultTab(n) {
                 a,
               ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
- <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? a.line : publicLine(a)}</p></details>`,
+ <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${a.bot ? "" : H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "真人 #" + a.humanRank + "　+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p></details>`,
             )
             .join("");
   if (n === 1) revealScores();
   if (n === 2) {
     activateReplay();
   }
+}
+// The player's own title, told to them in the brand voice. Numbers come from
+// the rules' sentence, so this works with any server wording.
+function ownLine(a) {
+  const [x, y] = a.line.match(/\d+/g) || [];
+  const copy = {
+    赌神: [
+      `还剩 ${x} 种可能，你没有等。你猜对了。`,
+      `${x} possibilities left. You didn’t wait. You were right.`,
+    ],
+    神探: [
+      "只剩一个答案。你把它说了出来，比别人早。",
+      "One answer was left. You said it first.",
+    ],
+    一步之遥: [
+      "你知道答案。只是没轮到你说。",
+      "You knew the answer. It just wasn’t your turn.",
+    ],
+    老狐狸: [
+      `你背叛了 ${x} 次，对方都选了合作。自己被背叛 ${y} 次。`,
+      `You betrayed ${x} partners who cooperated. You were betrayed ${y} times.`,
+    ],
+    信任派: [
+      `你选了合作，被背叛 ${x} 次。下一次你大概还会合作。`,
+      `You cooperated and were betrayed ${x} times. You would probably do it again.`,
+    ],
+    天选之人: [
+      `别人互相背叛，${x} 个身份自己送上门。`,
+      `They betrayed each other. ${x} roles walked up to you.`,
+    ],
+    外交家: [
+      `你谈成 ${x} 次双向合作，全场最多。居然都是真话。`,
+      `${x} honest trades, the most at the table. All of it true, somehow.`,
+    ],
+    双面间谍: [
+      `合作 ${x} 次，背叛 ${y} 次。两种你都很认真。`,
+      `Cooperated ${x} times, betrayed ${y}. You meant it both ways.`,
+    ],
+    神枪手: [
+      `查验 ${x} 次，命中 ${y} 次。运气这个词你不爱听。`,
+      `${y} hits in ${x} checks. You would rather not call it luck.`,
+    ],
+    屡败屡战: [
+      `你猜错了 ${x} 次。每一次都很有把握。`,
+      `You guessed wrong ${x} times. Confidently, each time.`,
+    ],
+    绝不信任: [
+      `${x} 次密谈，${x} 次背叛。至少很稳定。`,
+      `${x} whispers, ${x} betrayals. Consistent, at least.`,
+    ],
+    老好人: [
+      `${x} 次密谈，你每次都合作。有人注意到了。`,
+      `${x} whispers. You cooperated every time. Someone noticed.`,
+    ],
+    千面人: [
+      "你换了身份，没看换成了谁。",
+      "You swapped roles without looking at the new one.",
+    ],
+    虚晃一枪: [
+      "你拿起面具，想了想，放下了。",
+      "You picked up the Mask, thought about it, and put it down.",
+    ],
+    独行侠: [
+      `查验 ${x} 次，一次密谈都没发起。`,
+      `${x} checks. You never started a whisper.`,
+    ],
+    迷雾之中: [
+      `揭晓时还剩 ${x} 种可能。雾一直没散。`,
+      `${x} possibilities left at the reveal. The fog never lifted.`,
+    ],
+    情报员: [`密谈给了你 ${x} 条新线索。`, `Whispers gave you ${x} new clues.`],
+    调查员: [
+      `你亲自查验了 ${x} 次。别人说的，你听听而已。`,
+      `You ran ${x} checks yourself. What others said was just talk.`,
+    ],
+    观察者: [
+      `你把范围缩到 ${x} 种，然后列车到站了。`,
+      `You narrowed it to ${x}. Then the train arrived.`,
+    ],
+  };
+  return copy[a.title] || [a.line, english(a.line)];
 }
 // Keep the personal award in second person and the table in neutral voice.
 function publicLine(a) {
@@ -399,7 +480,7 @@ function mountTickets(sceneOnly = false) {
       " · " +
       (en ? english(me.title) : me.title) +
       "</h2><p>" +
-      (en ? english(me.line) : me.line) +
+      t(...ownLine(me)) +
       "</p>",
     "<h2>" +
       scene[en ? 2 : 1][0] +

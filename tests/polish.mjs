@@ -31,7 +31,8 @@ try {
           await p.goto(url);
           await p.evaluate(
             ([t, lang]) => {
-              theme(t);
+              // Two themes over three widths and two languages covers both.
+              theme((t + (lang === "en")) % 2);
               if (en !== (lang === "en")) switchLang();
             },
             [t, lang],
