@@ -1,0 +1,58 @@
+ANMA (暗码)
+Copyright (c) 2026 the author of ANMA. All rights reserved.
+
+This repository is published so that the game can be served and played on
+the web. It is not open source. No licence is granted except as stated
+below.
+
+1. What this covers
+
+   "The Work" means everything in this repository and everything served
+   from it: source code, rules and game design as expressed here, text in
+   every language, stories, names, emblems, icons, images, colours, layout
+   and other art, apart from the third-party components listed in
+   THIRD-PARTY-NOTICES.md.
+
+2. What you may do
+
+   You may play the game through the pages its owner publishes, for your
+   own personal, non-commercial use. You may read the source code on the
+   service where the owner hosts it, to the extent that service's terms
+   require the owner to allow it.
+
+3. What you may not do without prior written permission from the owner
+
+   - copy, reproduce, mirror or host the Work or any part of it;
+   - modify, translate, adapt or make derivative works from it;
+   - distribute, publish, sublicense, sell or rent it, or include it in
+     another product, app, website or physical game;
+   - use it, or any part of it, for commercial purposes;
+   - use it to train, fine-tune or evaluate machine learning models;
+   - remove or change any copyright or ownership notice;
+   - use the names "ANMA" and "暗码", the emblems or the icons in a way
+     that suggests your product or service comes from, or is endorsed by,
+     the owner.
+
+4. Contributions
+
+   Unless agreed otherwise in writing, anything you submit to this
+   repository, such as an issue or a pull request, may be used, changed
+   and distributed by the owner as part of the Work without restriction
+   or payment.
+
+5. Third-party components
+
+   The components listed in THIRD-PARTY-NOTICES.md belong to their own
+   authors and stay under their own licences. Nothing here limits the
+   rights those licences give you.
+
+6. No warranty
+
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. TO THE EXTENT THE LAW ALLOWS, THE OWNER IS NOT LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.
+
+7. Reservation of rights
+
+   All rights not expressly granted here are reserved by the owner. This
+   notice applies to every version of the Work, wherever it is hosted.
