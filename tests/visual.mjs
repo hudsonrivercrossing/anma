@@ -131,7 +131,7 @@ try {
       },
       [english, skin],
     );
-    for (let step = 0; step <= 5; step++) {
+    for (let step = 0; step <= 4; step++) {
       await page.evaluate((step) => {
         tutorialStep(step);
         if (step === 1) {
@@ -142,16 +142,12 @@ try {
           lesson.share = true;
           drawLesson();
         }
-        if (step === 3) {
-          lesson.swap = true;
-          drawLesson();
-        }
       }, step);
       await page.waitForTimeout(step === 0 ? 2500 : 480);
       assert(
         await page.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
       );
-      if (width === 320 || step === 1 || step === 4)
+      if (width === 320 || step === 1 || step === 3)
         await page.screenshot({
           path: "visual/lesson-" + width + "-" + step + ".png",
         });
