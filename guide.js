@@ -338,8 +338,8 @@ function drawLesson() {
             "The job is scrawled on the back: before the last stop, match everyone aboard to their codename.",
           ),
           t(
-            "先对全的人，今晚可以准点下班。",
-            "First to match them all gets to go home on time.",
+            "先对全的人可以下车。其余的人，信封里没写。",
+            "First to match them all may get off. The envelope does not say what happens to the rest.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")

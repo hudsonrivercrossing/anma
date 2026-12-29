@@ -33,9 +33,11 @@ Players hide a **身份 / role**. Use that word wherever a player reads an instr
 
 The spy story is costume. It adds flavour and never replaces a plain instruction.
 
-> 零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。先对全的人，今晚可以准点下班。
+> 零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。先对全的人可以下车。其余的人，信封里没写。
 
-The agents are tired employees, not heroes. Head office is vague, the paperwork is careless, and the stakes are small and personal: going home on time. Nobody in this world is glamorous, and nobody explains anything.
+The agents are tired employees, not heroes. Head office is vague, the paperwork is careless, and the job sounds routine. Nobody in this world is glamorous, and nobody explains anything.
+
+Under the routine there is something larger that no one mentions. The danger is never stated. It shows as an omission: a sixth seat nobody asks about, an instruction that stops one sentence early.
 
 Buttons stay literal: 创建房间, 加入房间, 查验, 密谈, 破案.
 
@@ -52,7 +54,8 @@ Two registers, with a firm line between them.
 
 Rules for the brand voice:
 
-- **Weary, not cool.** The narrator has seen this job before and expects little from it. Rewards are modest ("今晚可以准点下班"), instructions arrive half-explained, and nobody is impressed.
+- **Weary, not cool.** The narrator has seen this job before and expects little from it. Instructions arrive half-explained and nobody is impressed.
+- **Unease by omission.** Menace is told in the same flat, everyday tone as everything else, and by what is left out ("其余的人，信封里没写"). Never by threats, gore or capital letters.
 - **Deadpan.** A narrator who reports betrayal as calmly as a timetable. The humour comes from understatement.
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
@@ -65,7 +68,7 @@ Tone references:
 - 《让子弹飞》 for people lying to each other politely across a table.
 - 《甲方乙方》 for warm, straight-faced pretending. Take the role-play and leave the dialect banter.
 - _The Grand Budapest Hotel_ for the calm, formal narrator.
-- _Slow Horses_ for the world itself: worn-out spies, an indifferent head office, dry office humour, and danger treated as one more chore. Take the weariness and the understatement. Leave the swearing, the cruelty and anything that names its characters or places.
+- _Slow Horses_ for the world itself: worn-out spies, an indifferent head office, dry office humour, and danger treated as one more chore. Take the weariness, the understatement and the sense of a bigger scheme behind an ordinary errand. Leave the swearing, the cruelty and anything that names its characters or places.
 - 王小波's essays for Chinese deadpan that stays clear of internet slang.
 
 ## 5. The six
