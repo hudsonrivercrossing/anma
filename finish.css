@@ -1,0 +1,326 @@
+:root {
+  --snap: 145ms;
+  --travel: 240ms;
+  --turn-card: 530ms;
+  --arrive: cubic-bezier(0.22, 0.78, 0.24, 1);
+}
+body:has(#home:not([hidden])) #badge {
+  visibility: hidden;
+}
+#home .gameMeta {
+  display: block;
+  letter-spacing: 0.05em;
+  margin: 0 auto 14px;
+  text-align: center;
+}
+.homeFlip {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+}
+.homeFlip small {
+  font: 600 12px system-ui;
+  color: inherit;
+}
+.animal {
+  display: inline-block;
+  vertical-align: middle;
+  width: 24px;
+  height: 22px;
+  flex: none;
+  pointer-events: none;
+}
+.homeFlip .animal {
+  width: 78%;
+  height: auto;
+  --cut: var(--ink);
+}
+.roleFile {
+  text-align: center;
+  padding: 18px 0;
+}
+.roleFile .animal {
+  width: 126px;
+  height: 116px;
+  color: var(--accent);
+}
+#hand .myRole {
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  min-height: 44px;
+}
+#hand .myRole em {
+  margin: 0;
+}
+.drawn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  padding: 0 7px;
+  gap: 4px;
+}
+.drawn .animal {
+  --cut: var(--ink);
+}
+#dock button .animal,
+.ticketBack .card .animal {
+  display: block;
+  margin: auto;
+  --cut: var(--panel);
+}
+.ticketBack .card.mine .animal {
+  --cut: var(--accent);
+}
+.play #backRoom:not([hidden]),
+.play #backRoom[hidden] + #resume:not([hidden]) {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.play:has(> button:not([hidden]):is(#resume, #backRoom)) .row .gold {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: none;
+}
+.guestRoom h2 {
+  font: 600 26px var(--face);
+}
+.guestRoom .readyTrack {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 20px;
+}
+.readyTrack i {
+  height: 5px;
+  flex: 1;
+  border-radius: 6px;
+  background: var(--edge);
+}
+.readyTrack i.lit {
+  background: var(--good);
+}
+.guestRoom .seat {
+  min-height: 60px;
+}
+.undoReady,
+.removeSeat {
+  border: none;
+  background: transparent;
+  color: var(--soft);
+  padding: 0 4px;
+  margin-left: 6px;
+  min-height: 44px;
+}
+.removeSeat {
+  color: var(--bad);
+}
+.lastMatch,
+.detailEntry,
+.nextScene {
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+}
+.lastMatch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 16px;
+  padding: 0;
+  color: var(--accent);
+}
+.lastMatch > span:last-child {
+  font-size: 24px;
+}
+.detailEntry {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  color: var(--accent);
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+}
+#detailPanel {
+  width: min(100%, 520px);
+  height: min(82dvh, 760px);
+  max-height: 88dvh;
+  padding-top: 0;
+}
+#detailPanel .detailTitle,
+#detailPanel .tabs {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 2;
+  min-height: 52px;
+}
+#detailPanel .tabs {
+  top: 52px;
+  scroll-margin-top: 52px;
+}
+#detailPanel .tabs button {
+  padding-inline: 4px;
+  line-height: 1.2;
+}
+.ticketStage:not([data-ticket="2"]) .sceneControl,
+.ticketStage[data-ticket="2"]:has(.nextScene) .turnHint {
+  display: none;
+}
+.sceneControl {
+  text-align: center;
+}
+.nextScene {
+  color: var(--accent);
+  font-size: 13px;
+  padding-block: 0;
+}
+#remaining {
+  position: relative;
+}
+#remaining .deltaNote {
+  display: block;
+  font-size: 12px;
+  color: var(--good);
+}
+#remaining .deltaNote.loss {
+  color: var(--accent);
+}
+#remaining:has(.deltaNote) .milestone {
+  display: none;
+}
+.sealed {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.sealed i {
+  width: 32px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--accent);
+}
+.duel .choices b {
+  position: relative;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homeFlip .animal,
+  .roleFile .animal {
+    animation: stampIn 320ms var(--arrive);
+  }
+  #home.opening .fan i {
+    animation: dealFan 480ms var(--arrive) both;
+  }
+  @keyframes dealFan {
+    from {
+      transform: rotate(0);
+      opacity: 0.5;
+    }
+  }
+  @keyframes stampIn {
+    from {
+      opacity: 0.1;
+      transform: perspective(480px) rotateY(78deg);
+    }
+  }
+  @keyframes settleIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+  .seat.justReady > span,
+  .seat.joined,
+  .deltaNote,
+  .nextScene {
+    animation: settleIn var(--travel) var(--arrive);
+  }
+  .readyTrack i {
+    transition: background var(--travel);
+  }
+  #dispatch.duel .choices b {
+    animation: pairFlip var(--turn-card) var(--arrive) both;
+  }
+  #dispatch.duel .choices b:after {
+    content: "◇";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: inherit;
+    color: var(--accent);
+    animation: unseal var(--turn-card) linear both;
+  }
+  @keyframes pairFlip {
+    0%,
+    15% {
+      transform: perspective(400px) rotateY(0);
+    }
+    49% {
+      transform: perspective(400px) rotateY(90deg);
+    }
+    50% {
+      transform: perspective(400px) rotateY(-90deg);
+    }
+    100% {
+      transform: perspective(400px) rotateY(0);
+    }
+  }
+  @keyframes unseal {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+  #dispatch.duel > strong,
+  #dispatch.duel > details {
+    animation: settleIn 190ms 450ms both;
+  }
+  #board:has(#dispatch.duel) #matrix td.deduced {
+    animation-delay: calc(460ms + var(--lag, 0ms));
+  }
+  #hand.dealt .animal {
+    animation: stampIn 560ms var(--arrive);
+  }
+  #detailPanel[open] {
+    animation: slide var(--travel) var(--arrive);
+  }
+}
+@media (max-width: 360px) {
+  #hand .myRole .animal {
+    width: 18px;
+  }
+  #detailPanel {
+    padding-inline: 10px;
+  }
+  #detailPanel .tabs button {
+    font-size: 13px;
+  }
+}

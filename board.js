@@ -19,13 +19,13 @@ function handStatus() {
   if (solve && !solve.disabled)
     solve.classList.toggle("gold", aux && count === 1);
   $("hand").innerHTML =
-    "<span>" +
-    pairText("你", "You") +
+    '<button class="myRole" onclick="personalRole()">' +
+    animal(T[v]) +
     "<em>" +
     T[v] +
     " " +
     roleCode(T[v]) +
-    "</em></span>" +
+    "</em></button>" +
     (mask
       ? "<small>◇ " + tag(mask.a) + " · R" + mask.r + " 面具</small>"
       : "") +
@@ -62,6 +62,17 @@ function showDispatch(p) {
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
+    const diff =
+      (100 * Math.log(prior.count / p.k.length)) /
+      Math.log(all.length / letters.length);
+    const gain = document.createElement("small");
+    gain.className = "deltaNote" + (diff < 0 ? " loss" : "");
+    gain.innerHTML =
+      (diff < 0 ? pairText("线索过期 ", "Clues expired ") : "+") +
+      diff.toFixed(1) +
+      "%";
+    el.append(gain);
+    setTimeout(() => gain.remove(), 2300);
     const mark = [1, 2, 3, 12].find((n) => prior.count > n && p.k.length <= n);
     if (mark) {
       el.dataset.mark = mark;
@@ -144,7 +155,7 @@ function showDispatch(p) {
   const outcome =
     mine === theirs
       ? mine === "合作"
-        ? pairText("双方合作", "Both shared")
+        ? pairText("双方合作", "Both cooperated")
         : pairText("双方背叛", "Both betrayed")
       : mine === "合作"
         ? pairText("对方背叛了你", "They betrayed you")
@@ -183,6 +194,7 @@ function showDispatch(p) {
     "</summary>" +
     intel(entry, true) +
     "</details>";
+  if (changed && delta.includes(entry)) panel.classList.add("duel");
   const cards = panel.querySelectorAll(".choices b");
   cards.forEach((card, n) =>
     card.classList.add([mine, theirs][n] === "合作" ? "shared" : "betrayed"),
@@ -259,7 +271,7 @@ function revealChanges(p, prior, state, delta) {
       messages.push(
         mine === other
           ? mine === "合作"
-            ? pairText("双方合作", "Both shared")
+            ? pairText("双方合作", "Both cooperated")
             : pairText(
                 "双方背叛 · 身份已泄露",
                 "Both betrayed · Identity leaked",

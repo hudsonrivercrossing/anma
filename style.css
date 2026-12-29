@@ -1220,7 +1220,7 @@ html[lang="zh-CN"] #home .pitch {
   line-height: 1.55;
   letter-spacing: 0;
 }
-:is(#timed, .feedback input) {
+:is(#fill,#timed, .feedback input) {
   appearance: none;
   position: relative;
   width: 46px;
@@ -1234,10 +1234,10 @@ html[lang="zh-CN"] #home .pitch {
   min-height: 0;
   padding: 0;
 }
-:is(#timed, .feedback input):checked {
+:is(#fill,#timed, .feedback input):checked {
   background: var(--accent);
 }
-:is(#timed, .feedback input):before {
+:is(#fill,#timed, .feedback input):before {
   content: "";
   position: absolute;
   top: 3px;
@@ -1247,16 +1247,16 @@ html[lang="zh-CN"] #home .pitch {
   border-radius: 50%;
   background: var(--ink);
 }
-:is(#timed, .feedback input):checked:before {
+:is(#fill,#timed, .feedback input):checked:before {
   transform: translateX(18px);
   background: var(--bg);
 }
-:is(#timed, .feedback input):focus-visible {
+:is(#fill,#timed, .feedback input):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(#timed, .feedback input):before {
+  :is(#fill,#timed, .feedback input):before {
     transition: transform 160ms ease-out;
   }
   #dock.turn.justArrived {

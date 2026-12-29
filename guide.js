@@ -11,7 +11,7 @@ function fieldGuide(t) {
       t("密谈结果", "Whisper outcomes"),
       t(
         "双方合作，发起者最多收两条，受邀者最多收一条。只有一方背叛，背叛者最多收两条，合作者收不到。双方背叛，各自的身份分别随机泄露给其余三人中的一人，可能是同一人。",
-        "Both share: the initiator gets up to two clues, the guest up to one. Only one betrays: the betrayer gets up to two, the other gets none. Both betray: each role leaks independently to one of the other three. One person may receive both.",
+        "Both cooperate: the initiator gets up to two clues, the guest up to one. Only one betrays: the betrayer gets up to two, the other gets none. Both betray: each role leaks independently to one of the other three. One person may receive both.",
       ),
     ],
     [
@@ -374,7 +374,7 @@ function drawLesson() {
       "麦克斯靠过来问：“交换线索吗？”从这轮起，你可以发起密谈。双方秘密选择，提交后锁定。",
       "Max leans in. “Trade clues?” Whispers are now open. Choose in secret. Both decisions lock before the reveal.",
     );
-    const share = t("合作", "Share"),
+    const share = t("合作", "Cooperate"),
       betray = t("背叛", "Betray");
     if (s.share === null) {
       visual =
@@ -384,7 +384,7 @@ function drawLesson() {
         row(action(share, "share=true") + action(betray, "share=false"));
       note = t(
         "合作会交出已有线索。背叛会扣下线索。你猜麦克斯会怎么选？",
-        "Share to send recorded clues. Betray to hold them back. What will Max do?",
+        "Cooperate to send recorded clues. Betray to hold them back. What will Max do?",
       );
     } else {
       done = true;

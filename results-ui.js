@@ -30,9 +30,11 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
- </div><div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
- <div id=standings></div></section>
- <div class=dock>${live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+ </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
+ <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
+ <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
+ <div id=standings></div></dialog></section>
+ <div class=dock>${live?.players[v]?.ready ? "<small>" + pairText("已准备，开局时自动进入。", "Ready. You’ll join automatically.") + "</small>" + B(pairText("返回等待室", "Back to waiting room"), "guestRoom()", "gold") : live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
   finalState.me = me;
   finalState.duration =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -103,11 +105,14 @@ function revealScores() {
     );
   });
 }
-function resultTab(n, focus = false) {
-  if (focus)
-    document
-      .querySelector(".finish .tabs")
-      ?.scrollIntoView?.({ block: "start" });
+function openDetails(tab) {
+  const panel = $("detailPanel");
+  panel.showModal();
+  if (tab != null) resultTab(tab);
+  panel.scrollTop = 0;
+}
+function resultTab(n) {
+  if ($("detailPanel")) $("detailPanel").scrollTop = 0;
   const { rows, leaders } = finalState;
   document
     .querySelectorAll(".tabs button")
@@ -130,9 +135,6 @@ function resultTab(n, focus = false) {
   if (n === 1) revealScores();
   if (n === 2) {
     activateReplay();
-    document
-      .querySelector(".finish .tabs")
-      ?.scrollIntoView?.({ block: "start" });
   }
 }
 // Keep the personal award in second person and the table in neutral voice.
@@ -195,13 +197,65 @@ function publicLine(a) {
   return pairText(...(copy[a.title] || [a.title, english(a.title)]));
 }
 
+function nextScene(count) {
+  finalState.scene = ((finalState.scene || 0) + 1) % count;
+  mountTickets();
+  const rail = document.querySelector(".ticketRail");
+  rail.scrollTo({ left: rail.scrollWidth, behavior: "instant" });
+  rail.onscroll();
+  document.querySelector(".nextScene")?.focus({ preventScroll: true });
+}
 function mountTickets() {
   const rail = document.querySelector(".ticketRail");
   if (!rail) return;
   const { me, duration, rows } = finalState;
   const t = (zh, eng) => (en ? eng : zh);
   const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
-  const scene = storyOptions(P[me.j].log || [])[0];
+  const journal = P[me.j].log || [];
+  const scenes = storyOptions(journal);
+  const scene = scenes[finalState.scene || 0];
+  const line = journal.find((x) => scene[0].test(x));
+  const round = Number(line?.match(/^R([0-9]+)/)?.[1]);
+  const kind = line?.includes("截获")
+    ? "截获"
+    : line?.includes("查验")
+      ? "查验"
+      : /保留 |已盲换 |抽到面具牌/.test(line)
+        ? "面具"
+        : "密谈";
+  const trace = live ? P[me.j].trace : P[me.j].metrics?.trace;
+  const changes = trace?.filter((e) => e[0] === round && e[1] === kind) || [];
+  const ownEvent = line && !/ 与 P[1-5] 密谈|抽到面具牌/.test(line);
+  const evidence =
+    ownEvent && changes.length
+      ? t("候选排列", "Possibilities") +
+        " " +
+        changes[0][2] +
+        " → " +
+        changes.at(-1)[3]
+      : "";
+  const detail = line
+    ? intel(line.split("。收到")[0], true)
+    : t("本局记录", "Game journal");
+  let hint = rail.parentElement.querySelector(".sceneControl");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.className = "sceneControl";
+    rail.parentElement.append(hint);
+  }
+  hint.innerHTML =
+    scenes.length > 1
+      ? B(
+          t("换个片段", "Next scene") +
+            " · " +
+            ((finalState.scene || 0) + 1) +
+            "/" +
+            scenes.length,
+          "nextScene(" + scenes.length + ")",
+          "nextScene",
+        )
+      : "";
+
   const backs = [
     cards(w, true) +
       "<p>" +
@@ -229,9 +283,11 @@ function mountTickets() {
     "<h2>" +
       scene[en ? 2 : 1][0] +
       "</h2><p>" +
-      scene[en ? 2 : 1].slice(1).join("<br>") +
-      "</p>" +
-      B(t("我的复盘", "My recap"), "event.stopPropagation();resultTab(2)"),
+      detail +
+      "</p><strong>" +
+      evidence +
+      "</strong>" +
+      B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
   const index = document.querySelector(".ticketIndex");
   index.innerHTML = labels
@@ -408,11 +464,16 @@ function goTicket(j) {
   const rail = document.querySelector(".ticketRail");
   rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
 }
-async function shareTicket(j) {
+async function shareTicket(j, confirmed = false) {
   const c = document.querySelectorAll(".ticketRail canvas")[j];
   const files = [c.shareFile];
   try {
-    if (files[0] && navigator.share && navigator.canShare?.({ files })) {
+    if (
+      (confirmed || !c.closest(".turned")) &&
+      files[0] &&
+      navigator.share &&
+      navigator.canShare?.({ files })
+    ) {
       await navigator.share({ files });
       return;
     }
@@ -421,7 +482,22 @@ async function shareTicket(j) {
   }
   popup(
     en ? "Share" : "分享",
-    "<div id=printroom><canvas id=print width=1080 height=1350></canvas>" +
+    "<div id=printroom><small>" +
+      pairText(
+        "仅分享正面，不含昵称和私人记录。",
+        "Front only. No names or private notes.",
+      ) +
+      "</small><canvas id=print width=1080 height=1350></canvas>" +
+      (!confirmed &&
+      files[0] &&
+      navigator.share &&
+      navigator.canShare?.({ files })
+        ? B(
+            pairText("分享正面", "Share front"),
+            "shareTicket(" + j + ",true)",
+            "confirmShare",
+          )
+        : "") +
       B(en ? "Save PNG" : "保存图片", "saveTicket()", "gold") +
       B(en ? "Copy game link" : "复制游戏链接", "copyGame(this)") +
       "</div>",

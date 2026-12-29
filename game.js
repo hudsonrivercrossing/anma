@@ -61,7 +61,7 @@ function cards(a, end = false) {
           "<strong>" +
           (end || a == j ? T[j] : "?") +
           "</strong>" +
-          (end ? roleCode(T[j]) : j < H ? "真人" : "BOT") +
+          (end ? animal(T[j]) + roleCode(T[j]) : j < H ? "真人" : "BOT") +
           "</div>",
       )
       .join("") +
@@ -115,7 +115,7 @@ function settings() {
       (live?.game ? B("房间信息", "roomMenu()") : "") +
       B("玩法", "rules()") +
       (live
-        ? B("离开房间", "exitRoom()", "leave")
+        ? B("退出房间", "exitRoom()", "leave")
         : B(
             "返回首页",
             previewStyle
@@ -323,6 +323,7 @@ function screen(s, stage = "action") {
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
+  if (entering && r === 1) $("hand").classList.add("dealt");
   const { signal, log } = showDispatch(p);
   if (signal || newTurn) cue(signal || "turn");
   scrollTo(0, 0);
@@ -532,6 +533,8 @@ function foldCheck(fold) {
 function checkTargets(x, action) {
   checkDecision(
     '<b class="drawn">' +
+      animal(x) +
+      "" +
       x +
       "</b> " +
       roleCode(x) +
@@ -690,7 +693,7 @@ function renderGuess() {
         ? row(
             letters
               .filter((x) => !picks.includes(x))
-              .map((x) => B(x, "assign('" + x + "')"))
+              .map((x) => B(animal(x) + x, "assign('" + x + "')"))
               .join(""),
           )
         : valid
@@ -718,3 +721,10 @@ theme(
   ),
 );
 $("resume").hidden = !read("state");
+try {
+  if (!sessionStorage.getItem("anma-fan") && !location.search) {
+    $("home").classList.add("opening");
+    sessionStorage.setItem("anma-fan", "1");
+    setTimeout(() => $("home").classList.remove("opening"), 600);
+  }
+} catch {}

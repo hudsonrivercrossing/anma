@@ -53,7 +53,7 @@ async function play(n, d) {
     .getByText(n === 5 ? "24 left" : "96 left", { exact: true })
     .waitFor();
   await guideClick("Next");
-  await guideClick(n === 5 ? "Betray" : "Share");
+  await guideClick(n === 5 ? "Betray" : "Cooperate");
   await guideClick("What if Max betrayed?");
   await guideClick("Next");
   await guideClick(n === 5 ? "Blind swap" : "Keep my role");
@@ -191,12 +191,14 @@ async function play(n, d) {
           );
           await p.evaluate(() => (navigator.canShare = () => false));
         }
+        await p.locator(".detailEntry").click();
         const first = p.locator("details.placing").first();
         await first.locator("summary").click();
         assert(await first.locator("p").isVisible());
         assert(
           await p.evaluate(() => document.documentElement.scrollWidth <= 390),
         );
+        await p.locator(".dismissDetails").click();
         assert.equal(await p.locator(".ticketShare").count(), 3);
         for (let j = 0; j < 3; j++) {
           await p.locator(".ticketIndex button").nth(j).tap();
@@ -213,6 +215,7 @@ async function play(n, d) {
           );
           await p.locator("#pop > .bar button").click();
         }
+        await p.locator(".detailEntry").click();
         await p.locator(".tabs button").nth(2).click();
         await p.locator("#caseRange").waitFor();
         assert(
@@ -226,6 +229,7 @@ async function play(n, d) {
         assert(await p.locator(".caseLog .logs").isVisible());
         await p.locator(".tabs button").nth(1).click();
         assert.equal(await p.locator("#standings .placing").count(), n);
+        if (p !== host) await p.locator(".dismissDetails").click();
       }
       for (const width of [320, 375, 430]) {
         await host.setViewportSize({ width, height: 760 });
@@ -242,11 +246,21 @@ async function play(n, d) {
       const scores = await host.locator("#standings").innerText();
       await guest.locator(".dock .gold").click();
       await guest.locator(".guestRoom").waitFor();
+      await guest.locator(".lastMatch").click();
+      await guest.locator(".ticketRail").waitFor();
+      assert(await guest.evaluate(() => live.players[v].ready));
+      await guest.locator(".dock .gold").click();
+      await guest.locator(".undoReady").click();
+      await guest.locator(".ticketRail").waitFor();
+      await guest.locator(".dock .gold").click();
+      await guest.locator(".guestRoom").waitFor();
       await guest.reload();
       await guest.locator(".guestRoom").waitFor();
       await host.reload();
+      await host.locator(".detailEntry").click();
       await host.locator(".tabs button").nth(1).click();
       assert.equal(await host.locator("#standings").innerText(), scores);
+      await host.locator(".dismissDetails").click();
       await host.locator(".dock .gold").click();
       await host.locator(".guestRoom").waitFor();
       if (n > 2) {
@@ -288,7 +302,7 @@ async function play(n, d) {
     if (voters.length) {
       const p = voters[0];
       await p
-        .getByRole("button", { name: /^(合作|Share)$/, exact: true })
+        .getByRole("button", { name: /^(合作|Cooperate)$/, exact: true })
         .click();
       if (voters.length === 2) {
         await p.waitForFunction(() => live.game.phase.kind === "locked");

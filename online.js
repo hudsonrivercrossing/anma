@@ -1,4 +1,5 @@
 const endpoint = "wss://anma-rooms.trashtalk-hosting-0v-p.workers.dev/";
+let viewingResults = false;
 let ws,
   retry,
   attempt = 0,
@@ -20,7 +21,7 @@ function netForm(create, code = "") {
     create ? "创建房间" : "加入房间",
     `<form id=roomForm>
  <label>昵称 <input required maxlength=12 id=nickname placeholder="1–12 个字" value="${escapeText(read("nickname") || "")}"></label>
- ${create ? "<label><input type=checkbox id=fill checked>空位由 Bot 补齐</label><label class=autoOption>自动托管<input id=timed type=checkbox role=switch aria-describedby=autoHelp checked onchange='autoHelpText()'></label><small id=autoHelp aria-live=polite></small>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
+ ${create ? "<label class=autoOption>空位由 Bot 补齐<input type=checkbox id=fill role=switch checked></label><label class=autoOption>自动托管<input id=timed type=checkbox role=switch aria-describedby=autoHelp checked onchange='autoHelpText()'></label><small id=autoHelp aria-live=polite></small>" : '<label>房间号<input required id=code autocapitalize=characters maxlength=6 placeholder="6 位房间号" value="' + escapeText(code) + '"></label>'}
  <p id=formError></p><button class=gold>${create ? "创建" : "加入"}</button></form><button class="formLanguage langSwitch" onclick="switchLang()">切换语言</button>`,
   );
   if (create) autoHelpText();
@@ -47,8 +48,8 @@ function netForm(create, code = "") {
 }
 function autoHelpText() {
   $("autoHelp").textContent = $("timed").checked
-    ? "行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。"
-    : "不限时。掉线后全桌会等你回来。";
+    ? "行动 60 秒 · 密谈 30 秒"
+    : "不限时，断线后等待重连。";
 }
 function returnRoom() {
   let id = read("last");
@@ -80,7 +81,13 @@ function connect(o) {
         $("home").hidden = false;
         $("board").hidden = true;
         live = null;
-        if (o.resume) write("token." + o.id, "");
+        if (o.resume) {
+          write("token." + o.id, "");
+          if (read("last") === o.id) {
+            write("last", "");
+            $("backRoom").hidden = true;
+          }
+        }
         statusText(d.error);
         history.replaceState(null, "", "./");
       } else statusText(d.error);
@@ -109,21 +116,34 @@ function connect(o) {
         "/" +
         H +
         " 人" +
-        (d.players.some((p) => !p.online && !p.out)
+        (d.game?.w < 0 && d.players.some((p) => !p.online && !p.out)
           ? d.timed
             ? " · 离线 30 秒后托管"
             : " · 等待重连"
           : ""),
     );
-    if (d.game && d.players.every((p) => p.online || p.out))
+    if (d.game?.w >= 0 || (d.game && d.players.every((p) => p.online || p.out)))
       $("network").hidden = true;
     const key = [d.match, d.game?.step, d.game?.phase.kind].join(":");
-    if (d.game?.w >= 0 && d.players[v].ready) {
+    if (previous?.match !== d.match || !d.game || !d.players[v].ready)
+      viewingResults = false;
+    if (
+      d.game?.w >= 0 &&
+      previous?.players[previous.z]?.ready &&
+      !d.players[v].ready
+    )
+      lastKey = "";
+    if (d.game?.w >= 0 && d.players[v].ready && !viewingResults) {
+      w = d.game.w;
       lastKey = key;
       if (!document.querySelector(".guestRoom")) closePop();
       return guestRoom();
     }
-    if (d.game && lastKey === key && d.host === previous?.host) {
+    if (
+      d.game &&
+      lastKey === key &&
+      (d.host === previous?.host || d.game.w >= 0)
+    ) {
       if (d.game.w >= 0 && $("standings")) {
         finalState.leaders = d.leaders;
         return;
@@ -230,33 +250,83 @@ function people() {
             ? "在线"
             : live.players[j].out
               ? "托管"
-              : "离线"
+              : !live.game
+                ? "<span data-away=" + j + ">" + offlineLabel(j) + "</span>"
+                : "离线"
           : "") +
         "</small></div>",
     )
     .join("");
 }
+function offlineLabel(j) {
+  const p = live.players[j];
+  if (!p.away || p.out) return "";
+  const elapsed = (Date.now() - clockOffset - p.away) / 1000;
+  const status =
+    elapsed < 30
+      ? pairText("重连中", "Reconnecting")
+      : pairText("离线", "Offline");
+  if (v !== live.host || j === v) return status;
+  return elapsed < 60
+    ? status + " · " + Math.ceil(60 - elapsed) + "s"
+    : B(
+        pairText("移除离线席位", "Remove offline"),
+        "removeOffline(" + j + "," + p.away + ")",
+        "removeSeat",
+      );
+}
+function removeOffline(seat, away) {
+  if (
+    confirm(
+      (en ? "Remove offline player " : "移除离线玩家 ") + person(seat) + "?",
+    )
+  )
+    sendMove("removeOffline", { seat, away });
+}
+setInterval(() => {
+  document.querySelectorAll("[data-away]").forEach((el) => {
+    const j = +el.dataset.away;
+    if (!live?.players[j]?.away || el.querySelector("button")) return;
+    el.innerHTML = offlineLabel(j);
+  });
+}, 1000);
+function previousResult() {
+  viewingResults = true;
+  renderOnline();
+}
 function guestRoom() {
-  const t = pairText;
-  const roster = live.players.flatMap((p, j) => (p.out ? [] : [j]));
+  viewingResults = false;
+  const t = pairText,
+    roster = live.players.flatMap((p, j) => (p.out ? [] : [j]));
   const ready = roster.filter(
     (j) => live.players[j].online && live.players[j].ready,
   ).length;
-  const host = live.host === v;
-  const invite = !live.fill && roster.length < 5;
+  const host = live.host === v,
+    invite = !live.fill && roster.length < 5;
   const old = document.querySelector(".guestRoom details");
-  $("board").innerHTML =
-    `<section class="guestRoom"><small>${t("房间", "Room")} · ${live.code}</small>
-  <h2>${t("等待准备", "Waiting room")} · ${ready}/${roster.length}</h2>
-  ${roster
-    .map((j) => {
-      const p = live.players[j];
-      return `<div class="bar seat" data-ready="${!!p.ready && p.online}"><strong>${tag(j)} ${j === live.host ? t("· 房主", "· Host") : ""}</strong><span>${!p.online ? t("离线", "Offline") : p.ready ? t("已准备", "Ready") : t("查看结算", "Viewing results")}</span></div>`;
-    })
-    .join("")}
-  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
-  <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room ranking")}</summary>${ladder(live.leaders)}</details></section>
-  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(invite ? t("邀请补位", "Invite players") : t("开始游戏", "Start game"), "sendMove('start')", "gold", ready !== roster.length) : "<span>" + t("等待房主开局", "Waiting for host") + "</span>"))}</div>`;
+  const before = [...document.querySelectorAll(".guestRoom .seat")].map(
+    (x) => x.dataset.ready,
+  );
+  const left = roster.length - ready;
+  const startLabel = left
+    ? t("等待 " + left + " 人准备", "Waiting for " + left)
+    : invite
+      ? t("邀请补位", "Invite players")
+      : t("开始下一局", "Start next game");
+  $("board").innerHTML = `<section class=guestRoom>
+ <div class=bar><h2>${t("下一局", "Next game")}</h2><strong role=status>${ready} / ${roster.length} ${t("人已准备", "ready")}</strong></div>
+ <div class=readyTrack aria-hidden=true>${roster.map((_, k) => '<i class="' + (k < ready ? "lit" : "") + '"></i>').join("")}</div>
+ ${roster
+   .map((j, k) => {
+     const p = live.players[j],
+       ok = p.online && p.ready;
+     return `<div class="bar seat ${ok && before[k] === "false" ? "justReady" : ""}" data-ready="${ok}"><strong>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("查看战绩中", "Viewing results")}</span></div>`;
+   })
+   .join("")}
+ ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
+ <button class=lastMatch onclick="previousResult()">${t("查看上局结果", "Last game")} <span>›</span></button>
+ <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room leaderboard")}</summary>${ladder(live.leaders)}</details></section>
+ <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel, "sendMove('start')", "gold", !!left) : "<span>" + (left ? startLabel : t("等待房主开局", "Waiting for host")) + "</span>"))}</div>`;
   if (!old) scrollTo(0, 0);
 }
 function roomMenu() {
@@ -271,7 +341,7 @@ function roomMenu() {
         ? "自动托管已开。行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。"
         : "自动托管已关。不限时。掉线后全桌会等你回来。") +
       "主动离开立即托管。房主离线 60 秒后移交。</small>" +
-      B("离开房间", "exitRoom()", "leave"),
+      B("退出房间", "exitRoom()", "leave"),
     "room",
   );
 }
@@ -350,7 +420,7 @@ function renderOnline() {
   mask = g.mask;
   P = g.publicSeats.map((s, j) => (j === v ? { ...s, ...g.mine } : s));
   T = g.answer || seats.map((j) => (j === v ? g.identity : "?")).join("");
-  if (w >= 0 && live.players[v].ready) return guestRoom();
+  if (w >= 0 && live.players[v].ready && !viewingResults) return guestRoom();
   if (w >= 0 && live.results)
     return showResults(live.results, live.leaders, live.elapsed);
   if (w >= 0) {
@@ -395,7 +465,7 @@ function renderOnline() {
       );
     case "locked":
       return screen(
-        "<div class=pending>已锁定 · 等待 " +
+        "<div class=sealed aria-hidden=true><i>◇</i><i>◇</i></div><div class=pending>已锁定 · 等待 " +
           label(v === i ? phase.j : i) +
           " 选择</div><small>双方提交后同时揭晓。</small>",
       );

@@ -1,3 +1,51 @@
+const animalPaths = {
+  A: "M-310 -120 L-170 -105 -45 -30 0 -68 55 -30 178 -115 310 -125 220 -65 247 -63 146 -10 166 -9 32 34 14 120 40 164 0 151 -40 164 -14 120 -32 34 -166 -9 -146 -10 -247 -63 -220 -65Z",
+  B: "M-145 -80 C-252 -155 -117 -239 -78 -137 Q0 -164 78 -137 C117 -239 252 -155 145 -80 L175 41 108 130 0 174 -108 130 -175 41Z",
+  C: "M-140 173 L-113 34 Q-162 -190 33 -153 L104 -96 234 -36 94 -15 43 42 104 177 8 146 -15 170 -63 138Z",
+  D: "M-50 -44 L-163 -112 -185 -215 -155 -144 -106 -111 -111 -217 -70 -81 0 -68 70 -81 111 -217 106 -111 155 -144 185 -215 163 -112 50 -44 182 -60 125 2 87 10 44 143 0 185 -44 143 -87 10 -125 2 -182 -60Z",
+  E: "M-202 -133 L-7 -91 Q118 -128 158 -42 Q245 -15 205 71 L158 32 78 63 -21 189 -49 122 -118 163 -98 90 -185 113 -131 25 -198 12 -116 -27Z",
+  F: "M-193 -200 L-43 -103 43 -103 193 -200 147 -14 190 51 98 78 0 192 -98 78 -190 51 -147 -14Z",
+};
+function animal(x) {
+  const path = animalPaths[x];
+  if (!path) return "";
+  const eye =
+    x === "A"
+      ? ""
+      : x === "D"
+        ? "M17 33 L58 12 47 38Z"
+        : x === "C" || x === "E"
+          ? "M-16 -76 L90 -58 45 -35Z"
+          : "M30 10 L113 -18 73 23Z";
+  return `<svg aria-hidden="true" class=animal viewBox="-320 -255 640 510"><path fill="currentColor" d="${path}"/><g fill="var(--cut,var(--bg))"><path d="${eye}"/>${"BDF".includes(x) ? '<path transform="scale(-1 1)" d="' + eye + '"/><path d="M-23 115 L23 115 0 141Z"/>' : ""}</g></svg>`;
+}
+function flipHome(button) {
+  const open = button.getAttribute("aria-pressed") !== "true";
+  const code = "ABCDEF"[Math.floor(Math.random() * 6)];
+  button.setAttribute("aria-pressed", String(open));
+  button.innerHTML = open
+    ? animal(code) + "<small>" + roleCode(code) + "</small>"
+    : "?";
+}
+function personalRole() {
+  const code = T[v],
+    history = P[v].log.filter((x) => /　(已盲换 |保留 )/.test(x));
+  popup(
+    en ? "Your role" : "我的身份",
+    '<div class="roleFile">' +
+      animal(code) +
+      "<h2>" +
+      code +
+      " · " +
+      roleCode(code) +
+      "</h2>" +
+      (history.length
+        ? history.map((x) => intel(x)).join("<br>")
+        : pairText("本局未换身份", "No role change")) +
+      "</div>",
+    "personalRole",
+  );
+}
 const publicURL = "https://hudsonrivercrossing.github.io/anma/";
 let portrait,
   edition = 0,
@@ -184,12 +232,21 @@ function drawTicket(c, d, tall, edition) {
       ctx.restore();
     }
     ctx.restore();
-    textAt(t("本局排名", "FINAL RANK"), 540, 390, 40, "Arial", accent);
-    textAt("#" + d.rank, 540, 660, 305);
     textAt(
       d.win
-        ? t("破案成功", "CASE SOLVED")
-        : t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
+        ? d.left === 1
+          ? t("完美破案", "CASE SOLVED")
+          : t("大胆猜中", "BOLD GUESS")
+        : t("本局排名", "FINAL RANK"),
+      540,
+      390,
+      40,
+      "Arial",
+      accent,
+    );
+    textAt("#" + d.rank, 540, 660, 305);
+    textAt(
+      t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
       540,
       760,
       42,
@@ -240,14 +297,7 @@ function drawTicket(c, d, tall, edition) {
       let l = Math.sqrt(223 * 223 - j * j);
       rect(-l, j, l * 2, edition === 2 ? 3 : 2, paper);
     }
-    const paths = {
-      A: "M-310 -120 L-170 -105 -45 -30 0 -68 55 -30 178 -115 310 -125 220 -65 247 -63 146 -10 166 -9 32 34 14 120 40 164 0 151 -40 164 -14 120 -32 34 -166 -9 -146 -10 -247 -63 -220 -65Z",
-      B: "M-145 -80 C-252 -155 -117 -239 -78 -137 Q0 -164 78 -137 C117 -239 252 -155 145 -80 L175 41 108 130 0 174 -108 130 -175 41Z",
-      C: "M-140 173 L-113 34 Q-162 -190 33 -153 L104 -96 234 -36 94 -15 43 42 104 177 8 146 -15 170 -63 138Z",
-      D: "M-50 -44 L-163 -112 -185 -215 -155 -144 -106 -111 -111 -217 -70 -81 0 -68 70 -81 111 -217 106 -111 155 -144 185 -215 163 -112 50 -44 182 -60 125 2 87 10 44 143 0 185 -44 143 -87 10 -125 2 -182 -60Z",
-      E: "M-202 -133 L-7 -91 Q118 -128 158 -42 Q245 -15 205 71 L158 32 78 63 -21 189 -49 122 -118 163 -98 90 -185 113 -131 25 -198 12 -116 -27Z",
-      F: "M-193 -200 L-43 -103 43 -103 193 -200 147 -14 190 51 98 78 0 192 -98 78 -190 51 -147 -14Z",
-    };
+    const paths = animalPaths;
     const fill = (path, color) => {
       ctx.fillStyle = color;
       ctx.fill(new Path2D(path));
@@ -281,26 +331,22 @@ function drawTicket(c, d, tall, edition) {
       accent,
     );
     textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+    const motto = {
+      A: t("风向变了，我看得见。", "I saw the wind turn."),
+      B: t("我等到最后一盏灯熄灭。", "I waited for the last light to fade."),
+      C: t("沉默也会泄密。", "Silence gives things away."),
+      D: t("我听见了脚步之间的停顿。", "I heard the pause between footsteps."),
+      E: t("每个细节都有去处。", "No detail escapes me."),
+      F: t("你猜，我说了几句真话？", "How often did I tell the truth?"),
+    };
     textAt(
-      t(
-        "五个人，六个名字。你能先认出所有人吗？",
-        "Five agents. Six names. Who can you trust?",
-      ),
+      motto[d.role] || t("午夜列车", "Night Express"),
       540,
-      base + (tall ? 222 : 192),
-      35,
-      "Arial",
+      base + (tall ? 285 : 136),
+      44,
+      "Georgia",
+      ink,
     );
-    const sy = h - 316;
-    if (tall) rect(76, sy - 85, 928, 2);
-    [
-      [t("本局排名", "RANK"), "#" + d.rank],
-      [t("轮次", "ROUND"), d.round],
-      [t("推理进度", "DEDUCTION"), d.progress + "%"],
-    ].forEach(([label, val], j) => {
-      textAt(label, 218 + j * 322, sy - 23, 29, "Arial", accent);
-      textAt(val, 218 + j * 322, sy + 46, 58);
-    });
   }
   for (let x = 76; x < 1004; x += 24) rect(x, h - 221, 14, 3);
   for (const x of [76, 1004]) {

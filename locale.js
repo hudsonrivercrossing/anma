@@ -1,4 +1,10 @@
 const translations = {
+  退出房间: "Leave room",
+  翻开身份牌: "Flip role card",
+  我的身份: "My role",
+  "行动 60 秒 · 密谈 30 秒": "Actions 60s · Whispers 30s",
+  "不限时，断线后等待重连。": "No timer. Wait for reconnects.",
+  等待所有玩家准备: "Waiting for everyone to be ready",
   推理进度: "Deduction progress",
   上一步: "Previous event",
   下一步: "Next event",
@@ -11,9 +17,9 @@ const translations = {
     "Swap with the hidden card now or pass. No saving it.",
   "只公开抽牌，不公开选择。": "Only the draw is public.",
   "都合作，你最多收 2 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。":
-    "Both share? Get up to two clues. A lone betrayer gets up to two. Both betray? Both roles leak.",
+    "Both cooperate? Get up to two clues. A lone betrayer gets up to two. Both betray? Both roles leak.",
   "都合作，你最多收 1 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。":
-    "Both share? Get up to one clue. A lone betrayer gets up to two. Both betray? Both roles leak.",
+    "Both cooperate? Get up to one clue. A lone betrayer gets up to two. Both betray? Both roles leak.",
   "选定后无法更改。": "Your choice locks immediately.",
 
   自动托管: "Auto-play",
@@ -32,11 +38,11 @@ const translations = {
 
   "与 ": "With ",
   "密谈。双合作发起者最多收":
-    "Whisper. If both share, the initiator receives up to ",
-  "。双合作最多收到": ". If both share, you receive up to ",
+    "Whisper. If both cooperate, the initiator receives up to ",
+  "。双合作最多收到": ". If both cooperate, you receive up to ",
   公开: "Public",
   只有一条: "One clue",
-  对方选择了合作: "they shared",
+  对方选择了合作: "they cooperated",
   对方选择了背叛: "they betrayed",
   你发起: "Your invitation",
   "离线 30 秒后托管": "Bot takeover after 30s offline",
@@ -47,7 +53,7 @@ const translations = {
   "点矩阵中的格子，可以回看证据。": "Tap any cell to review its evidence.",
   玩法说明: "How to play",
   上一轮: "Last round",
-  "上次和你密谈时，对方选择了合作": "They shared in your last whisper",
+  "上次和你密谈时，对方选择了合作": "They cooperated in your last whisper",
   "上次和你密谈时，对方选择了背叛": "They betrayed you in your last whisper",
   "已锁定 · 等待 ": "Locked · Waiting for ",
   背叛将: "Betrayal",
@@ -91,7 +97,7 @@ const translations = {
   你们还没有密谈过: "No previous whispers",
   上次和你密谈时: "Last time",
   对方选择了: "they chose ",
-  合作: "Share",
+  合作: "Cooperate",
   背叛: "Betray",
   面具前: "Before Mask",
   你: "You ",
@@ -147,13 +153,13 @@ const translations = {
   选择已锁定: "Decision locked",
   结束回合: "End turn",
   选择一名本轮尚未密谈的玩家: "Pick someone who has not whispered this round",
-  上次合作: "Shared last time",
+  上次合作: "Cooperated last time",
   上次背叛: "Betrayed last time",
   返回: "Back",
   你发起: "You initiated",
   你受邀: "Invited",
   与: " and ",
-  双合作发起者最多收: "If both share, initiator gets up to ",
+  双合作发起者最多收: "If both cooperate, initiator gets up to ",
   条: " clues",
   受邀者最多收: "guest gets up to",
   单方背叛者最多收: "A lone betrayer gets up to",
@@ -232,7 +238,7 @@ const translations = {
   保留或盲换都会结束行动: "Keeping or swapping ends your turn",
   保留: "Kept role",
   盲换: "Blind swap",
-  双合作最多收到: "Both share, you get up to",
+  双合作最多收到: "Both cooperate, you get up to",
   单方背叛者最多收到: "A lone betrayer gets up to",
   双背叛各自泄密: "Both betray, each identity leaks independently",
   选择后锁定: "Your choice locks",
@@ -247,7 +253,7 @@ const translations = {
   可以回看证据: "to review evidence",
   选择一位玩家: "Choose a player",
   第一次密谈: "First whisper",
-  对方上次合作: "They shared last time",
+  对方上次合作: "They cooperated last time",
   对方上次背叛: "They betrayed last time",
   离开后座位将由: "A",
   接管: " takes over",
@@ -261,7 +267,7 @@ const translations = {
   胜者头衔: "Winner’s title",
   你的头衔: "Your title",
   本局排名: "Results",
-  房间排行: "Room ranks",
+  房间排行: "Room leaderboard",
   我的复盘: "My replay",
   本局复盘: "Review",
   返回房间: "Back to room",
@@ -329,7 +335,7 @@ const translations = {
   次双向合作: " mutual exchanges",
   全场最多: "most at the table",
   双面间谍: "Double Agent",
-  你合作了: "You shared ",
+  你合作了: "You cooperated ",
   也背叛了: "and betrayed ",
   神枪手: "Sharpshooter",
   命中: "hits",
@@ -341,7 +347,7 @@ const translations = {
   次密谈: " whispers",
   你每次都选择了背叛: "you always betrayed",
   老好人: "Good Neighbor",
-  你始终选择合作: "you always shared",
+  你始终选择合作: "you always cooperated",
   千面人: "Shapeshifter",
   你选择了盲换: "You swapped blindly",
   把旧身份放回暗牌区: "leaving your old identity behind",
@@ -394,9 +400,9 @@ const translations = {
   "秒后由 Bot 暂代": "s until bot takeover",
   "等待 ": "Waiting for ",
   "第 ": "Round ",
-  你合作: "You shared",
+  你合作: "You cooperated",
   你背叛: "You betrayed",
-  对方合作: "they shared",
+  对方合作: "they cooperated",
   对方背叛: "they betrayed",
   我是: "I am",
   本轮: "This round",
@@ -433,7 +439,7 @@ function english(s) {
     )
     .replace(
       /你合作了 (\d+) 次，也背叛了 (\d+) 次。/g,
-      "You shared $1 times and betrayed $2 times.",
+      "You cooperated $1 times and betrayed $2 times.",
     )
     .replace(
       /(\d+) 局 · (\d+) 胜/g,
@@ -459,12 +465,12 @@ function english(s) {
     )
     .replace(
       /你伸出橄榄枝，却被背叛了 (\d+) 次。/g,
-      "You shared in good faith and were betrayed $1 times.",
+      "You cooperated in good faith and were betrayed $1 times.",
     )
     .replace(
       /双合作最多收到 (\d+) 条，单方背叛者最多收到 2 条。/g,
       (_, n) =>
-        "If both share, you get up to " +
+        "If both cooperate, you get up to " +
         (n === "1" ? "one clue. " : "two clues. ") +
         "A lone betrayer gets up to two clues. ",
     )
