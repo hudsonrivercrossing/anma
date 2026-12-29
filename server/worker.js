@@ -1,6 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 import { instance } from "./generated.mjs";
 const idleLimit = 24 * 60 * 60 * 1000;
+// How long bots wait before moving, in milliseconds.
+const botPause = 1200;
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const generate = () =>
   Array.from(
@@ -63,7 +65,8 @@ export class Room extends DurableObject {
   }
   waiting(d) {
     let g = d.game;
-    if (!g || g.w >= 0) return [];
+    // While bots are about to move, no human is being waited on.
+    if (!g || g.w >= 0 || g.stage.kind === "bots") return [];
     return g.stage.kind === "whisper"
       ? [g.i, g.stage.j].filter((j) => g.choices[j] === undefined)
       : [g.i];
@@ -83,10 +86,13 @@ export class Room extends DurableObject {
     if (turn !== d.turn) {
       d.turn = turn;
       d.deadline =
-        turn && d.timed
+        turn && d.timed && g.stage.kind !== "bots"
           ? now + (g.stage.kind === "whisper" ? 30000 : 60000)
           : null;
     }
+    // Bots wait a beat so each player sees their own result on its own first.
+    if (g && g.w < 0 && g.stage.kind === "bots") d.botsAt ??= now + botPause;
+    else delete d.botsAt;
     const h = d.players[d.host ?? 0];
     const hostDue =
       h?.away && d.players.some((p, j) => this.connected(j) && !p.out)
@@ -95,6 +101,7 @@ export class Room extends DurableObject {
     const alarm = Math.min(
       d.until,
       hostDue,
+      d.botsAt ?? Infinity,
       ...this.waiting(d).map((j) => this.due(d, j)),
     );
     await Promise.all([
@@ -362,10 +369,12 @@ export class Room extends DurableObject {
       if (!d || d.until <= Date.now()) return this.expire();
       this.transfer(d);
       const pending = this.waiting(d).find((j) => this.due(d, j) <= Date.now());
-      if (pending != null) {
+      const botsDue = d.botsAt != null && d.botsAt <= Date.now();
+      if (pending != null || botsDue) {
         const g = instance();
         g.load(d.game);
-        g.auto(pending);
+        if (botsDue) g.resume();
+        else g.auto(pending);
         d.game = g.snapshot();
         if (d.game.w >= 0) {
           d.finished = Date.now();

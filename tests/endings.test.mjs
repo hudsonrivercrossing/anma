@@ -38,12 +38,15 @@ test("every player gets an ending and the winner keeps theirs", () => {
     run(`ending(${JSON.stringify(me)}, ${JSON.stringify(d)})`)[1];
   assert.equal(end({ win: true, left: 1, rank: 1 }), "You cracked the code");
   assert.equal(end({ left: 1, rank: 2 }), "One move away");
-  assert.equal(end({ left: 4, rank: 2 }, {}), "So close");
+  // "Nearly" needs almost nothing left, not just second place.
+  assert.equal(end({ left: 3, rank: 2 }, {}), "Nearly there");
+  assert.equal(end({ left: 40, rank: 2 }, {}), "The train has arrived");
   // What a player did outranks where they placed.
   assert.equal(end({ left: 4, rank: 2 }, { leaks: 2 }), "Secrets found you");
   assert.equal(end({ left: 9, rank: 3 }, { leaks: 2 }), "Secrets found you");
-  assert.equal(end({ left: 9, rank: 4 }, { fox: 2 }), "Nobody saw through you");
-  assert.equal(end({ left: 30, rank: 5 }, {}), "The truth is out");
+  // A betrayal is seen by the partner at once, so the line claims no secrecy.
+  assert.equal(end({ left: 9, rank: 4 }, { fox: 2 }), "Your lies found buyers");
+  assert.equal(end({ left: 30, rank: 5 }, {}), "The train has arrived");
 });
 
 test("the score ticket names one thing the player did", () => {
@@ -59,8 +62,8 @@ test("the score ticket names one thing the player did", () => {
     hits: 0,
     misses: 0,
   };
-  assert.match(line({ left: 1 }, base)[0], /列车已经到站/);
-  assert.match(line({ left: 6 }, { ...base, fox: 2 })[1], /2 betrayals/);
+  assert.match(line({ left: 1 }, base)[0], /列车先到站了/);
+  assert.match(line({ left: 6 }, { ...base, fox: 2 })[1], /2 betrayals landed/);
   assert.match(line({ left: 6 }, { ...base, leaks: 1 })[1], /caught a role/);
   assert.match(
     line({ win: true, left: 1 }, { ...base, checks: 1, talks: 3 })[1],
@@ -123,4 +126,77 @@ test("a player's own title is told in the brand voice in both languages", () => 
   }
   // An unknown title falls back to the rules' own sentence.
   assert.equal(run(`ownLine({ title: "新头衔", line: "原句" })`)[0], "原句");
+});
+
+test("two leaks count as one story only when one whisper caused both", () => {
+  const titles = (lines) =>
+    run(
+      `storyOptions(personalLog(${JSON.stringify(lines)}, 0)).map((s) => s[1][0] + "·" + s[1][3])`,
+    );
+  // Newest first. Both leaks follow the same whisper announcement.
+  const one = ["R5　截获　P4 是 A", "R5　截获　P2 是 C", "R5　P2 与 P4 密谈"];
+  assert.equal(titles(one)[0], "隔墙有耳·我却听见了两个身份。");
+  // Same round, but two different whispers each leaked one role.
+  const two = [
+    "R5　截获　P4 是 A",
+    "R5　P4 与 P5 密谈",
+    "R5　截获　P2 是 C",
+    "R5　P2 与 P3 密谈",
+  ];
+  assert.equal(titles(two)[0], "隔墙有耳·倒是我，听见了秘密。");
+});
+
+test("a save from older rules is cleared with a way to start again", () => {
+  const w2 = setup();
+  try {
+    w2.eval(`launch(true)`);
+    const good = w2.eval(`read("state")`);
+    assert.equal(
+      w2.eval(`staleSave(JSON.parse(${JSON.stringify(good)}))`),
+      false,
+    );
+    const old = JSON.parse(good);
+    old.d = 2;
+    old.T = "ABCDG";
+    w2.eval(
+      `write("state", ${JSON.stringify(JSON.stringify(old))}); goHome(); restore()`,
+    );
+    assert.equal(w2.eval(`read("state")`), "");
+    assert.match(
+      w2.document.querySelector("#titlebar").textContent,
+      /无法继续|can’t be resumed/,
+    );
+    assert(w2.document.querySelector("#content .gold"));
+    w2.eval(`write("state", "{broken"); restore()`);
+    assert.equal(w2.eval(`read("state")`), "");
+  } finally {
+    w2.close();
+  }
+});
+
+test("a refused or lost ready request does not leave the button stuck", () => {
+  const w3 = setup("https://example.org/?replay=cards");
+  try {
+    w3.eval(`live = { code: "ABC234", host: 0, z: 1, fill: true, match: 2, leaders: [], players: [
+      { nick: "DJ", online: true }, { nick: "Yu", online: true }, { nick: "Lo", online: true }], game: { w: 0 } };
+      H = 3; v = 1; active = true; busy = false; ws = { readyState: 1, send() {}, close() {} };
+      showResults(rankMatch(P, w, 3, 120), [], 1000);`);
+    const button = () => w3.document.querySelector(".finish + .dock .gold");
+    button().click();
+    assert.equal(button().disabled, true);
+    // The server never confirmed. Any later state message redraws the dock.
+    w3.eval(`busy = false; resultsDock()`);
+    assert.equal(button().disabled, false);
+    assert.match(button().textContent, /再来一局|Play again/);
+    // Once the server does confirm, the dock shows the ready state instead.
+    w3.eval(`live.players[1].ready = true; resultsDock()`);
+    assert.match(
+      w3.document.querySelector(".finish + .dock").textContent,
+      /已准备|Ready/,
+    );
+    assert(w3.document.querySelector(".finish + .dock .detailEntry"));
+  } finally {
+    w3.eval("clearTimeout(timer)");
+    w3.close();
+  }
 });

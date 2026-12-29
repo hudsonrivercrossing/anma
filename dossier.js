@@ -1,16 +1,24 @@
+// The home screen shows the rule: six roles, five held, one unclaimed. A tap
+// moves the face-down card to another role.
 function flipHome(button) {
-  const open = button.getAttribute("aria-pressed") !== "true";
-  const code = "ABCDEF"[Math.floor(Math.random() * 6)];
-  button.setAttribute("aria-pressed", String(open));
-  button.innerHTML = open
-    ? animal(code, true) + "<small>" + roleCode(code) + "</small>"
-    : "?";
+  const before = button.dataset.down;
+  let down;
+  do down = "ABCDEF"[Math.floor(Math.random() * 6)];
+  while (down === before);
+  button.dataset.down = down;
+  button.innerHTML = [..."ABCDEF"]
+    .map((x) =>
+      x === down
+        ? '<i class="down">' + sixthMark(64) + "</i>"
+        : "<i>" + animal(x, true) + "</i>",
+    )
+    .join("");
 }
 function personalRole() {
   const code = T[v],
     history = P[v].log.filter((x) => /　(已盲换 |保留 )/.test(x));
   popup(
-    en ? "Your role" : "我的身份",
+    en ? "My role" : "我的身份",
     '<div class="roleFile" data-role="' +
       code +
       '">' +
@@ -85,7 +93,7 @@ function paintDossier() {
         d.story ? "gold" : "",
       ) +
         B(
-          t("个人档案", "Dossier"),
+          t("身份卡", "Role card"),
           "portrait.story=false;paintDossier()",
           d.story ? "" : "gold",
         ),
@@ -115,47 +123,26 @@ function paintDossier() {
   drawTicket(c, d, tall);
   prepareShare(c);
 }
-// The sixth card. Five outlined cards fan out behind one that stays face down.
+// The game's mark: the sixth card, face down. One shape and one cut.
+const markPath =
+  "M21 7H43Q48 7 48 12V52Q48 57 43 57H21Q16 57 16 52V12Q16 7 21 7ZM32 20 41 32 32 44 23 32Z";
 function sixthMark(size = 32) {
   return (
     '<svg class="sixthMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
     size +
     '" height="' +
     size +
-    '"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">' +
-    [-44, -22, 0, 22, 44]
-      .map(
-        (a) =>
-          '<rect x="24" y="7" width="16" height="25" rx="3" transform="rotate(' +
-          a +
-          ' 32 54)"/>',
-      )
-      .join("") +
-    '</g><rect x="22" y="24" width="20" height="31" rx="3.5" fill="currentColor"/><path d="m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z" fill="var(--cut,var(--bg))"/></svg>'
+    '"><path fill="currentColor" fill-rule="evenodd" d="' +
+    markPath +
+    '"/></svg>'
   );
 }
-function drawMark(ctx, x, y, size, ink, paper) {
+function drawMark(ctx, x, y, size, ink) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = 2.4;
-  ctx.lineJoin = "round";
-  for (const a of [-44, -22, 0, 22, 44]) {
-    ctx.save();
-    ctx.translate(32, 54);
-    ctx.rotate((a * Math.PI) / 180);
-    ctx.beginPath();
-    ctx.roundRect(-8, -47, 16, 25, 3);
-    ctx.stroke();
-    ctx.restore();
-  }
   ctx.fillStyle = ink;
-  ctx.beginPath();
-  ctx.roundRect(22, 24, 20, 31, 3.5);
-  ctx.fill();
-  ctx.fillStyle = paper;
-  ctx.fill(new Path2D("m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z"));
+  ctx.fill(new Path2D(markPath), "evenodd");
   ctx.restore();
 }
 // A motto answers to both the role and what the player did with it. Titles
@@ -165,19 +152,19 @@ const roleMotto = {
   B: ["我等到最后一盏灯熄灭。", "I waited for the last light to fade."],
   C: ["沉默也会泄密。", "Silence gives things away."],
   D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
-  E: ["每个细节都有去处。", "No detail escapes me."],
-  F: ["你猜，我说了几句真话？", "How often did I tell the truth?"],
+  E: ["我在高处，每张桌子都看得见。", "From up here I can see every table."],
+  F: ["你猜，我说了几句真话？", "Guess how many true things I said."],
 };
 const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
   天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
-  外交家: ["我带来的每句话都是真的。", "Every word I traded was true."],
-  双面间谍: ["真话和假话，我都说得很真。", "I meant it both times."],
+  外交家: ["谈成的每一笔，我都没掺假。", "Every deal I closed was clean."],
+  双面间谍: ["真话和假话，我都说得很真。", "I meant it every time."],
   神枪手: ["我很少问错人。", "I rarely ask the wrong person."],
   屡败屡战: ["再给我一站，我就猜对了。", "One more stop and I’d have it."],
   绝不信任: ["这节车厢里，我谁也没信。", "I trusted no one in this carriage."],
-  老好人: ["我给出去的，都是真的。", "Everything I gave away was true."],
-  虚晃一枪: ["我拿起面具，又放下了。", "I picked up the mask. I put it down."],
+  老好人: ["我每次都说了真话。没人道谢。", "Always honest. Nobody thanked me."],
+  虚晃一枪: ["面具我看过了，不合适。", "I tried the Mask. Not my size."],
 };
 const pairedMotto = {
   老狐狸: {
@@ -205,13 +192,10 @@ const pairedMotto = {
     C: ["骗过我的人，我都记得。", "I remember everyone who lied to me."],
     D: ["我还是愿意相信下一位。", "I’d still trust the next stranger."],
     E: ["我看见了陷阱，还是走了过去。", "I saw the trap and walked in."],
-    F: [
-      "我知道谎言的价值，所以选择诚实。",
-      "I know what a lie is worth. I stayed honest.",
-    ],
+    F: ["我一说真话，就被骗。", "Whenever I tell the truth, I get robbed."],
   },
   千面人: {
-    A: ["换了一阵风，我还是我吗？", "New wind. Am I still me?"],
+    A: ["我换了航线，没通知任何人。", "I changed course and told no one."],
     B: ["我脱下一身毛，没人认出来。", "I took off the fur. Nobody knew me."],
     C: ["羽毛换了，嗓音没换。", "New feathers. Same voice."],
     D: ["我把角留在了上一站。", "I left my antlers at the last stop."],
@@ -220,9 +204,12 @@ const pairedMotto = {
   },
   神探: {
     A: ["风向变了，我第一个知道。", "The wind turned. I knew first."],
-    B: ["我等到了最后一盏灯熄灭。", "I waited out the last light."],
+    B: ["我一直醒着，只是没动。", "Awake the whole time. I just didn’t move."],
     C: ["不说话的人，我都听见了。", "I heard everyone who kept quiet."],
-    D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
+    D: [
+      "没人防着我，所以我都听见了。",
+      "Nobody guarded against me. I heard it all.",
+    ],
     E: ["没有一个细节逃得掉。", "Not one detail got away."],
     F: ["骗子最懂骗子。", "It takes one to know one."],
   },
@@ -295,14 +282,13 @@ function drawTicket(c, d, tall) {
   ctx.strokeRect(32, 32, 1016, h - 64);
   ctx.globalAlpha = 1;
   // The role's emblem opens every card. The share button sits top right.
-  if (d.score || d.story) drawEmblem(ctx, d.role, 108, 100, 68, accent);
   textAt(
     d.score
       ? t("本局战绩", "SCORE")
       : d.story
         ? t("车厢逸闻", "FIELD NOTES")
         : t("私人档案", "PRIVATE FILE"),
-    d.score || d.story ? 160 : 76,
+    76,
     112,
     32,
     "Arial",
@@ -311,43 +297,33 @@ function drawTicket(c, d, tall) {
   );
   rect(76, 151, 928, 3);
   if (d.score) {
-    // The dial doubles as a progress scale. Keep the exported artwork static.
-    ctx.save();
-    ctx.translate(540, tall ? 755 : 550);
-    ctx.strokeStyle = accent;
-    for (let k = 0; k < 3; k++) {
-      ctx.globalAlpha = [0.55, 0.22, 0.38][k];
-      ctx.lineWidth = k === 1 ? 5 : 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 374 - k * 10, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    for (let k = 0; k < 120; k++) {
-      const major = k % 10 === 0;
-      ctx.globalAlpha = k < Math.round(d.progress * 1.2) ? 1 : 0.19;
-      rect(major ? -3 : -2, -341, major ? 6 : 4, major ? 39 : 20, accent);
-      ctx.rotate(Math.PI / 60);
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
+    // Same skeleton as the other two cards: the emblem leads, the result is
+    // the caption under it.
+    drawEmblem(ctx, d.role, 540, tall ? 560 : 388, tall ? 540 : 360, accent);
     textAt(
       d.win
         ? d.left === 1
-          ? t("完美破案", "CASE SOLVED")
+          ? t("破案", "CASE SOLVED")
           : t("大胆猜中", "BOLD GUESS")
         : t("本局排名", "FINAL RANK"),
       540,
-      tall ? 595 : 390,
+      tall ? 930 : 640,
       40,
       "Arial",
       accent,
     );
-    textAt("#" + d.rank, 540, tall ? 865 : 660, 305);
+    textAt("#" + d.rank, 540, tall ? 1150 : 820, tall ? 230 : 190);
+    // Deduction progress as one plain bar.
+    const barY = tall ? 1230 : 872;
+    ctx.globalAlpha = 0.25;
+    rect(290, barY, 500, 8, accent);
+    ctx.globalAlpha = 1;
+    rect(290, barY, 5 * d.progress, 8, accent);
     textAt(
       t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
       540,
-      tall ? 965 : 760,
-      42,
+      barY + 62,
+      34,
       "Arial",
       accent,
     );
@@ -356,14 +332,14 @@ function drawTicket(c, d, tall) {
         "     /     " +
         d.duration,
       540,
-      tall ? 1310 : 999,
-      46,
+      tall ? 1440 : 1014,
+      44,
     );
     textAt(
       d.highlight
         ? t(...d.highlight)
         : d.left === 1
-          ? t("锁定唯一答案", "One solution left")
+          ? t("锁定唯一答案", "Solved with one answer left")
           : t(
               "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
               "From " +
@@ -372,8 +348,8 @@ function drawTicket(c, d, tall) {
                 d.left,
             ),
       540,
-      tall ? 1440 : 1074,
-      39,
+      tall ? 1540 : 1084,
+      37,
       "Arial",
       accent,
     );
@@ -425,7 +401,7 @@ function drawTicket(c, d, tall) {
   rect(76, h - 222, 928, 2);
   drawMark(ctx, 76, h - 190, 92, ink, paper);
   textAt(
-    t("暗码   /   第六个名字", "ANMA   /   THE SIXTH NAME"),
+    t("暗码   /   扫码入局", "ANMA   /   SCAN TO PLAY"),
     190,
     h - 134,
     34,
@@ -436,8 +412,8 @@ function drawTicket(c, d, tall) {
   );
   textAt(
     t(
-      "五名特工，六个身份。扫码上车。",
-      "Five agents. Six roles. Scan to board.",
+      "五名特工，六个身份。别信任何人。",
+      "Five agents. Six roles. Trust no one.",
     ),
     190,
     h - 82,
@@ -449,7 +425,12 @@ function drawTicket(c, d, tall) {
   );
   if (window.drawQR) {
     const qr = document.createElement("canvas");
-    drawQR(qr, publicURL, { width: 154, margin: 4 });
+    // Palette colours keep the code part of the card and still scan at 15:1.
+    drawQR(qr, publicURL, {
+      width: 154,
+      margin: 4,
+      color: { dark: palette.deep, light: palette.cream },
+    });
     ctx.drawImage(qr, 850, h - 202);
   }
   if (d.sample)
@@ -506,3 +487,6 @@ async function copyGame(btn) {
     $("printStatus").textContent = publicURL;
   }
 }
+
+// Deal the home screen once the emblems and the mark are defined.
+if ($("homeSix")) flipHome($("homeSix"));

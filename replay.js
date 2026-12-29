@@ -106,7 +106,7 @@ const replayLabels = {
   截获: "Intercept",
   面具: "Mask",
   密谈: "Whisper",
-  破案失败: "Miss",
+  破案失败: "Wrong guess",
 };
 let caseReview;
 function replay() {
@@ -219,7 +219,7 @@ function buildReplay(trace, log, base, seat) {
     .join("");
   const activity = [
     [t("查验命中", "Checks matched"), stats.hits + " / " + stats.checks],
-    [t("选择合作", "Chose to share"), stats.shares + " / " + stats.talks],
+    [t("选择合作", "Cooperated"), stats.shares + " / " + stats.talks],
     [t("双方合作", "Mutual exchanges"), stats.mutual],
     [t("截获身份", "Roles intercepted"), stats.leaks],
     [t("密谈新线索", "New whisper clues"), stats.fresh],
@@ -359,7 +359,7 @@ function selectReplayEvent(index, focus = false) {
       "<br>" +
       pairText(
         "旧线索可能失效，候选范围扩大。",
-        "Earlier clues may be stale. More orders are possible.",
+        "Earlier clues may be stale. More possibilities are open.",
       );
   $("caseDetail").innerHTML =
     '<div class="caseChange"><strong>' +
@@ -367,7 +367,7 @@ function selectReplayEvent(index, focus = false) {
     " → " +
     e.to +
     " " +
-    pairText("种", "orders") +
+    pairText("种", "possibilities") +
     '</strong></div><div class="caseClue">' +
     text +
     "</div>";

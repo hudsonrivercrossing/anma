@@ -35,10 +35,11 @@ await p.setContent(`<style>
  h1{font-size:76px;margin:0;letter-spacing:.04em;line-height:1}
  h1 small{font-size:30px;letter-spacing:.2em;color:var(--accent);margin-left:22px;font-weight:400}
  p{font:500 32px system-ui,"PingFang SC",sans-serif;margin:16px 0 0;color:var(--soft)}
+ p.en{font-size:24px;margin-top:6px;opacity:.8}
  .foot svg{width:84px;height:84px;overflow:visible}
 </style><style>${read("brand/tokens.css")}</style><style>${read("finish.css").match(/\.animal\[data-role="A"\][\s\S]*?\.animal\[data-role="F"\] \{[^}]*\}/)[0]}</style>
 <div class="six" id="six"></div>
-<div class="foot"><div><h1>暗码<small>ANMA</small></h1><p>五名特工，六个身份。 Five agents. Six roles.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
+<div class="foot"><div><h1>暗码<small>ANMA</small></h1><p>五名特工，六个身份。别信任何人。</p><p class="en">Five agents. Six roles. Trust no one.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
 <script>${read("emblems.js")};six.innerHTML=[..."ABCDEF"].map(x=>animal(x,true)).join("")</script>`);
 await p.screenshot({ path: root + "/express.png" });
 await b.close();

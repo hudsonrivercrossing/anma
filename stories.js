@@ -13,12 +13,12 @@ const scenesByEvent = [
       "Thin Walls",
       "Next door, both sides were bluffing.",
       "Neither gave a thing away.",
-      "So why did I hear the secret?",
+      "I heard the secret anyway.",
     ],
   ],
   [
     /你背叛，对方背叛/,
-    ["保密协议", "我们约好互相保密。", "后来才明白，", "秘密只对彼此保密。"],
+    ["保密协议", "我们约好保守秘密。", "我们做到了，", "只瞒住了彼此。"],
     [
       "Strictly Private",
       "We agreed to keep a secret.",
@@ -68,15 +68,10 @@ const scenesByEvent = [
   ],
   [
     /　保留 /,
-    [
-      "原地失踪",
-      "我拿起面具，又放了回去。",
-      "身份没换。",
-      "怀疑我的理由倒是多了。",
-    ],
+    ["原地失踪", "面具还在桌上。", "身份没换。", "怀疑我的理由倒是多了。"],
     [
       "Still Here",
-      "I put the mask back down.",
+      "The Mask is still on the table.",
       "My role stayed the same.",
       "The looks I got didn’t.",
     ],
@@ -121,7 +116,7 @@ const scenesByEvent = [
     ],
     [
       "Reflections",
-      "A mask appeared in the carriage.",
+      "A Mask appeared in the carriage.",
       "I looked at the window’s reflection",
       "and traded my pen for a pencil.",
     ],
@@ -163,7 +158,7 @@ const scenesByEvent = [
       "Hush",
       "They whispered across the aisle.",
       "I turned a page in my notebook.",
-      "It sounded like thunder.",
+      "It seemed a little loud.",
     ],
   ],
   [
@@ -221,9 +216,9 @@ const scenesByEvent = [
     ["夜车", "列车驶进夜色。", "车票上写着目的地，", "偏偏没写，谁值得相信。"],
     [
       "Night Service",
-      "My ticket told me where to go.",
-      "It left out the important part.",
-      "Who could I trust?",
+      "The train pulled into the night.",
+      "My ticket named the destination.",
+      "It did not say who to trust.",
     ],
   ],
 ];
@@ -231,22 +226,24 @@ const scenesByEvent = [
 // markers never reach the card. Only the scene they select does.
 function personalLog(log, seat, extra = {}) {
   const own = "　P" + (seat + 1) + " 破案失败";
-  const leaks = {};
+  // The journal is newest first, and a leak is written straight after the
+  // whisper that caused it. Two leaks only belong to one whisper when no
+  // other whisper is announced between them.
+  let streak = 0;
   const lines = log
     .slice()
     .reverse()
-    .map((entry) =>
-      entry.includes(own)
-        ? entry.replace(
-            own,
-            "　你破案失败" + (extra.offByOne ? "（只错一处）" : ""),
-          )
-        : entry.includes("截获　") &&
-            (leaks[entry.split("　")[0]] =
-              (leaks[entry.split("　")[0]] || 0) + 1) > 1
-          ? entry + "（又一条）"
-          : entry,
-    )
+    .map((entry) => {
+      if (/ 与 P\d 密谈/.test(entry)) streak = 0;
+      if (entry.includes(own))
+        return entry.replace(
+          own,
+          "　你破案失败" + (extra.offByOne ? "（只错一处）" : ""),
+        );
+      if (entry.includes("截获　"))
+        return ++streak > 1 ? entry + "（又一条）" : entry;
+      return entry;
+    })
     .reverse();
   if (extra.oneLeft) lines.unshift("终　只差提交");
   return lines;

@@ -1,6 +1,6 @@
 const translations = {
   退出房间: "Leave room",
-  翻开身份牌: "Flip role card",
+  换一个无人认领的身份: "Show another unclaimed role",
   我的身份: "My role",
   "行动 60 秒 · 密谈 30 秒": "Actions 60s · Whispers 30s",
   "不限时，断线后等待重连。": "No timer. Wait for reconnects.",
@@ -13,8 +13,8 @@ const translations = {
   "猜错了。下轮不能破案。": "Wrong guess. No solving next round.",
   "找谁密谈？": "Whisper with whom?",
   "点格子看证据。": "Tap a cell for clues.",
-  "盲换会换成无人认领的那个身份。面具不能留。":
-    "Swap for the unclaimed role now or pass. No saving it.",
+  "盲换会换成无人认领的那个身份，换前看不到。面具只能现在用。":
+    "A blind swap trades your role for the unclaimed one, unseen. The Mask can’t be saved for later.",
   "只公开抽牌，不公开选择。": "Only the draw is public.",
   "都合作，你最多收 2 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。":
     "Both cooperate? Get up to two clues. A lone betrayer gets up to two. Both betray? Both roles leak.",
@@ -27,9 +27,9 @@ const translations = {
   自动托管已关: "Auto-play off",
   等待重连: "Waiting for reconnection",
   "行动限时 60 秒，密谈限时 30 秒。超时或掉线满 30 秒，电脑代打。":
-    "A bot steps in after 60s per action, 30s per whisper or 30s offline.",
+    "A bot steps in after 60s per action, 30s per whisper or 30s offline. ",
   "不限时。掉线后全桌会等你回来。":
-    "No timers. If you disconnect, the table waits for you.",
+    "No timers. If you disconnect, the table waits for you. ",
   "主动离开立即托管。房主离线 60 秒后移交。":
     "Leaving hands your seat to a bot. Hosting transfers after 60s offline.",
 
@@ -58,7 +58,7 @@ const translations = {
   "已锁定 · 等待 ": "Locked · Waiting for ",
   背叛将: "Betrayal",
   "房间内至少两位真人完成一局后开始计分。":
-    "Finish a match with at least two humans to start scoring.",
+    "Finish a game with at least two humans to start scoring.",
 
   请交给: "Pass to",
   其他玩家请移开视线: "Other players, look away",
@@ -81,7 +81,7 @@ const translations = {
   继续吗: "Continue",
   本人: "You",
   冷却: "Locked",
-  已谈: "Spoke",
+  已谈: "Whispered",
   面具: "Mask",
   可邀: "Invite",
   候选身份: "Possible roles",
@@ -115,9 +115,9 @@ const translations = {
   无人认领的身份: "Unclaimed role",
   无人认领: "Unclaimed",
   剩: "",
-  种排列: "possibilities",
+  种可能: "possibilities",
   只显示直接证据: "Direct evidence only",
-  确认: "Known",
+  确认: "Confirmed",
   排除: "Ruled out",
   未知: "Open",
   席位: "Seat",
@@ -137,13 +137,10 @@ const translations = {
   抽牌查验: "Check",
   破案: "Solve",
   你可以保留: "Keep",
-  或与桌上唯一暗牌盲换: "or swap blindly for the unclaimed role",
   两种选择都会结束行动: "Either ends your turn",
   其他人只知道你抽到了面具: "only the draw is public",
   不换身份: "Keep my role",
-  "现在换身份吗？": "Switch roles now?",
-  "盲换会把你的身份与桌上的暗牌交换。面具仅限本次使用，选完即结束行动。":
-    "Swap your role for the unclaimed role without seeing it first. You can’t save the Mask for later. Either choice ends your turn.",
+  "现在换身份吗？": "Swap roles now?",
   盲换身份: "Blind swap",
   查验谁持有这张牌: "Who holds this card",
   你的身份为: "Your role is",
@@ -162,7 +159,6 @@ const translations = {
   单方背叛者最多收: "A lone betrayer gets up to",
   可能收到已知情报: "Known clues may repeat",
   双背叛将: "If both betray, ",
-  互曝身份: "both identities are revealed",
   各自向随机旁观者泄密: "each role leaks independently to a bystander",
   确认并继续: "Continue",
   与证据冲突: "Conflicts with evidence",
@@ -213,7 +209,7 @@ const translations = {
   房主离线: "Host offline",
   秒后移交: "s until transfer",
   原浏览器可重连: "Reconnect in the same browser",
-  本局记录: "Match log",
+  本局记录: "Game log",
   扫码加入: "Scan to join",
   放大二维码: "Enlarge QR code",
   席位已满: "Room full",
@@ -226,7 +222,6 @@ const translations = {
   开始游戏: "Start game",
   等待房主开始: "Waiting for the host",
   破案成功: "solved the case",
-  隐藏牌: "Hidden",
   再来一局: "Play again",
   等待房主开局: "Waiting for the host",
   轮到你了: "Your turn",
@@ -272,7 +267,7 @@ const translations = {
   返回结果: "Back to results",
   首页: "Home",
   房间内至少两位真人完成一局后开始计分:
-    "Scoring starts after a match with at least two humans",
+    "Scoring starts after a game with at least two humans",
   仅真人: "Humans only",
   胜场只计算击败全场的破案者: "only outright victories count",
   分: "pts",
@@ -299,13 +294,14 @@ const translations = {
   截获: "Intercepted",
   你的身份已泄露: "Your role leaked",
   新: "New",
-  已知: "Known",
+  已知: "Seen before",
   对方: "They chose",
   收到: "Received",
   对方没有可分享的记录: "No clues to share",
   无: "None",
   送出: "Sent",
   破案失败: "guessed wrong",
+  "6 位房间号": "6-character code",
   赌神: "High Roller",
   还剩: "With",
   种可能: "possibilities left",
@@ -313,43 +309,42 @@ const translations = {
   神探: "Ace Detective",
   你锁定了唯一答案: "You found the unique solution",
   抢先破案: "and solved first",
-  一步之遥: "So Close",
+  一步之遥: "One Stop Short",
   你已经锁定答案: "You knew the answer",
   只差提交: "just one turn short",
-  老狐狸: "The Fox",
+  老狐狸: "Silver Tongue",
   你成功背叛了: "You pulled off ",
   次: " times",
   被单方面背叛了: "They betrayed you ",
   信任派: "The Believer",
   你伸出橄榄枝: "You offered trust",
   却被背叛了: "but were betrayed ",
-  天选之人: "Lucky Break",
+  天选之人: "The Chosen One",
   别人互相背叛: "Others double-crossed each other",
   你截获了: "you intercepted ",
   条身份情报: " role clues",
   外交家: "Diplomat",
   你谈成了: "You secured ",
-  次双向合作: " mutual exchanges",
+  次双向合作: " times both cooperated",
   全场最多: "most at the table",
   双面间谍: "Double Agent",
   你合作了: "You cooperated ",
   也背叛了: "and betrayed ",
   神枪手: "Sharpshooter",
   命中: "hits",
-  屡败屡战: "Undeterred",
+  屡败屡战: "Repeat Offender",
   两次以上的冒险: "You took risks",
   留下了: "with ",
   个错误答案: " wrong guesses",
-  绝不信任: "Trust No One",
+  绝不信任: "No Deals",
   次密谈: " whispers",
   你每次都选择了背叛: "you always betrayed",
-  老好人: "Good Neighbor",
+  老好人: "Soft Touch",
   你始终选择合作: "you always cooperated",
   千面人: "Shapeshifter",
   你选择了盲换: "You swapped blindly",
-  把旧身份放回暗牌区: "leaving your old role behind",
   旧身份从此无人认领: "leaving your old role unclaimed",
-  虚晃一枪: "The Bluff",
+  虚晃一枪: "The Feint",
   你拿到了面具: "You drew the Mask",
   最后保留了身份: "but kept your role",
   独行侠: "Lone Wolf",
@@ -380,7 +375,6 @@ const translations = {
   等待所有玩家上线: "Waiting for everyone to connect",
   操作无效: "Invalid action",
   五名特工: "Five agents",
-  一份错乱的名单: "One scrambled manifest",
   你能先认出所有人吗: "Can you identify everyone first",
   重连上次房间: "Reconnect to room",
   继续上局: "Resume game",
@@ -448,7 +442,7 @@ function english(s) {
     )
     .replace(/从 (\d+) 种可能中猜中/g, "Correct guess from $1 possibilities")
     .replace(
-      /剩 (\d+) 种排列/g,
+      /(?<!还)剩 (\d+) 种可能/g,
       (_, n) => n + (n === "1" ? " possibility" : " possibilities"),
     )
     .replace(
@@ -532,7 +526,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 午夜列车";
+  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 第六个名字";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")
@@ -612,6 +606,14 @@ function intel(text, lines = false) {
   // Nicknames are unique in a room, so the seat number adds nothing here.
   const label = (j) => tag(j);
   return escapeText(text)
+    .replace(
+      /P([1-5]) 与 P([1-5]) 密谈/g,
+      (_, a, b) =>
+        label(a - 1) +
+        pairText(" 与 ", " whispered with ") +
+        label(b - 1) +
+        pairText(" 密谈", ""),
+    )
     .replace(/【(新|已知)】/g, '<i class="clueTag">$1</i>')
     .replaceAll("、", lines ? "<br>" : "、")
     .replace(/P([1-5])(?: (是|≠) ([A-F]))?/g, (_, n, op, x) => {

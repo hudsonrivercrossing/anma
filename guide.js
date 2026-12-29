@@ -40,7 +40,7 @@ function fieldGuide(t) {
       t("密谈次数与线索", "Whisper limits"),
       t(
         "每轮最多参与一次。受邀必须回应，不占主动行动。合作会送出已有证据，不送自己的身份。线索不足不补，重复会标记。",
-        "One whisper per round. You must answer invitations, but keep your turn. Sharing sends recorded clues, never your own role. No filler. Repeats are marked.",
+        "One whisper per round. You must answer invitations, but keep your turn. Cooperating sends recorded clues, never your own role. No filler. Repeats are marked.",
       ),
     ],
     [
@@ -314,7 +314,9 @@ function drawLesson() {
     );
     visual = s.revealed
       ? matrix() + gauge(120, 120, 1)
-      : '<div class="express" aria-hidden="true"><i></i><b></b></div><div class="manifest" aria-hidden="true">' +
+      : '<div class="sixRow" aria-hidden="true">' +
+        [..."ABCDEF"].map((x) => animal(x)).join("") +
+        '</div><div class="manifest" aria-hidden="true">' +
         [..."12345?"]
           .map((x, j) => '<i style="--n:' + j + '">' + x + "</i>")
           .join("") +
@@ -367,8 +369,9 @@ function drawLesson() {
             ? "命中。排除 96 种可能。"
             : "未命中，也排除了 24 种可能。") + "只有你看得见。",
           (s.checked === 4
-            ? "A hit eliminates 96 orders."
-            : "Even a miss eliminates 24 orders.") + " Only you see this.",
+            ? "A hit eliminates 96 possibilities."
+            : "Even a miss eliminates 24 possibilities.") +
+            " Only you see this.",
         ),
       );
     }
@@ -401,7 +404,7 @@ function drawLesson() {
         " · " +
         (s.share ? share : betray) +
         '</b><b class="' +
-        (s.partner ? "shared" : "betrayed") +
+        (s.partner ? "cooperated" : "betrayed") +
         '">' +
         persons[1] +
         " · " +
@@ -409,7 +412,7 @@ function drawLesson() {
         "</b></div>";
       if (!s.share && !s.partner)
         note = answer(
-          t("身份泄露", "Identities leaked"),
+          t("身份泄露", "Roles leaked"),
           t(
             "你和麦克斯的身份各自随机泄露给其余三人之一。可能是同一人。",
             "Each role leaks independently to one of the other three. Someone could learn both.",
@@ -467,7 +470,7 @@ function drawLesson() {
       visual += action(
         t(
           "如果麦克斯" + (s.partner ? "背叛" : "合作") + "呢？",
-          "What if Max " + (s.partner ? "betrayed" : "shared") + "?",
+          "What if Max " + (s.partner ? "betrayed" : "cooperated") + "?",
         ),
         "partner=!lesson.partner",
         "repeat",
@@ -498,8 +501,8 @@ function drawLesson() {
           action(t("盲换身份", "Blind swap"), "swap=true"),
       );
       note = t(
-        "盲换会换成无人认领的那个身份。面具不能留到以后。",
-        "Swap with the face-down card without seeing it. You can’t save the Mask.",
+        "盲换会换成无人认领的那个身份，换前看不到。面具只能现在用。",
+        "A blind swap trades your role for the unclaimed one, unseen. The Mask can’t be saved for later.",
       );
     } else {
       done = true;
@@ -606,7 +609,7 @@ function drawLesson() {
       visual += row(
         (safe ? "" : action(t("重选", "Change"), 'pick=""')) +
           action(
-            t("提交答案", "Submit guess"),
+            t("提交答案", "Submit answer"),
             'result=lesson.pick==="D"?"win":"miss"',
             "gold",
           ),
@@ -616,7 +619,7 @@ function drawLesson() {
   if (k === 5) {
     lead = t(
       "知道真相的人，未必愿意告诉你。",
-      "Knowing the truth doesn’t mean they’ll share it.",
+      "The people who know the truth may not care to tell you.",
     );
     visual = deck(code + "DEAB", 0);
     note = t(

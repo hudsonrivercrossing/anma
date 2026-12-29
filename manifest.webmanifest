@@ -1,7 +1,7 @@
 {
   "name": "暗码 · ANMA",
   "short_name": "暗码",
-  "description": "五名特工，六个身份。Five agents. Six roles.",
+  "description": "五名特工，六个身份。别信任何人。Five agents. Six roles. Trust no one.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

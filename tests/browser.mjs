@@ -60,11 +60,11 @@ async function play(n, d) {
   await guideClick("Next");
   if (n === 5) {
     await guideClick("A · Albatross");
-    await guideClick("Submit guess");
+    await guideClick("Submit answer");
     await host.getByText("Seat 1 guessed wrong.").waitFor();
     await guideClick("Next turn · Wait");
   } else await guideClick("Check Max first");
-  await guideClick("Submit guess");
+  await guideClick("Submit answer");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
   assert.equal(await host.locator(".reference").count(), 8);
@@ -116,7 +116,7 @@ async function play(n, d) {
   await learner.locator(".lesson1").waitFor();
   await host
     .locator("#board .dock")
-    .getByText("开始游戏", { exact: true })
+    .getByText(/^开始游戏/)
     .click();
   await Promise.all(tabs.map((p) => p.waitForSelector("#matrix")));
   await learner.locator("#pop").waitFor({ state: "hidden" });
@@ -318,6 +318,12 @@ async function play(n, d) {
           .getByRole("button", { name: /^(背叛|Betray)$/, exact: true })
           .click();
       }
+    } else if (!tabs[g.i]) {
+      // Bots hold for a beat after a human acts. Wait for the room to move on.
+      await host.waitForFunction(
+        (step) => live.game.step !== step || live.game.w >= 0,
+        g.step,
+      );
     } else {
       const p = tabs[g.i];
       const st = await p.evaluate(() => [

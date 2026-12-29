@@ -48,6 +48,25 @@ function finish() {
   if (w < 0) advance();
   loop();
 }
+// In practice the others answer instantly. Hold the board on the player's own
+// result for a beat first, so two sets of changes never arrive as one.
+let turnPause = null;
+function finishPaced() {
+  const wait =
+    typeof window.matchMedia !== "function" ? 0 : matchMediaSafe() ? 500 : 1150;
+  if (!wait || w >= 0 || live) return finish();
+  screen(
+    "<div class=pending>" +
+      pairText("其他人行动中", "The others are moving") +
+      "</div>",
+    "wait",
+  );
+  clearTimeout(turnPause);
+  turnPause = setTimeout(() => {
+    turnPause = null;
+    finish();
+  }, wait);
+}
 function cards(a, end = false) {
   return (
     "<div class=cards>" +
@@ -212,8 +231,37 @@ function enter() {
   $("badge").textContent = "暗码";
   scrollTo(0, 0);
 }
+// A save from before the six-role cap, or a damaged one, cannot be resumed.
+function staleSave(o) {
+  return (
+    !o ||
+    o.d == 2 ||
+    !Array.isArray(o.P) ||
+    o.P.length !== 5 ||
+    /[^A-F?]/.test(o.T || "") ||
+    o.P.some((p) => !Array.isArray(p.k) || p.k.some((k) => /[^A-F]/.test(k)))
+  );
+}
 function restore() {
-  let o = JSON.parse(read("state"));
+  let o = null;
+  try {
+    o = JSON.parse(read("state"));
+  } catch {}
+  if (staleSave(o)) {
+    removeSave();
+    $("resume").hidden = true;
+    return popup(
+      en ? "This save can’t be resumed" : "这个存档无法继续",
+      "<p>" +
+        pairText(
+          "它来自旧版本的规则。已为你清除，可以直接开一局新的。",
+          "It comes from an older version of the rules. It has been cleared, and you can start a new game.",
+        ) +
+        "</p>" +
+        B(pairText("开始新的一局", "Start a new game"), "launch(true)", "gold"),
+      "confirm",
+    );
+  }
   localRoom = o.localRoom || { match: 0 };
   startedAt = o.startedAt || Date.now();
   mode(o.d);
@@ -257,6 +305,7 @@ function launch(sure = false) {
   start();
 }
 function goHome() {
+  clearTimeout(turnPause);
   clearVerdict();
   closePop();
   dockSize?.disconnect();
@@ -268,10 +317,19 @@ function goHome() {
   $("historyBtn").textContent = "玩法";
   $("badge").textContent = "暗码";
   $("resume").hidden = !read("state");
+  try {
+    const saved = JSON.parse(read("state") || "null");
+    if (saved?.r)
+      $("resume").innerHTML = pairText(
+        "继续练习 · 第 " + saved.r + " 轮",
+        "Resume practice · Round " + saved.r,
+      );
+  } catch {}
   w = -1;
   scrollTo(0, 0);
 }
 function start() {
+  clearTimeout(turnPause);
   clearVerdict();
   startedAt = Date.now();
   previousHands.clear();
@@ -307,7 +365,7 @@ function playerPanel(a) {
   let facts = p.f.filter((f) => f[0] === a);
   let options = letters.filter((x) => p.k.some((s) => s[a] === x));
   let details = [
-    aux ? "候选身份　" + options.join(" · ") : "手动推理中",
+    aux ? "候选身份　" + options.map((x) => animal(x)).join("") : "手动推理中",
     mask?.a === a ? "R" + mask.r + " 获得面具，选择保密" : "",
     P[a].lock === r ? "本轮不能破案" : "",
     P[a].used === r ? "本轮已参加密谈" : "",
@@ -330,7 +388,11 @@ function playerPanel(a) {
       details.map((t) => "<p>" + t + "</p>").join("") +
       "</div>" +
       (canInvite
-        ? B("邀请 " + tag(a) + " 密谈", "inviteFromPanel(" + a + ")", "gold")
+        ? B(
+            pairText("邀请 ", "Whisper with ") + tag(a) + pairText(" 密谈", ""),
+            "inviteFromPanel(" + a + ")",
+            "gold",
+          )
         : ""),
     "seat",
   );
@@ -493,9 +555,7 @@ function drawGrid() {
       .join("") +
     "</table>" +
     (hidden && aux
-      ? '<div class="reserve">无人认领的身份　<b>' +
-        letters.filter((x) => p.k.some((s) => !s.includes(x))).join(" · ") +
-        "</b></div>"
+      ? unclaimedLine(letters.filter((x) => p.k.some((s) => !s.includes(x))))
       : "") +
     (p.history?.length
       ? '<div class="reserve">◷ ' +
@@ -505,6 +565,25 @@ function drawGrid() {
         ) +
         "</div>"
       : "");
+}
+// The list is candidates until one remains. Say so.
+function unclaimedLine(open) {
+  return (
+    '<div class="reserve">' +
+    (open.length === 1
+      ? pairText("无人认领的是 ", "Unclaimed: ") +
+        "<b>" +
+        animal(open[0]) +
+        roleCode(open[0]) +
+        "</b>"
+      : (open.length === 2
+          ? pairText("无人认领 · 二选一", "Unclaimed · one of two")
+          : pairText("可能无人认领", "Possibly unclaimed")) +
+        "　<b>" +
+        open.map((x) => animal(x)).join("") +
+        "</b>") +
+    "</div>"
+  );
 }
 function menu() {
   if (live) return renderOnline();
@@ -590,7 +669,7 @@ function checkTargets(x, action) {
       x +
       "</b> " +
       roleCode(x) +
-      " 查验谁？" +
+      pairText(" 查验谁？", " · Who do you check?") +
       row(
         options(v, x)
           .map((a) => B(tag(a), action(a)))
@@ -604,7 +683,7 @@ function maskCard() {
 function maskPrompt(keep, swap) {
   return (
     maskCard() +
-    "<b>面具 · 现在换身份吗？</b><p>盲换会换成无人认领的那个身份。面具不能留。</p><small>只公开抽牌，不公开选择。</small>" +
+    "<b>面具 · 现在换身份吗？</b><p>盲换会换成无人认领的那个身份，换前看不到。面具只能现在用。</p><small>只公开抽牌，不公开选择。</small>" +
     row(B("不换身份", keep) + B("盲换身份", swap))
   );
 }
@@ -620,7 +699,7 @@ function investigate() {
 }
 function resolveMask(take) {
   change(take);
-  if (H === 1) return finish();
+  if (H === 1) return finishPaced();
   screen(
     "你的身份为 " +
       T[i] +
@@ -630,7 +709,7 @@ function resolveMask(take) {
 }
 function inspect(a, x) {
   check(a, x);
-  if (H === 1) return finish();
+  if (H === 1) return finishPaced();
   screen(
     '<span class="result">' +
       intel(P[i].log[0]) +
@@ -699,7 +778,7 @@ function ask(j, x) {
   );
 }
 function receipt(cb = finish) {
-  if (H === 1) return cb();
+  if (H === 1) return cb === finish ? finishPaced() : cb();
   screen(
     "<div class=result>" +
       intel(P[v].log[0], true) +
@@ -711,7 +790,17 @@ function receipt(cb = finish) {
 let picks, slot, fixed;
 function guessing() {
   let k = P[i].k;
-  fixed = seats.map((a) => (k.every((t) => t[a] == k[0][a]) ? k[0][a] : ""));
+  // With auto-deduce off, only the player's own role and directly confirmed
+  // roles are filled in. Working out the rest is the point of that setting.
+  fixed = seats.map((a) =>
+    aux
+      ? k.every((t) => t[a] == k[0][a])
+        ? k[0][a]
+        : ""
+      : a === v
+        ? T[v]
+        : P[i].f.find((f) => f[0] === a && f[2])?.[1] || "",
+  );
   picks = fixed.slice();
   slot = picks.indexOf("");
   renderGuess();
@@ -782,7 +871,6 @@ theme(
     new URLSearchParams(location.search).get("theme") || read("theme"),
   ),
 );
-$("sixRow").innerHTML = [..."ABCDEF"].map((x) => animal(x)).join("");
 $("resume").hidden = !read("state");
 try {
   if (!sessionStorage.getItem("anma-fan") && !location.search) {

@@ -63,11 +63,23 @@ function settle() {
   for (const z of [i, j]) report[z] = { id: step, log: P[z].log[0] };
   choices = null;
 }
+// After a human acts, the turn passes on. If a bot is next, the game holds in
+// a "bots" stage: the room shows the human's own result first and calls
+// resume() after a short pause.
 function next() {
   if (i < humans) measure(P[i]).turns++;
-
+  if (w >= 0) {
+    stage = { kind: "end" };
+    return;
+  }
+  advance();
+  stage = i < humans ? { kind: "turn" } : { kind: "bots" };
+}
+// Bots play on until a human has to act.
+function resume() {
+  requireOK(stage.kind === "bots" && w < 0);
+  step++;
   while (w < 0) {
-    advance();
     stage = { kind: "turn" };
     if (i < humans) return;
     const j = bot();
@@ -76,6 +88,8 @@ function next() {
       if (j < humans) return;
       settle();
     }
+    if (w >= 0) break;
+    advance();
   }
   stage = { kind: "end" };
 }
@@ -183,4 +197,4 @@ function view(z) {
     publicSeats: P.map(({ lock, used }) => ({ lock, used })),
   };
 }
-return { begin, act, snapshot, load, view, auto, finalize };
+return { begin, act, snapshot, load, view, auto, finalize, resume };

@@ -32,7 +32,7 @@ function handStatus() {
     '<div id="remaining" class="' +
     (aux && count <= 12 ? "closeCase" : "") +
     '">' +
-    (aux ? "剩 " + count + " 种排列" : "只显示直接证据") +
+    (aux ? "剩 " + count + " 种可能" : "只显示直接证据") +
     (aux ? gauge(count, all.length / letters.length, 1) : "") +
     "</div>";
 }
@@ -122,7 +122,12 @@ function showDispatch(p) {
           )
       : [];
     panel.innerHTML =
-      leaks.length > 1 ? leaks.map((x) => intel(x)).join("<br>") : intel(entry);
+      (leaks.length
+        ? "<small class=cause>" + leakCause(p, entry) + "</small>"
+        : "") +
+      (leaks.length > 1
+        ? leaks.map((x) => intel(x)).join("<br>")
+        : intel(entry));
     if (changed) panel.className = "arrived clueLine";
     return { signal, log };
   }
@@ -206,6 +211,26 @@ function showDispatch(p) {
   return { signal, log };
 }
 
+// A leak is written straight after the whisper that caused it, and that
+// whisper is public. Name the two who betrayed each other.
+function leakCause(p, line) {
+  const at = p.log.indexOf(line);
+  const source = p.log
+    .slice(at + 1)
+    .find(
+      (t) => / 与 P\d 密谈/.test(t) && t.split("　")[0] === line.split("　")[0],
+    );
+  const m = source?.match(/P([1-5]) 与 P([1-5]) 密谈/);
+  return m
+    ? tag(m[1] - 1) +
+        pairText(" 和 ", " and ") +
+        tag(m[2] - 1) +
+        pairText(
+          " 密谈破裂，互相背叛。身份泄露：",
+          " both betrayed. A role leaked:",
+        )
+    : "";
+}
 // Compare only snapshots already visible to this seat. Rebuilding the action
 // panel or reconnecting to the same step must not replay an old event.
 function revealChanges(p, prior, state, delta) {
@@ -216,6 +241,9 @@ function revealChanges(p, prior, state, delta) {
   if (!prior || prior.logSize == null) return;
 
   const hand = $("remaining").querySelector(".gauge i");
+  // After a whisper the order is: choices turn over, the clue appears, the
+  // cells update, then progress moves. Other events have no flip to wait for.
+  const afterWhisper = delta.some((line) => /　你(合作|背叛)，对方/.test(line));
   if (hand && prior.count !== state.count && !matchMediaSafe()) {
     const from =
       100 * (1 - Math.log(prior.count) / Math.log(all.length / letters.length));
@@ -224,7 +252,12 @@ function revealChanges(p, prior, state, delta) {
         { width: from + "%" },
         { width: hand.parentElement.style.getPropertyValue("--fill") },
       ],
-      { duration: 320, delay: 420, fill: "backwards", easing: "ease-out" },
+      {
+        duration: 320,
+        delay: afterWhisper ? 700 : 420,
+        fill: "backwards",
+        easing: "ease-out",
+      },
     );
   }
   cells.forEach((cell, index) => {
@@ -244,6 +277,19 @@ function revealChanges(p, prior, state, delta) {
   const justMasked = mask && !prior.masked;
   if (justMasked)
     messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
+  // Say how much of the player's own notebook the Mask just put in doubt.
+  const doubted = justMasked
+    ? (p.history || []).filter((f) => f[0] === mask.a).length
+    : 0;
+  if (doubted)
+    messages.push(
+      pairText(
+        doubted + " 条旧线索需要重新确认",
+        doubted +
+          (doubted === 1 ? " earlier clue needs" : " earlier clues need") +
+          " rechecking",
+      ),
+    );
   for (const line of delta) {
     const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
     if (m) {
@@ -254,12 +300,16 @@ function revealChanges(p, prior, state, delta) {
         delta.findIndex((a) => a.includes("抽到面具牌")) < delta.indexOf(line)
       )
         continue;
+      if (kind === "截获") {
+        const why = leakCause(p, line);
+        if (why && !messages.includes(why)) messages.push(why);
+      }
       messages.push(
         (kind === "截获"
           ? pairText("截获", "Intercepted")
           : op === "是"
             ? pairText("确认", "Confirmed")
-            : pairText("排除", "Excluded")) +
+            : pairText("排除", "Ruled out")) +
           " · " +
           clue(n - 1, op, x),
       );
@@ -294,7 +344,7 @@ function revealChanges(p, prior, state, delta) {
     .slice(0, 4)
     .map((m) => "<div>" + m + "</div>")
     .join("");
-  const duration = messages.length === 1 ? 2650 : 3800;
+  const duration = messages.length === 1 ? 2100 : 3000;
   bubble.style.setProperty("--hold", duration + "ms");
   // Sit above the action dock so the notebook and the progress change stay visible.
   // The dock can still grow by a hint line after this runs, so measure it late.

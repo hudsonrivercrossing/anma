@@ -1,51 +1,47 @@
-// The six role emblems on a 64 grid. Each is a solid shape with transparent
-// cut-outs and one stroked gap. Antlers are stroked limbs. The small cut drops
-// the gap so the silhouette stays clean at 20 pixels.
+// The six role emblems on a 64 grid (the Seal family). Each is a solid shape
+// with transparent cut-outs and at most one stroked gap. Antlers are stroked
+// limbs. The small cut drops cut-outs and gaps so the silhouette stays clean
+// at 20 pixels. Candidates are drawn in brand/options.js first.
 const emblems = {
   A: {
     solid:
-      "M32 5C33.5 8 35 12 35.5 18Q47 14.5 56 18.5L64 26 55 22.5Q46 20.5 36 25L35 38 38 48 32 45 26 48 29 38 28 25Q18 20.5 9 22.5L0 26 8 18.5Q17 14.5 28.5 18C29 12 30.5 8 32 5Z",
-    cut: "",
-    gap: "M47.5 12 46.5 25M16.5 12 17.5 25",
+      "M22.9 20.3 27.6 22.1 32.2 26.3 42.8 14.6 64.8 8.6 48.6 20.7 38.0 32.9 40.6 38.6 42.8 43.5 40.5 45.3 36.3 42.0 31.4 38.0 17.0 45.4 1.4 58.1 12.5 38.4 26.4 30.9 23.5 25.4Z",
+    gap: "M38.5 17.6 44.8 26.4M16.4 34.8 23.5 43.1",
     gw: 2.2,
   },
   B: {
     solid:
-      "M32 12C46 12 57 22 57 36 57 50 46 60 32 60 18 60 7 50 7 36 7 22 18 12 32 12ZM13 6.5a7.5 7.5 0 1 0 .01 0ZM51 6.5a7.5 7.5 0 1 0 .01 0Z",
-    cut: "M23.5 26.4a2.8 2.8 0 1 0 .01 0ZM40.5 26.4a2.8 2.8 0 1 0 .01 0ZM27.5 38H36.5L32 43.5Z",
-    gap: "M32 33.5a11 10 0 1 0 .01 0Z",
-    gw: 2.4,
+      "M32 14C46 14 57 22 57 35C57 49 46 59 32 59C18 59 7 49 7 35C7 22 18 14 32 14ZM13 9a6.5 6.5 0 1 1 -.01 0ZM51 9a6.5 6.5 0 1 1 -.01 0Z",
+    cut: "M24 43Q32 37.5 40 43Q40.5 52 32 53.5Q23.5 52 24 43ZM28 43.5 32 49 36 43.5Z",
+    gap: "",
   },
   C: {
     solid:
-      "M56 22.5 47 15C45 9 38 7 32 10 26 13 24 19 23 25 14 32 7 43 3 57 10 53 17 51 23 51L24 59H29L29.5 51H33.5L34.5 59H39.5L39 49C46 44 49 37 48 28Z",
-    cut: "M38 14.6a2.4 2.4 0 1 0 .01 0Z",
-    gap: "M50 31C38 30 25 39 9 54",
-    gw: 2.8,
+      "M58 24 46 15.5C43 9.5 36 7.5 30 10 24 12.5 22 19 21 25 12 32 6 43 3 57L22 51 24 60H33L32 50C42 45 47 38 47 31 52 29.5 56 27 58 24Z",
+    cut: "M33.5 15 41 17.5Q38 21 34.5 19.5Z",
+    gap: "M48 33C37 32 24 41 9 55",
+    gw: 2.6,
   },
   D: {
     solid:
-      "M32 61Q26 57 24.5 48C23 42 21 38 21 34L7 31Q11 24 22 27Q32 23 42 27Q53 24 57 31L43 34C43 38 41 42 39.5 48Q38 57 32 61Z",
-    cut: "M26 33.2a1.9 3.1 0 1 0 .01 0ZM38 33.2a1.9 3.1 0 1 0 .01 0ZM29 54H35L32 58Z",
-    gap: "M24 47Q32 42 40 47",
-    gw: 2.4,
+      "M32 61Q25.5 57 24 48C22.5 42 20 38 20 33L7 24Q15 21 22 26Q32 22.5 42 26Q49 21 57 24L44 33C44 38 41.5 42 40 48Q38.5 57 32 61Z",
+    cut: "M23 32 30 34.5Q28 38 24.5 36.5ZM41 32 34 34.5Q36 38 39.5 36.5ZM29 54H35L32 58Z",
+    gap: "",
     limbs:
-      "M26 25C25 17 19 13 16 4M21 13 10 9M24 19 14 18M38 25C39 17 45 13 48 4M43 13 54 9M40 19 50 18",
-    lw: 4,
+      "M26 24C24 16 18 12 13 3M22 14 11 12M24.5 19 16 20M38 24C40 16 46 12 51 3M42 14 53 12M39.5 19 48 20",
+    lw: 4.3,
   },
   E: {
     solid:
-      "M32 7C44 7 55 10 57 19 57 32 46 42 39 50 36 54 33 58 32 62 31 58 28 54 25 50 18 42 7 32 7 19 9 10 20 7 32 7Z",
-    cut: "M13 24.5H28.5Q25 32 17 29.5ZM51 24.5H35.5Q39 32 47 29.5ZM26 38C28 40 30 44 30.7 53 27.5 49 26 43 26 38ZM38 38C36 40 34 44 33.3 53 36.5 49 38 43 38 38Z",
-    gap: "M4 12Q22 14 32 23Q42 14 60 12",
-    gw: 3,
-    // A bare shield says nothing at 20 pixels, so the small cut keeps the eyes.
-    small: "M12 23H29Q25 33 16 30ZM52 23H35Q39 33 48 30Z",
+      "M9 60C7.5 51 8 44 10 38L14.5 39.5 11.5 32C13 26 15.5 21 19 17C25 11 33 9 41 10L50 12 53 17C57 17.5 60 20 61.5 24C62.5 29 61 33 58.5 37C58 33 56.5 30.5 53 29.5L47 30C46 34 45 37 43 40L46 49 39 46.5 41 60Z",
+    cut: "M37 16.5 49 17.5Q46 22.5 40 21Z",
+    gap: "M52.5 14Q50 22 52.5 30",
+    gw: 2.2,
   },
   F: {
     solid:
       "M11 4C17 9 22 14 26 19Q32 17 38 19C42 14 47 9 53 4 56 13 56 21 54 28L58 36C50 42 42 48 37 56Q32 63 27 56C22 48 14 42 6 36L10 28C8 21 8 13 11 4Z",
-    cut: "M16 28 28 33Q24 38 18 34ZM48 28 36 33Q40 38 46 34ZM29 54H35L32 58Z",
+    cut: "M16 29.5 28 32.5Q24 38 18 34.5ZM48 29.5 36 32.5Q40 38 46 34.5ZM29 54H35L32 58Z",
     gap: "M5 38Q23 38 32 51Q41 38 59 38",
     gw: 2.6,
   },
@@ -70,18 +66,34 @@ function animal(x, full = false) {
       (full ? e.lw : e.lw + 1) +
       '" stroke-linecap="round" stroke-linejoin="round"/>'
     : "";
-  if (!full)
+  // Overlapping parts of one solid (the bear's ears and head) must union, so
+  // every subpath of a solid runs clockwise and the fill is never even-odd.
+  // The small cut's few cut-outs go through a mask.
+  if (!full && !e.small)
     return (
       '<svg aria-hidden="true" class="animal" data-role="' +
       x +
-      '" viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="' +
+      '" viewBox="0 0 64 64"><path fill="currentColor" d="' +
       e.solid +
-      (e.small || "") +
       '"/>' +
       limbs +
       "</svg>"
     );
   const id = "emblem" + emblemSerial++;
+  if (!full)
+    return (
+      '<svg aria-hidden="true" class="animal" data-role="' +
+      x +
+      '" viewBox="0 0 64 64"><mask id="' +
+      id +
+      '"><rect width="64" height="64" fill="#fff"/><path d="' +
+      e.small +
+      '"/></mask><path fill="currentColor" mask="url(#' +
+      id +
+      ')" d="' +
+      e.solid +
+      '"/></svg>'
+    );
   return (
     '<svg aria-hidden="true" class="animal full" data-role="' +
     x +
@@ -89,11 +101,14 @@ function animal(x, full = false) {
     id +
     '"><rect width="64" height="64" fill="#fff"/>' +
     (e.cut ? '<path d="' + e.cut + '"/>' : "") +
-    '<path d="' +
-    e.gap +
-    '" fill="none" stroke="#000" stroke-width="' +
-    e.gw +
-    '" stroke-linecap="round"/></mask><g mask="url(#' +
+    (e.gap
+      ? '<path d="' +
+        e.gap +
+        '" fill="none" stroke="#000" stroke-width="' +
+        e.gw +
+        '" stroke-linecap="round"/>'
+      : "") +
+    '</mask><g mask="url(#' +
     id +
     ')"><path fill="currentColor" d="' +
     e.solid +
@@ -119,7 +134,9 @@ function drawEmblem(ctx, x, cx, cy, size, color) {
   }
   g.globalCompositeOperation = "destination-out";
   if (e.cut) g.fill(new Path2D(e.cut));
-  g.lineWidth = e.gw;
-  g.stroke(new Path2D(e.gap));
+  if (e.gap) {
+    g.lineWidth = e.gw;
+    g.stroke(new Path2D(e.gap));
+  }
   ctx.drawImage(layer, cx - size / 2, cy - size / 2);
 }
