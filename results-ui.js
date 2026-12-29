@@ -149,6 +149,7 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
+ <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
@@ -662,6 +663,7 @@ function mountTickets(sceneOnly = false) {
           "ANMA-" + ["score", "role", "story"][j] + ".png",
           { type: "image/png" },
         );
+      prepareTall(c);
     });
   }
 }
@@ -721,6 +723,31 @@ function goTicket(j) {
   const rail = document.querySelector(".ticketRail");
   rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
 }
+// The share ratio is remembered, so a direct share keeps the last choice.
+function tallShare() {
+  return read("ratio") === "tall";
+}
+function prepareTall(c) {
+  c.tallFile = null;
+  if (!tallShare() || !c.ticketData) return;
+  const sheet = document.createElement("canvas"),
+    ticket = c.ticketData;
+  sheet.width = 1080;
+  sheet.height = 1920;
+  drawTicket(sheet, ticket, true);
+  sheet.toBlob((blob) => {
+    if (blob && c.ticketData === ticket && c.shareFile)
+      c.tallFile = new File([blob], c.shareFile.name, { type: "image/png" });
+  });
+}
+function ratioPref(btn) {
+  write("ratio", tallShare() ? "" : "tall");
+  btn.textContent = ratioPrefLabel();
+  document.querySelectorAll(".ticketRail canvas").forEach(prepareTall);
+}
+function ratioPrefLabel() {
+  return (en ? "Share as " : "分享比例 ") + (tallShare() ? "9∶16" : "4∶5");
+}
 function ratioLabel(vertical) {
   return vertical
     ? en
@@ -738,6 +765,10 @@ function ticketRatio(btn, j) {
   if (vertical) drawTicket(p, c.ticketData, true);
   else p.getContext("2d").drawImage(c, 0, 0);
   btn.textContent = ratioLabel(vertical);
+  write("ratio", vertical ? "tall" : "");
+  document.querySelectorAll(".ticketRail canvas").forEach(prepareTall);
+  const pref = document.querySelector(".ratioPref");
+  if (pref) pref.textContent = ratioPrefLabel();
   const save = document.querySelector("#printroom .saveTicket");
   if (save) save.textContent = en ? "Save image" : "保存图片";
   const share = document.querySelector(".confirmShare");
@@ -753,7 +784,11 @@ function ticketRatio(btn, j) {
 }
 async function shareTicket(j, confirmed = false) {
   const c = document.querySelectorAll(".ticketRail canvas")[j];
-  const files = [(confirmed && $("print")?.shareFile) || c.shareFile];
+  const files = [
+    (confirmed && $("print")?.shareFile) ||
+      (tallShare() && c.tallFile) ||
+      c.shareFile,
+  ];
   const turned = !!c.closest(".turned");
   let native = false;
   try {
@@ -782,8 +817,8 @@ async function shareTicket(j, confirmed = false) {
         ? "Share the front"
         : "分享卡片正面"
       : en
-        ? "Save ticket"
-        : "保存纪念车票",
+        ? "Save card"
+        : "保存卡片",
     "<div id=printroom><small>" +
       pairText(
         "只含卡片正面，不含昵称和私人记录。",
@@ -810,6 +845,11 @@ async function shareTicket(j, confirmed = false) {
   );
   $("print").dataset.name = c.shareFile?.name || "ANMA.png";
   $("print").getContext("2d").drawImage(c, 0, 0);
+  // Open on the remembered ratio.
+  if (tallShare()) {
+    write("ratio", "");
+    ticketRatio(document.querySelector("#printroom .ratioSwitch"), j);
+  }
 }
 function saveTicket(btn) {
   const link = document.createElement("a");

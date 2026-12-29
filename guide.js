@@ -314,7 +314,9 @@ function drawLesson() {
     );
     visual = s.revealed
       ? matrix() + gauge(120, 120, 1)
-      : '<div class="express" aria-hidden="true"><i></i><b></b></div><div class="manifest" aria-hidden="true">' +
+      : '<div class="sixRow" aria-hidden="true">' +
+        [..."ABCDEF"].map((x) => animal(x)).join("") +
+        '</div><div class="manifest" aria-hidden="true">' +
         [..."12345?"]
           .map((x, j) => '<i style="--n:' + j + '">' + x + "</i>")
           .join("") +

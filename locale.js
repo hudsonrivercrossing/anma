@@ -1,6 +1,6 @@
 const translations = {
   退出房间: "Leave room",
-  翻开身份牌: "Flip role card",
+  换一个无人认领的身份: "Change the unclaimed role",
   我的身份: "My role",
   "行动 60 秒 · 密谈 30 秒": "Actions 60s · Whispers 30s",
   "不限时，断线后等待重连。": "No timer. Wait for reconnects.",

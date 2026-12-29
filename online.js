@@ -443,6 +443,8 @@ function guestRoom() {
  <div class=bar><h2>${t("下一局", "Next game")}</h2><strong role=status>${ready} / ${roster.length} ${t("人已准备", "ready")}</strong></div>
  <div class=readyTrack aria-hidden=true>${roster.map((j) => '<i class="' + (ok(j) ? "lit" : "") + '"></i>').join("")}</div>
  <p class=roomNotice role=status>${notice}</p>
+ <div class="sixRow shuffle" aria-hidden=true>${[..."ABCDEF"].map((x) => animal(x)).join("")}</div>
+ <small class=roomAside>${t("六个身份正在重新洗牌。上一局的不算数。", "Six roles are being reshuffled. The last game no longer counts.")}</small>
  ${roster
    .map((j, k) => {
      const p = live.players[j],

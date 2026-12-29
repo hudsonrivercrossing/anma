@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · 第六个名字</title
-  ><link rel="stylesheet" href="brand/tokens.css?v=52" /><link rel="stylesheet" href="style.css?v=52" />
+  ><link rel="stylesheet" href="brand/tokens.css?v=53" /><link rel="stylesheet" href="style.css?v=53" />
   <link rel="icon" href="sixth.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -45,11 +45,7 @@
       ><button onclick="historyView()" id="historyBtn">玩法</button>
     </header>
     <main id="home">
-      <small class="route">00:05　 ───　 午夜列车</small>
-      <div class="fan">
-        <i style="--n: -2">A</i><i style="--n: 2">E</i><i style="--n: -1">B</i
-        ><i style="--n: 1">D</i><i style="--n: 0"><button class="homeFlip" aria-label="翻开身份牌" aria-pressed="false" onclick="flipHome(this)">?</button></i>
-      </div>
+      <button class="homeFlip homeSix" id="homeSix" aria-label="换一个无人认领的身份" onclick="flipHome(this)"></button>
       <h1>暗码</h1>
       <div class="brandLine" data-pair><span lang="zh">第六个名字</span><span lang="en">The Sixth Name</span></div>
       <p class="pitch" data-pair>
@@ -59,7 +55,6 @@
           first?</span
         >
       </p>
-      <div class="sixRow" id="sixRow" aria-hidden="true"></div>
       <small class="gameMeta" data-pair><span lang="zh">1–5 人　·　10–15 分钟</span><span lang="en">1–5 players　·　10–15 min</span></small><div class="play">
         <button id="backRoom" hidden onclick="returnRoom()">
           重连上次房间
@@ -89,27 +84,27 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="brand/palette.js?v=52"></script>
-    <script src="emblems.js?v=52"></script>
-    <script src="engine/results.js?v=52"></script>
-    <script src="results-ui.js?v=52"></script>
-    <script src="engine/core.js?v=52"></script>
-    <script src="game.js?v=52"></script>
-    <script src="locale.js?v=52"></script>
-    <script src="board.js?v=52"></script>
-    <link rel="stylesheet" href="verdict.css?v=52" />
-    <script src="verdict.js?v=52"></script>
-    <script src="onboarding.js?v=52"></script>
-    <script src="dossier.js?v=52"></script>
-    <script src="online.js?v=52"></script>
-    <script src="preview.js?v=52"></script>
-    <link rel="stylesheet" href="studio.css?v=52" />
+    <script src="brand/palette.js?v=53"></script>
+    <script src="emblems.js?v=53"></script>
+    <script src="engine/results.js?v=53"></script>
+    <script src="results-ui.js?v=53"></script>
+    <script src="engine/core.js?v=53"></script>
+    <script src="game.js?v=53"></script>
+    <script src="locale.js?v=53"></script>
+    <script src="board.js?v=53"></script>
+    <link rel="stylesheet" href="verdict.css?v=53" />
+    <script src="verdict.js?v=53"></script>
+    <script src="onboarding.js?v=53"></script>
+    <script src="dossier.js?v=53"></script>
+    <script src="online.js?v=53"></script>
+    <script src="preview.js?v=53"></script>
+    <link rel="stylesheet" href="studio.css?v=53" />
     <script src="qr.js"></script>
-    <script src="stories.js?v=52"></script>
-    <script src="studio.js?v=52"></script>
-    <link rel="stylesheet" href="guide.css?v=52" />
-    <script src="guide.js?v=52"></script>
-    <link rel="stylesheet" href="replay.css?v=52" />
-    <script src="replay.js?v=52"></script>
-  <link rel="stylesheet" href="finish.css?v=52" /></body>
+    <script src="stories.js?v=53"></script>
+    <script src="studio.js?v=53"></script>
+    <link rel="stylesheet" href="guide.css?v=53" />
+    <script src="guide.js?v=53"></script>
+    <link rel="stylesheet" href="replay.css?v=53" />
+    <script src="replay.js?v=53"></script>
+  <link rel="stylesheet" href="finish.css?v=53" /></body>
 </html>

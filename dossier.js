@@ -1,10 +1,18 @@
+// The home screen shows the rule: six roles, five held, one unclaimed. A tap
+// moves the face-down card to another role.
 function flipHome(button) {
-  const open = button.getAttribute("aria-pressed") !== "true";
-  const code = "ABCDEF"[Math.floor(Math.random() * 6)];
-  button.setAttribute("aria-pressed", String(open));
-  button.innerHTML = open
-    ? animal(code, true) + "<small>" + roleCode(code) + "</small>"
-    : "?";
+  const before = button.dataset.down;
+  let down;
+  do down = "ABCDEF"[Math.floor(Math.random() * 6)];
+  while (down === before);
+  button.dataset.down = down;
+  button.innerHTML = [..."ABCDEF"]
+    .map((x) =>
+      x === down
+        ? '<i class="down">' + sixthMark(64) + "</i>"
+        : "<i>" + animal(x, true) + "</i>",
+    )
+    .join("");
 }
 function personalRole() {
   const code = T[v],
@@ -274,14 +282,13 @@ function drawTicket(c, d, tall) {
   ctx.strokeRect(32, 32, 1016, h - 64);
   ctx.globalAlpha = 1;
   // The role's emblem opens every card. The share button sits top right.
-  if (d.score || d.story) drawEmblem(ctx, d.role, 108, 100, 68, accent);
   textAt(
     d.score
       ? t("本局战绩", "SCORE")
       : d.story
         ? t("车厢逸闻", "FIELD NOTES")
         : t("私人档案", "PRIVATE FILE"),
-    d.score || d.story ? 160 : 76,
+    76,
     112,
     32,
     "Arial",
@@ -290,25 +297,9 @@ function drawTicket(c, d, tall) {
   );
   rect(76, 151, 928, 3);
   if (d.score) {
-    // The dial doubles as a progress scale. Keep the exported artwork static.
-    ctx.save();
-    ctx.translate(540, tall ? 755 : 550);
-    ctx.strokeStyle = accent;
-    for (let k = 0; k < 3; k++) {
-      ctx.globalAlpha = [0.55, 0.22, 0.38][k];
-      ctx.lineWidth = k === 1 ? 5 : 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 374 - k * 10, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    for (let k = 0; k < 120; k++) {
-      const major = k % 10 === 0;
-      ctx.globalAlpha = k < Math.round(d.progress * 1.2) ? 1 : 0.19;
-      rect(major ? -3 : -2, -341, major ? 6 : 4, major ? 39 : 20, accent);
-      ctx.rotate(Math.PI / 60);
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
+    // Same skeleton as the other two cards: the emblem leads, the result is
+    // the caption under it.
+    drawEmblem(ctx, d.role, 540, tall ? 560 : 388, tall ? 540 : 360, accent);
     textAt(
       d.win
         ? d.left === 1
@@ -316,17 +307,23 @@ function drawTicket(c, d, tall) {
           : t("大胆猜中", "BOLD GUESS")
         : t("本局排名", "FINAL RANK"),
       540,
-      tall ? 595 : 390,
+      tall ? 930 : 640,
       40,
       "Arial",
       accent,
     );
-    textAt("#" + d.rank, 540, tall ? 865 : 660, 305);
+    textAt("#" + d.rank, 540, tall ? 1150 : 820, tall ? 230 : 190);
+    // Deduction progress as one plain bar.
+    const barY = tall ? 1230 : 872;
+    ctx.globalAlpha = 0.25;
+    rect(290, barY, 500, 8, accent);
+    ctx.globalAlpha = 1;
+    rect(290, barY, 5 * d.progress, 8, accent);
     textAt(
       t("推理进度", "DEDUCTION") + "  " + d.progress + "%",
       540,
-      tall ? 965 : 760,
-      42,
+      barY + 62,
+      34,
       "Arial",
       accent,
     );
@@ -335,14 +332,14 @@ function drawTicket(c, d, tall) {
         "     /     " +
         d.duration,
       540,
-      tall ? 1310 : 999,
-      46,
+      tall ? 1440 : 1014,
+      44,
     );
     textAt(
       d.highlight
         ? t(...d.highlight)
         : d.left === 1
-          ? t("锁定唯一答案", "One solution left")
+          ? t("锁定唯一答案", "Solved with one answer left")
           : t(
               "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
               "From " +
@@ -351,8 +348,8 @@ function drawTicket(c, d, tall) {
                 d.left,
             ),
       540,
-      tall ? 1440 : 1074,
-      39,
+      tall ? 1540 : 1084,
+      37,
       "Arial",
       accent,
     );
@@ -490,3 +487,6 @@ async function copyGame(btn) {
     $("printStatus").textContent = publicURL;
   }
 }
+
+// Deal the home screen once the emblems and the mark are defined.
+if ($("homeSix")) flipHome($("homeSix"));

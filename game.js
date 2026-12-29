@@ -336,7 +336,7 @@ function playerPanel(a) {
   let facts = p.f.filter((f) => f[0] === a);
   let options = letters.filter((x) => p.k.some((s) => s[a] === x));
   let details = [
-    aux ? "候选身份　" + options.join(" · ") : "手动推理中",
+    aux ? "候选身份　" + options.map((x) => animal(x)).join("") : "手动推理中",
     mask?.a === a ? "R" + mask.r + " 获得面具，选择保密" : "",
     P[a].lock === r ? "本轮不能破案" : "",
     P[a].used === r ? "本轮已参加密谈" : "",
@@ -527,7 +527,10 @@ function drawGrid() {
     "</table>" +
     (hidden && aux
       ? '<div class="reserve">无人认领的身份　<b>' +
-        letters.filter((x) => p.k.some((s) => !s.includes(x))).join(" · ") +
+        letters
+          .filter((x) => p.k.some((s) => !s.includes(x)))
+          .map((x) => animal(x))
+          .join("") +
         "</b></div>"
       : "") +
     (p.history?.length
@@ -815,7 +818,6 @@ theme(
     new URLSearchParams(location.search).get("theme") || read("theme"),
   ),
 );
-$("sixRow").innerHTML = [..."ABCDEF"].map((x) => animal(x)).join("");
 $("resume").hidden = !read("state");
 try {
   if (!sessionStorage.getItem("anma-fan") && !location.search) {

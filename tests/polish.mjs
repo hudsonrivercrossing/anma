@@ -33,6 +33,8 @@ try {
             ([t, lang]) => {
               // Two themes over three widths and two languages covers both.
               theme((t + (lang === "en")) % 2);
+              // The share ratio is remembered. Each pass starts from 4:5.
+              write("ratio", "");
               if (en !== (lang === "en")) switchLang();
             },
             [t, lang],

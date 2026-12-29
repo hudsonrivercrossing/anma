@@ -704,7 +704,6 @@ body:has(#home:not([hidden])) #badge {
 /* On a filled chip the emblem takes the chip's own text colour. */
 .gold .animal,
 .card.mine .animal,
-.homeFlip .animal,
 .drawn .animal,
 .ticketBack .animal {
   color: inherit;
@@ -800,4 +799,88 @@ button.gold:disabled {
   color: var(--on-primary);
   opacity: 0.55;
   border-style: solid;
+}
+/* v53 • surfaces */
+.homeSix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 22px;
+  width: min(74%, 290px);
+  margin: 5vh auto 3vh;
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+}
+.homeSix i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.homeSix .animal {
+  width: 100%;
+  height: 100%;
+}
+.homeSix .down {
+  color: var(--soft);
+}
+.homeSix .down svg {
+  width: 62%;
+  height: auto;
+}
+@media (max-height: 680px) {
+  .homeSix {
+    width: min(56%, 210px);
+    gap: 8px 16px;
+    margin: 2vh auto 1.5vh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homeSix i {
+    animation: settleIn var(--ready) var(--arrive);
+  }
+}
+/* Letters are a secondary key. The emblem identifies the role. */
+#matrix tr:first-child th {
+  font: 600 10px system-ui;
+  color: var(--soft);
+  letter-spacing: 0.04em;
+}
+#matrix tr:first-child th .animal {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 0;
+}
+.reserve .animal,
+.logs p > .animal {
+  margin-right: 5px;
+}
+.sixRow.shuffle {
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 4px;
+  opacity: 0.85;
+}
+.sixRow.shuffle .animal {
+  width: 22px;
+  height: 22px;
+}
+.roomAside {
+  display: block;
+  color: var(--soft);
+  margin: 0 0 14px;
+}
+.ratioPref {
+  display: block;
+  margin: 2px auto 0;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#verdict .verdictMark .animal {
+  width: 72px;
+  height: 72px;
 }

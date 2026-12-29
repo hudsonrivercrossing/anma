@@ -23,11 +23,11 @@ The deduction grid is how players get to that feeling. The grid is the mechanism
 
 Players hide a **身份 / role**. Use that word wherever a player reads an instruction or presses a button.
 
-| Word | Status |
-|---|---|
-| 身份 / role | the only word in controls, rules and results |
-| 档案 / file | costume only, on cards |
-| 代号, 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role |
+| Word                     | Status                                       |
+| ------------------------ | -------------------------------------------- |
+| 身份 / role              | the only word in controls, rules and results |
+| 档案 / file              | costume only, on cards                       |
+| 代号, 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role      |
 
 ## 3. World
 
@@ -43,10 +43,10 @@ The train is background and wording only. It is not a logo, and the brand does n
 
 Two registers, with a firm line between them.
 
-| Register | Used for | Style |
-|---|---|---|
-| Plain | anything a player must act on, plus errors | literal, short, no jokes |
-| Brand | anything read after acting: results, cards, waiting room, invitations | deadpan |
+| Register | Used for                                                              | Style                    |
+| -------- | --------------------------------------------------------------------- | ------------------------ |
+| Plain    | anything a player must act on, plus errors                            | literal, short, no jokes |
+| Brand    | anything read after acting: results, cards, waiting room, invitations | deadpan                  |
 
 Rules for the brand voice:
 
@@ -61,21 +61,21 @@ Tone references:
 
 - 《让子弹飞》 for people lying to each other politely across a table.
 - 《甲方乙方》 for warm, straight-faced pretending. Take the role-play and leave the dialect banter.
-- *The Grand Budapest Hotel* for the calm, formal narrator.
+- _The Grand Budapest Hotel_ for the calm, formal narrator.
 - 王小波's essays for Chinese deadpan that stays clear of internet slang.
 
 ## 5. The six
 
 The animals are the face of the game. All six are spies, and each deceives in a different way.
 
-| Letter | Animal | Kind of spy | Their trick |
-|---|---|---|---|
-| A | 信天翁 Albatross | The courier | crosses every border and leaves no trace |
-| B | 黑熊 Bear | The sleeper | does nothing until it matters |
-| C | 乌鸦 Crow | The informant | collects what others drop |
-| D | 白鹿 Deer | The innocent face | nobody suspects it |
-| E | 苍鹰 Eagle | The watcher | sees the whole table from above |
-| F | 赤狐 Fox | The con artist | tells you a lie you want to believe |
+| Letter | Animal           | Kind of spy       | Their trick                              |
+| ------ | ---------------- | ----------------- | ---------------------------------------- |
+| A      | 信天翁 Albatross | The courier       | crosses every border and leaves no trace |
+| B      | 黑熊 Bear        | The sleeper       | does nothing until it matters            |
+| C      | 乌鸦 Crow        | The informant     | collects what others drop                |
+| D      | 白鹿 Deer        | The innocent face | nobody suspects it                       |
+| E      | 苍鹰 Eagle       | The watcher       | sees the whole table from above          |
+| F      | 赤狐 Fox         | The con artist    | tells you a lie you want to believe      |
 
 - There are six roles. Five are held and one is unclaimed. There is no seventh.
 - The letters are the English initials. They are secondary, because the link is lost on Chinese readers. The emblem identifies the role.
@@ -90,14 +90,14 @@ Each animal is an emblem, closer to a seal, a stamp or a tattoo than to an illus
 - **One family.** Shared grid, weight and corner style.
 - **Told apart at a glance.** Each is built around one feature no other has.
 
-| Animal | View | The identifying feature |
-|---|---|---|
-| Fox | head, front | tall pointed ears and a narrow snout |
-| Bear | head, front | round head with round ears |
-| Deer | head, front | antlers |
-| Eagle | head, front | no ears, heavy brow, hooked beak down the centre |
-| Crow | whole bird, side, perched | straight heavy beak, body and tail |
-| Albatross | whole bird, in flight | full wingspan |
+| Animal    | View                            | The identifying feature                                                                                                     |
+| --------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Fox       | head, front                     | tall pointed ears and a narrow snout                                                                                        |
+| Bear      | head, front                     | round head with round ears, a pale muzzle and no eyes                                                                       |
+| Deer      | head, front                     | antlers                                                                                                                     |
+| Eagle     | head, side                      | hooked beak in the outline, heavy brow (changed from the front view on 2026-12-29: the front view did not read as an eagle) |
+| Crow      | whole bird, side, perched       | straight heavy beak, body and tail                                                                                          |
+| Albatross | whole bird, from above, banking | long straight wings across the diagonal                                                                                     |
 
 Size rules:
 
@@ -110,7 +110,7 @@ Originality:
 - Every emblem is drawn from scratch. None is traced or adapted from a reference.
 - **Open:** a similarity check against existing animal logos, in phase 3 with the name search.
 
-Look references, for direction only: Charley Harper, Hanafuda cards, *Root*, *Fantastic Mr. Fox*, Oink Games boxes.
+Look references, for direction only: Charley Harper, Hanafuda cards, _Root_, _Fantastic Mr. Fox_, Oink Games boxes.
 
 ### Sound
 
@@ -123,6 +123,8 @@ Each animal has a short stylised call, under half a second, generated in code li
 ## 6. The mark
 
 The game's own mark is the sixth card: five cards fanned out behind one that stays face down. It is the rule of the game drawn as a picture, and it does not depend on the name.
+
+**Provisional, 2026-12-29:** the app currently uses a simpler drawing of the same idea, one face-down card with a diamond and no fan. It is in use until the mark is settled.
 
 The animals lead on every surface. The mark signs off: icon, favicon, card footer, loading.
 

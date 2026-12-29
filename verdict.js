@@ -79,12 +79,16 @@ function nextVerdict() {
     title = t("破案成功", "Case solved");
     caption = t("你猜对了全部身份。", "You matched every role.");
   } else {
-    mark = "◇";
-    title = t("本局结束", "Game over");
+    // The one long beat of the game: the winner's role, then everyone's.
+    mark = animal((live?.game?.answer || T)?.[w], true) || "◇";
+    title =
+      w === me
+        ? t("你先到站了", "You got there first")
+        : tag(w) + t(" 先到站了", " got there first");
     caption =
       w === me
-        ? t("你率先破案", "You solved first")
-        : tag(w) + " " + t("率先破案", "solved first");
+        ? t("五个身份都对上了。", "All five roles matched.")
+        : t("不是你。", "It wasn’t you.");
   }
   box.innerHTML =
     '<div class="verdictFace" role="status" aria-live="assertive"><div class="verdictMark" aria-hidden="true">' +
@@ -104,7 +108,11 @@ function nextVerdict() {
       : "");
   const answer = live?.game?.answer || T;
   const roles =
-    kind === "success" ? answer : kind === "miss" ? missedRoles : null;
+    kind === "miss"
+      ? missedRoles
+      : kind && answer && !/\?/.test(answer)
+        ? answer
+        : null;
   if (roles) {
     const strip = document.createElement("div");
     strip.className = "verdictRoles";
