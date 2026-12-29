@@ -7,6 +7,93 @@ function formatPoints(x) {
 function titleName(a) {
   return tag(a) + (a >= H ? " · Bot" : live ? " · " + name(a) : " · 真人");
 }
+// Count the seat's own actions from its private journal. Rooms send the
+// journal to its owner only, so this works the same online and in practice.
+function deeds(log, seat) {
+  const n = (re) => log.filter((entry) => re.test(entry)).length;
+  return {
+    talks: n(/　你(合作|背叛)，对方/),
+    fox: n(/你背叛，对方合作/),
+    victim: n(/你合作，对方背叛/),
+    mutual: n(/你合作，对方合作/),
+    leaks: n(/截获　/),
+    checks: n(/查验　/),
+    hits: n(/查验　P\d 是/),
+    misses: n(new RegExp("　P" + (seat + 1) + " 破案失败")),
+  };
+}
+// Everyone gets an ending of their own. The winner's name moves below it.
+function ending(me, d) {
+  return me.win
+    ? ["你破解了暗码", "You cracked the code"]
+    : me.left === 1
+      ? ["只差一步", "One move away"]
+      : d.leaks >= 2
+        ? ["秘密找上了你", "Secrets found you"]
+        : d.fox >= 2
+          ? ["没人识破你的谎言", "Nobody saw through you"]
+          : me.rank === 2
+            ? ["险些破案", "So close"]
+            : ["真相揭晓", "The truth is out"];
+}
+// One line for the score ticket, taken from what the player actually did.
+function highlight(me, d) {
+  const times = (n, one, many) => (n === 1 ? one : n + many);
+  if (me.win && me.left > 1)
+    return [
+      "还剩 " + me.left + " 种可能，押中了答案。",
+      "Called it with " + me.left + " possibilities left.",
+    ];
+  if (me.win)
+    return [
+      "查验 " + d.checks + " 次，密谈 " + d.talks + " 次，率先破案。",
+      times(d.checks, "1 check", " checks") +
+        ", " +
+        times(d.talks, "1 whisper", " whispers") +
+        ". First to solve.",
+    ];
+  if (me.left === 1)
+    return [
+      "只剩一种可能。可惜，列车已经到站。",
+      "One possibility left. The train pulled in first.",
+    ];
+  if (d.fox >= 2)
+    return [
+      d.fox + " 次背叛，全都得手。",
+      d.fox + " betrayals. Every one paid off.",
+    ];
+  if (d.leaks)
+    return [
+      "别人互相背叛，你截获了 " + d.leaks + " 个身份。",
+      "They double-crossed each other. You caught " +
+        times(d.leaks, "a name", " names") +
+        ".",
+    ];
+  if (d.victim >= 2)
+    return [
+      d.talks + " 次密谈，被背叛 " + d.victim + " 次。",
+      d.talks + " whispers. Betrayed in " + d.victim + ".",
+    ];
+  if (d.mutual >= 2)
+    return [
+      "谈成 " + d.mutual + " 次合作，双方都守了约。",
+      d.mutual + " honest trades. Both sides kept their word.",
+    ];
+  if (d.misses)
+    return [
+      "抢答 " + d.misses + " 次，离答案还剩 " + me.left + " 种可能。",
+      times(d.misses, "One early guess", " early guesses") +
+        ". " +
+        me.left +
+        " possibilities from the answer.",
+    ];
+  if (d.checks >= 2 && d.hits * 2 >= d.checks)
+    return [
+      "查验 " + d.checks + " 次，命中 " + d.hits + " 次。",
+      d.hits + " hits in " + d.checks + " checks.",
+    ];
+  return null;
+}
 function finishLocal() {
   localRoom.match++;
   const rows = rankMatch(P, w, H, all.length / letters.length);
@@ -23,10 +110,26 @@ function showResults(rows, leaders = [], elapsed) {
   const personal = live ? P[v]?.trace : H === 1 ? P[0]?.metrics?.trace : [];
   const miss = me.j !== w && personal?.findLast((e) => e[1] === "破案失败");
   const seconds = Math.floor((elapsed || 0) / 1000);
+  const acts = deeds(P[me.j].log || [], me.j);
+  const dock = !live
+    ? row(B("返回首页", "goHome()") + B("再来一局", "start()", "gold"))
+    : live.players[v]?.ready
+      ? "<div class=readyButtons></div>"
+      : row(
+          B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") +
+            B(
+              pairText("再来一局", "Play again") +
+                '<small class="readyAction">' +
+                pairText("准备并进入等待室", "Ready up and wait") +
+                "</small>",
+              "readyUp(this)",
+              "gold",
+            ),
+        );
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${tag(w)}${pairText("破案成功", " solved the case")}</strong></div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 破案成功", " solved the case") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
@@ -34,11 +137,13 @@ function showResults(rows, leaders = [], elapsed) {
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
  <div id=standings></div></dialog></section>
- <div class=dock>${live?.players[v]?.ready ? "<small>" + pairText("已准备，开局时自动进入。", "Ready. You’ll join automatically.") + "</small>" + B(pairText("返回等待室", "Back to waiting room"), "guestRoom()", "gold") : live ? row(B(pairText("退出房间", "Leave room"), "exitRoom()", "leave") + B("再来一局", "sendMove('ready')", "gold")) : row(B("返回首页", "location.reload()") + B("再来一局", "start()", "gold"))}</div>`;
+ <div class=dock>${dock}</div>`;
   document
     .querySelector(".finish + .dock")
     .prepend(document.querySelector(".detailEntry"));
   finalState.me = me;
+  finalState.acts = acts;
+  if (live) readyDock();
   finalState.duration =
     Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   mountTickets();
@@ -202,30 +307,36 @@ function publicLine(a) {
 
 function nextScene(count) {
   finalState.scene = ((finalState.scene || 0) + 1) % count;
-  mountTickets();
-  const rail = document.querySelector(".ticketRail");
-  rail.scrollTo({ left: rail.scrollWidth, behavior: "instant" });
-  rail.onscroll();
+  mountTickets(true);
   document.querySelector(".nextScene")?.focus({ preventScroll: true });
 }
-function mountTickets() {
+function mountTickets(sceneOnly = false) {
   const rail = document.querySelector(".ticketRail");
   if (!rail) return;
   const { me, duration, rows } = finalState;
   const t = (zh, eng) => (en ? eng : zh);
   const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
-  const journal = P[me.j].log || [];
+  const wrong = P[me.j].bad || [];
+  const journal = personalLog(P[me.j].log || [], me.j, {
+    oneLeft: !me.win && me.left === 1,
+    offByOne:
+      !mask &&
+      wrong.length === 1 &&
+      [...wrong[0]].filter((x, a) => x !== T[a]).length === 1,
+  });
   const scenes = storyOptions(journal);
   const scene = scenes[finalState.scene || 0];
   const line = journal.find((x) => scene[0].test(x));
   const round = Number(line?.match(/^R([0-9]+)/)?.[1]);
-  const kind = line?.includes("截获")
-    ? "截获"
-    : line?.includes("查验")
-      ? "查验"
-      : /保留 |已盲换 |抽到面具牌/.test(line)
-        ? "面具"
-        : "密谈";
+  const kind = line?.includes("破案失败")
+    ? "破案失败"
+    : line?.includes("截获")
+      ? "截获"
+      : line?.includes("查验")
+        ? "查验"
+        : /保留 |已盲换 |抽到面具牌/.test(line)
+          ? "面具"
+          : "密谈";
   const trace = live ? P[me.j].trace : P[me.j].metrics?.trace;
   const changes = trace?.filter((e) => e[0] === round && e[1] === kind) || [];
   const ownEvent = line && !/ 与 P[1-5] 密谈|抽到面具牌/.test(line);
@@ -237,9 +348,11 @@ function mountTickets() {
         " → " +
         changes.at(-1)[3]
       : "";
-  const detail = line
-    ? intel(line.split("。收到")[0], true)
-    : t("本局记录", "Game journal");
+  const detail = line?.startsWith("终")
+    ? t("你已锁定答案，只差提交。", "You had the answer. You ran out of turns.")
+    : line
+      ? intel(line.split("。收到")[0].replace("（又一条）", ""), true)
+      : t("本局记录", "Game journal");
   let hint = rail.parentElement.querySelector(".sceneControl");
   if (!hint) {
     hint = document.createElement("div");
@@ -270,7 +383,7 @@ function mountTickets() {
         : t("锁定唯一答案", "One solution left")) +
       "</p>" +
       (hidden
-        ? t("隐藏牌 ", "Hidden ") +
+        ? t("无人认领的档案 · ", "The unclaimed file · ") +
           letters
             .filter((x) => !T.includes(x))
             .map(alias)
@@ -292,6 +405,16 @@ function mountTickets() {
       "</strong>" +
       B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
+  if (sceneOnly) {
+    const card = rail.lastElementChild;
+    const back = card.querySelector(".ticketBack");
+    back.innerHTML =
+      back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
+    paint(card.querySelector("canvas"), 2);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
+    return;
+  }
   const index = document.querySelector(".ticketIndex");
   index.innerHTML = labels
     .map((label, j) => B(label, "goTicket(" + j + ")"))
@@ -300,7 +423,7 @@ function mountTickets() {
     .map(
       (label, j) => `<article class="ticketSlide">
  <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
- <div class=ticketBack inert><small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
+ <div class=ticketBack inert>${sixthMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
  <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
     )
     .join("");
@@ -318,6 +441,7 @@ function mountTickets() {
     index.insertAdjacentElement(step < 0 ? "beforebegin" : "afterend", arrow);
   }
   const stage = rail.closest(".ticketStage");
+  stage.classList.toggle("learned", read("flipped") === "1");
   let current = -1;
   const update = () => {
     const progress =
@@ -364,6 +488,17 @@ function mountTickets() {
       c = flip.firstElementChild,
       back = c.nextElementSibling;
     const toggle = () => {
+      if (
+        flip
+          .getAnimations?.()
+          .some(
+            (a) =>
+              a.transitionProperty === "transform" && a.playState === "running",
+          )
+      )
+        return;
+      stage.classList.add("learned");
+      write("flipped", "1");
       const turned = flip.classList.toggle("turned");
       back.inert = !turned;
       c.setAttribute("aria-pressed", String(turned));
@@ -378,22 +513,23 @@ function mountTickets() {
         toggle();
       }
     };
+    paint(c, j);
+  });
+  function paint(c, j) {
     if (!window.Path2D) return;
-    drawTicket(
-      c,
-      {
-        ...me,
-        role: T[me.j],
-        duration,
-        round: r,
-        score: j === 0,
-        story: j === 2,
-        choices: [scene],
-        scene: 0,
-      },
-      false,
-      [1, 0, 2][j],
-    );
+    c.shareFile = null;
+    const ticket = (c.ticketData = {
+      ...me,
+      role: T[me.j],
+      duration,
+      round: r,
+      score: j === 0,
+      story: j === 2,
+      highlight: highlight(me, finalState.acts),
+      choices: [scene],
+      scene: 0,
+    });
+    drawTicket(c, ticket, false, [1, 0, 2][j]);
     c.setAttribute(
       "aria-label",
       labels[j] +
@@ -402,14 +538,14 @@ function mountTickets() {
         t(" · 翻面", " · Flip"),
     );
     c.toBlob((blob) => {
-      if (blob)
+      if (blob && c.ticketData === ticket)
         c.shareFile = new File(
           [blob],
           "ANMA-" + ["score", "role", "story"][j] + ".png",
           { type: "image/png" },
         );
     });
-  });
+  }
 }
 // Touch and trackpad use native momentum. Only emulate drag for a mouse.
 function bindTicketDrag(rail) {
@@ -467,50 +603,101 @@ function goTicket(j) {
   const rail = document.querySelector(".ticketRail");
   rail.scrollLeft = rail.children[j].offsetLeft - rail.children[0].offsetLeft;
 }
+function ratioLabel(vertical) {
+  return vertical
+    ? en
+      ? "9∶16 story · switch to 4∶5"
+      : "9∶16 竖屏 · 换成 4∶5"
+    : en
+      ? "4∶5 post · switch to 9∶16"
+      : "4∶5 帖子 · 换成 9∶16";
+}
+function ticketRatio(btn, j) {
+  const c = document.querySelectorAll(".ticketRail canvas")[j],
+    p = $("print");
+  const vertical = p.height === 1350;
+  p.height = vertical ? 1920 : 1350;
+  if (vertical) drawTicket(p, c.ticketData, true, [1, 0, 2][j]);
+  else p.getContext("2d").drawImage(c, 0, 0);
+  btn.textContent = ratioLabel(vertical);
+  const save = document.querySelector("#printroom .saveTicket");
+  if (save) save.textContent = en ? "Save image" : "保存图片";
+  const share = document.querySelector(".confirmShare");
+  if (share) {
+    share.disabled = true;
+    const serial = (p.serial = (p.serial || 0) + 1);
+    p.toBlob((blob) => {
+      if (!blob || p.serial !== serial) return;
+      p.shareFile = new File([blob], c.shareFile.name, { type: "image/png" });
+      share.disabled = false;
+    });
+  }
+}
 async function shareTicket(j, confirmed = false) {
   const c = document.querySelectorAll(".ticketRail canvas")[j];
-  const files = [c.shareFile];
+  const files = [(confirmed && $("print")?.shareFile) || c.shareFile];
+  const turned = !!c.closest(".turned");
+  let native = false;
   try {
-    if (
-      (confirmed || !c.closest(".turned")) &&
-      files[0] &&
-      navigator.share &&
-      navigator.canShare?.({ files })
-    ) {
+    native = !!(files[0] && navigator.share && navigator.canShare?.({ files }));
+    if (native && (confirmed || !turned)) {
       await navigator.share({ files });
       return;
     }
   } catch (err) {
     if (err.name === "AbortError") return;
+    native = false;
+    if (confirmed) {
+      // Sharing failed after the preview opened. Saving and the link remain.
+      document.querySelector(".confirmShare")?.remove();
+      document.querySelector("#printroom .saveTicket")?.classList.add("gold");
+      $("printStatus").innerHTML = pairText(
+        "未能打开系统分享，可以保存图片。",
+        "Couldn’t open the share sheet. Save the image instead.",
+      );
+      return;
+    }
   }
   popup(
-    en ? "Share" : "分享",
+    turned
+      ? en
+        ? "Share the front"
+        : "分享卡片正面"
+      : en
+        ? "Save ticket"
+        : "保存纪念车票",
     "<div id=printroom><small>" +
       pairText(
-        "仅分享正面，不含昵称和私人记录。",
+        "只含卡片正面，不含昵称和私人记录。",
         "Front only. No names or private notes.",
       ) +
       "</small><canvas id=print width=1080 height=1350></canvas>" +
-      (!confirmed &&
-      files[0] &&
-      navigator.share &&
-      navigator.canShare?.({ files })
+      B(ratioLabel(false), "ticketRatio(this," + j + ")", "ratioSwitch") +
+      (native
         ? B(
             pairText("分享正面", "Share front"),
             "shareTicket(" + j + ",true)",
-            "confirmShare",
+            "confirmShare gold",
           )
         : "") +
-      B(en ? "Save PNG" : "保存图片", "saveTicket()", "gold") +
-      B(en ? "Copy game link" : "复制游戏链接", "copyGame(this)") +
-      "</div>",
+      row(
+        B(
+          en ? "Save image" : "保存图片",
+          "saveTicket(this)",
+          "saveTicket" + (native ? "" : " gold"),
+        ) + B(en ? "Copy game link" : "复制游戏链接", "copyGame(this)"),
+      ) +
+      "<div id=printStatus role=status></div></div>",
     "ticket",
   );
+  $("print").dataset.name = c.shareFile?.name || "ANMA.png";
   $("print").getContext("2d").drawImage(c, 0, 0);
 }
-function saveTicket() {
+function saveTicket(btn) {
   const link = document.createElement("a");
   link.href = $("print").toDataURL();
-  link.download = "ANMA.png";
+  link.download = $("print").dataset.name;
   link.click();
+  // The browser reports nothing about the download itself.
+  btn.textContent = en ? "✓ Image ready" : "✓ 图片已生成";
 }

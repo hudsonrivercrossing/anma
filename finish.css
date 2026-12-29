@@ -385,3 +385,271 @@ body:has(#home:not([hidden])) #badge {
     animation-delay: 490ms;
   }
 }
+/* Night Express • sixth file */
+#learnNow {
+  background: none;
+  border: 0;
+  color: var(--soft);
+  min-height: 44px;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.recapTitle small,
+.lastMatch small,
+.readyAction {
+  display: block;
+  font: normal 13px/1.4 system-ui;
+  letter-spacing: 0;
+}
+.recapTitle small,
+.lastMatch small {
+  color: var(--soft);
+  margin-top: 3px;
+}
+.lastMatch {
+  text-align: left;
+}
+.roomNotice {
+  font-size: 14px;
+  color: var(--soft);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.guestRoom .readyTrack {
+  margin-bottom: 10px;
+}
+.seatMark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  font: 600 14px var(--face);
+  color: var(--soft);
+}
+.seat[data-ready="true"] .seatMark {
+  color: var(--good);
+  border-color: currentColor;
+}
+.guestRoom .seat strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.guestRoom .seat > span {
+  flex-shrink: 0;
+}
+.guestRoom + .dock .undoReady {
+  border: 1px solid var(--edge);
+  margin: 0;
+  color: inherit;
+}
+.ticketStage.learned .turnHint {
+  opacity: 0;
+  visibility: hidden;
+}
+#printroom .ratioSwitch {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  background: var(--panel);
+  color: var(--ink, #fff);
+  border: 1px solid var(--edge);
+  min-width: 60px;
+}
+#printroom .printFrame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+@media (max-height: 700px) {
+  .finish:has(.readyAction) .ticketRail {
+    --width: min(84%, max(195px, calc((100svh - 365px) * 0.8)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticketFlip {
+    transition: transform 390ms var(--arrive);
+  }
+  .ticketStage .turnHint {
+    transition:
+      opacity 160ms,
+      visibility 160ms;
+  }
+  #matrix td.deduced {
+    animation-delay: calc(150ms + var(--lag, 0ms));
+  }
+  #remaining .deltaNote {
+    animation-delay: 420ms;
+    animation-fill-mode: backwards;
+  }
+  .seatMark {
+    transition:
+      color 180ms,
+      border-color 180ms;
+  }
+}
+/* v49 • motion scale. One token per kind of feedback. High-frequency feedback
+   is shortest. Each token is used inside a reduced-motion guard. */
+:root {
+  --press: 120ms;
+  --toggle: 180ms;
+  --ready: 200ms;
+  --cell: 240ms;
+  --sheet: 260ms;
+  --confirm: 380ms;
+  --flip: 390ms;
+  --whisper: 500ms;
+  --finale: 750ms;
+  --turn-card: var(--whisper);
+  --travel: var(--sheet);
+}
+#matrix tr:first-child th {
+  height: auto;
+  padding-bottom: 2px;
+  line-height: 1.1;
+}
+#matrix tr:first-child th .animal {
+  display: block;
+  width: 20px;
+  height: 18px;
+  margin: 0 auto 1px;
+  color: var(--soft);
+}
+#matrix tr:first-child th.lit .animal,
+#matrix tr:first-child th.mineHead .animal {
+  color: var(--accent);
+}
+#dock .row button .animal {
+  display: inline-block;
+  margin-right: 3px;
+}
+.ticketStage {
+  --aura: #4fae90;
+}
+.ticketBody {
+  --reverse: #12302b;
+}
+.ticketBack .sixthMark {
+  flex: none;
+  opacity: 0.7;
+  margin-bottom: 6px;
+  --cut: var(--reverse);
+}
+.seatMark {
+  flex: none;
+}
+.readyButtons > button {
+  width: 100%;
+}
+.finish + .dock button.gold:disabled {
+  opacity: 1;
+}
+#pop[data-panel="ticket"] #printroom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+#pop[data-panel="ticket"] #print {
+  margin: 4px auto 0;
+  max-height: 44dvh;
+}
+#printroom .ratioSwitch {
+  position: static;
+  align-self: center;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: var(--soft);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#pop[data-panel="ticket"] #printroom > .confirmShare {
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--bg);
+}
+#pop[data-panel="ticket"] #printroom .row {
+  margin: 0;
+}
+#pop[data-panel="ticket"] #printroom .row button {
+  flex: 1;
+  min-height: 46px;
+}
+#pop[data-panel="ticket"] #printroom .row button:not(.gold) {
+  background: none;
+  border: 1px solid var(--edge);
+  color: inherit;
+}
+#printStatus:empty {
+  display: none;
+}
+#printStatus {
+  font-size: 13px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    transition-duration: var(--press);
+  }
+  .ticketFlip {
+    transition: transform var(--flip) var(--arrive);
+  }
+  #matrix td.deduced:not(.fresh),
+  #matrix td.deduced.y {
+    animation-duration: var(--confirm);
+  }
+  #matrix td.deduced.cascade {
+    animation-duration: var(--cell);
+  }
+  .seat.justReady > span {
+    animation-duration: var(--ready);
+  }
+  .seat.justReady .seatMark {
+    animation: readyStamp var(--ready) var(--arrive);
+  }
+  @keyframes readyStamp {
+    from {
+      transform: scale(0.82);
+      opacity: 0.4;
+    }
+  }
+  .readyTrack i,
+  .seatMark {
+    transition-duration: var(--ready);
+  }
+  #detailPanel[open] {
+    animation-duration: var(--sheet);
+  }
+}
+/* Selected and idle labels share one weight so the row never reflows. */
+.ticketIndex button,
+.ticketIndex button[aria-pressed="true"] {
+  font-weight: 600;
+}
+#nickHelp {
+  display: block;
+  margin: 4px 0 12px;
+  color: var(--soft);
+  font-size: 13px;
+  text-align: right;
+}
+.gold .readyAction {
+  color: inherit;
+  opacity: 0.8;
+}
+.linkField {
+  width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+}
+#pop[data-panel="confirm"] #content p {
+  margin: 4px 0 18px;
+  line-height: 1.6;
+}

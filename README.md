@@ -21,6 +21,9 @@ python3 -m http.server 8000
 - game.js 和 online.js 分别控制本地与联机流程。共用的查验界面在 game.js。确认抽牌前可以取消，抽牌后只能收起决策，不重新抽牌，不重置倒计时。
 - board.js 负责推理表及本席位情报反馈。onboarding.js 仅存提示编号与开关。guide.js 和 guide.css 管理独立教学，教学进度与正式牌局分开。
 - verdict.js、results-ui.js、replay.js、dossier.js 和 stories.js 分别处理揭晓、结算、复盘、卡片和故事。中英文及主题分别从 locale.js 和 style.css 维护。
+- 结局标题、战绩高光和故事选片都只读取本席位的私人日志，联机和练习共用 results-ui.js 中的 deeds。座右铭表和品牌符号在 dossier.js。
+- 动效时长统一使用 finish.css 顶部的变量，按下 120、切换 180、准备 200、格子 240、面板 260、确认 380、翻面 390、密谈揭晓 500、终局 750 毫秒。新增动效先选变量，并写在减少动态效果的条件之内。
+- 午夜牌桌是官方主视觉。分享卡、图标和链接预览图不随用户主题变化。
 - tests/ui-fixture.mjs 供界面测试共用，按 index.html 中的真实顺序加载脚本。
 
 ## 发布与回归

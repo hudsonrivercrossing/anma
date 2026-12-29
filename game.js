@@ -118,9 +118,7 @@ function settings() {
         ? B("退出房间", "exitRoom()", "leave")
         : B(
             "返回首页",
-            previewStyle
-              ? "location.assign(location.pathname)"
-              : "location.reload()",
+            previewStyle ? "location.assign(location.pathname)" : "goHome()",
           )) +
       "</div>"
     : "";
@@ -226,18 +224,48 @@ function restore() {
   if (o.inv) ask(...o.inv);
   else loop();
 }
-function launch() {
-  if (
-    read("state") &&
-    !confirm(
-      en
-        ? "Replace your unfinished game?"
-        : "重新发牌将替换未完成的牌局，继续吗？",
-    )
-  )
-    return;
+// Destructive choices use the app's own sheet. The safe choice comes first.
+function askFirst(title, body, label, action) {
+  popup(
+    title,
+    "<p>" +
+      body +
+      "</p>" +
+      row(
+        B(pairText("取消", "Cancel"), "closePop()") + B(label, action, "leave"),
+      ),
+    "confirm",
+  );
+  $("content").querySelector("button").focus({ preventScroll: true });
+}
+function launch(sure = false) {
+  if (read("state") && !sure)
+    return askFirst(
+      en ? "Start a new game?" : "重新发牌？",
+      pairText(
+        "未完成的练习局会被替换。",
+        "Your unfinished practice game will be replaced.",
+      ),
+      pairText("重新发牌", "Start over"),
+      "launch(true)",
+    );
   localRoom = { match: 0 };
   start();
+}
+function goHome() {
+  clearVerdict();
+  closePop();
+  dockSize?.disconnect();
+  freeTurn = false;
+  $("board").hidden = true;
+  $("board").innerHTML = "";
+  $("board").style.paddingBottom = "";
+  $("home").hidden = false;
+  $("historyBtn").textContent = "玩法";
+  $("badge").textContent = "暗码";
+  $("resume").hidden = !read("state");
+  w = -1;
+  scrollTo(0, 0);
 }
 function start() {
   clearVerdict();
@@ -380,6 +408,7 @@ function grid() {
     $("matrix").querySelector("table").rows[i + 1].classList.add("acting");
   const table = $("matrix").querySelector("table");
   table.className = "size" + letters.length;
+  table.rows[0].cells[letters.indexOf(T[v]) + 1]?.classList.add("mineHead");
   for (const a of seats) {
     if (a === v) table.rows[a + 1].classList.add("ownSeat");
     let th = table.rows[a + 1].cells[0];
@@ -415,7 +444,19 @@ function drawGrid() {
   let p = P[v];
   $("matrix").innerHTML =
     "<table><tr><th></th>" +
-    letters.map((x) => "<th>" + x + "</th>").join("") +
+    letters
+      .map(
+        (x) =>
+          '<th scope=col aria-label="' +
+          x +
+          " " +
+          alias(x) +
+          '">' +
+          animal(x) +
+          x +
+          "</th>",
+      )
+      .join("") +
     "</tr>" +
     seats
       .map(
@@ -469,7 +510,9 @@ function turnPanel(drawAction, talkAction) {
     (lock
       ? "本轮不能破案。可查验或密谈。"
       : r == 1
-        ? "你是 " + T[i] + "。先查验一位玩家。"
+        ? pairText("你的身份是", "Your role is ") +
+          roleCode(T[i]) +
+          pairText("。先查验一位玩家。", ". Check someone first.")
         : r == 2
           ? "密谈已开放，下轮可破案。"
           : "轮到你了") +
@@ -681,7 +724,7 @@ function renderGuess() {
       picks
         .map((x, a) =>
           B(
-            tag(a) + (x || "?"),
+            tag(a) + " " + (x ? animal(x) + x : "?"),
             "edit(" + a + ")",
             slot == a ? "gold" : "",
             !!fixed[a],
@@ -728,3 +771,5 @@ try {
     setTimeout(() => $("home").classList.remove("opening"), 600);
   }
 } catch {}
+if (!read("trained") && !read("state") && !read("last"))
+  $("learnNow").hidden = false;

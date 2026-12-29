@@ -225,7 +225,7 @@ function revealChanges(p, prior, state, delta) {
         { width: from + "%" },
         { width: hand.parentElement.style.getPropertyValue("--fill") },
       ],
-      { duration: 440, easing: "ease-out" },
+      { duration: 320, delay: 420, fill: "backwards", easing: "ease-out" },
     );
   }
   cells.forEach((cell, index) => {
@@ -241,7 +241,7 @@ function revealChanges(p, prior, state, delta) {
   }
   const messages = [];
   const clue = (j, op, x) =>
-    tag(j) + (op === "是" ? " = " : " ≠ ") + roleCode(x) + " " + x;
+    tag(j) + (op === "是" ? " = " : " ≠ ") + roleCode(x);
   const justMasked = mask && !prior.masked;
   if (justMasked)
     messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));

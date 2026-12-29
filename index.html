@@ -4,7 +4,18 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>暗码 · 午夜列车</title
-  ><link rel="stylesheet" href="style.css?v=47" />
+  ><link rel="stylesheet" href="style.css?v=49" />
+  <link rel="icon" href="sixth.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#102925">
+  <meta name="description" content="五名特工，六个代号。在午夜列车到站前认出所有人。Five agents. Six aliases. A deduction game for 1–5 players.">
+  <meta property="og:url" content="https://hudsonrivercrossing.github.io/anma/">
+  <meta property="og:image:alt" content="ANMA · Night Express. Five agents. Six aliases.">
+  <meta property="og:title" content="暗码 · ANMA">
+  <meta property="og:description" content="五名特工，六个代号。Five agents. Six aliases.">
+  <meta property="og:image" content="https://hudsonrivercrossing.github.io/anma/express.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
   <body>
     <header>
       <button
@@ -56,8 +67,9 @@
           <button class="gold" onclick="netForm(true)">创建房间</button
           ><button onclick="netForm(false)">加入房间</button>
         </div>
-        <button class="practice" onclick="launch(1)">单人练习</button>
+        <button class="practice" onclick="launch()">单人练习</button>
       </div>
+      <button id=learnNow hidden onclick="rules()" data-pair><span lang=zh>第一次玩？跟着查验一轮 ›</span><span lang=en>New here? Try a guided turn ›</span></button>
     </main>
     <div id="network" hidden role="status"></div>
     <div id="board" hidden></div>
@@ -75,25 +87,25 @@
       <h3>牌桌已锁定</h3>
       <button onclick="this.parentElement.close()">返回私人牌桌</button>
     </dialog>
-    <script src="engine/results.js?v=47"></script>
-    <script src="results-ui.js?v=47"></script>
-    <script src="engine/core.js?v=47"></script>
-    <script src="game.js?v=47"></script>
-    <script src="locale.js?v=47"></script>
-    <script src="board.js?v=47"></script>
-    <link rel="stylesheet" href="verdict.css?v=47" />
-    <script src="verdict.js?v=47"></script>
-    <script src="onboarding.js?v=47"></script>
-    <script src="dossier.js?v=47"></script>
-    <script src="online.js?v=47"></script>
-    <script src="preview.js?v=47"></script>
-    <link rel="stylesheet" href="studio.css?v=47" />
+    <script src="engine/results.js?v=49"></script>
+    <script src="results-ui.js?v=49"></script>
+    <script src="engine/core.js?v=49"></script>
+    <script src="game.js?v=49"></script>
+    <script src="locale.js?v=49"></script>
+    <script src="board.js?v=49"></script>
+    <link rel="stylesheet" href="verdict.css?v=49" />
+    <script src="verdict.js?v=49"></script>
+    <script src="onboarding.js?v=49"></script>
+    <script src="dossier.js?v=49"></script>
+    <script src="online.js?v=49"></script>
+    <script src="preview.js?v=49"></script>
+    <link rel="stylesheet" href="studio.css?v=49" />
     <script src="qr.js"></script>
-    <script src="stories.js?v=47"></script>
-    <script src="studio.js?v=47"></script>
-    <link rel="stylesheet" href="guide.css?v=47" />
-    <script src="guide.js?v=47"></script>
-    <link rel="stylesheet" href="replay.css?v=47" />
-    <script src="replay.js?v=47"></script>
-  <link rel="stylesheet" href="finish.css?v=47" /></body>
+    <script src="stories.js?v=49"></script>
+    <script src="studio.js?v=49"></script>
+    <link rel="stylesheet" href="guide.css?v=49" />
+    <script src="guide.js?v=49"></script>
+    <link rel="stylesheet" href="replay.css?v=49" />
+    <script src="replay.js?v=49"></script>
+  <link rel="stylesheet" href="finish.css?v=49" /></body>
 </html>

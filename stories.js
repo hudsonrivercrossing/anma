@@ -1,5 +1,5 @@
-// The journal only selects authored scenes. No journal text, player identifiers,
-// role, score or result is given to the story renderer.
+// The journal only selects authored scenes. No journal text, player identifier,
+// role or score is given to the story renderer.
 const scenesByEvent = [
   [
     /截获　/,
@@ -167,6 +167,56 @@ const scenesByEvent = [
     ],
   ],
   [
+    /你破案失败（只错一处）/,
+    [
+      "末班车",
+      "我把五个名字写在纸上。",
+      "列车到站的时候，",
+      "才发现写错了一个。",
+    ],
+    [
+      "Last Train",
+      "I wrote five names on a slip.",
+      "As the train pulled in,",
+      "I saw that one was wrong.",
+    ],
+  ],
+  [
+    /你破案失败(?!（)/,
+    ["抢答", "我举手举得太快。", "话说到一半，", "才发现自己并不确定。"],
+    [
+      "Too Soon",
+      "I raised my hand too fast.",
+      "Halfway through my answer",
+      "I realised I wasn’t sure.",
+    ],
+  ],
+  [
+    /截获　.*（又一条）/,
+    [
+      "隔墙有耳",
+      "两个人交换了谎言。",
+      "谁也没有得到答案。",
+      "我却听见了两个名字。",
+    ],
+    [
+      "Thin Walls",
+      "Two people traded lies.",
+      "Neither got an answer.",
+      "I heard both of their names.",
+    ],
+  ],
+  [
+    /^终　只差提交/,
+    ["到站铃", "答案已经写好。", "我正要举手，", "到站铃先响了。"],
+    [
+      "The Bell",
+      "I had the answer written down.",
+      "I was raising my hand",
+      "when the arrival bell rang.",
+    ],
+  ],
+  [
     /^$/,
     ["夜车", "列车驶进夜色。", "车票上写着目的地，", "偏偏没写，谁值得相信。"],
     [
@@ -177,10 +227,51 @@ const scenesByEvent = [
     ],
   ],
 ];
+// Rewrite the seat's own entries so authored scenes can match them. The
+// markers never reach the card. Only the scene they select does.
+function personalLog(log, seat, extra = {}) {
+  const own = "　P" + (seat + 1) + " 破案失败";
+  const leaks = {};
+  const lines = log
+    .slice()
+    .reverse()
+    .map((entry) =>
+      entry.includes(own)
+        ? entry.replace(
+            own,
+            "　你破案失败" + (extra.offByOne ? "（只错一处）" : ""),
+          )
+        : entry.includes("截获　") &&
+            (leaks[entry.split("　")[0]] =
+              (leaks[entry.split("　")[0]] || 0) + 1) > 1
+          ? entry + "（又一条）"
+          : entry,
+    )
+    .reverse();
+  if (extra.oneLeft) lines.unshift("终　只差提交");
+  return lines;
+}
 function storyOptions(log) {
-  const choices = scenesByEvent
+  let choices = scenesByEvent
     .slice(0, -1)
     .filter(([pattern]) => log.some((entry) => pattern.test(entry)));
+  const weight = ([re]) =>
+    /你破案失败/.test(re.source)
+      ? 7
+      : /又一条/.test(re.source)
+        ? 6
+        : /只差提交/.test(re.source)
+          ? 5.5
+          : /截获/.test(re.source)
+            ? 5
+            : /盲换/.test(re.source)
+              ? 4
+              : /背叛/.test(re.source)
+                ? 3
+                : 1;
+  if (choices.some(([re]) => /又一条/.test(re.source)))
+    choices = choices.filter(([re]) => re.source !== "截获　");
+  choices.sort((a, b) => weight(b) - weight(a));
   return choices.length ? choices : [scenesByEvent.at(-1)];
 }
 function ticketArt(ctx, h, colors, scene) {
