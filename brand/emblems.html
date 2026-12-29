@@ -1,62 +1,220 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>暗码 · The six emblems · draft</title>
-<link rel="stylesheet" href="tokens.css" />
-<style>
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif; padding:20px 16px 48px; }
-  main { max-width:900px; margin:auto; }
-  h1 { font:600 22px Georgia,serif; margin:0 0 4px; }
-  p { color:var(--soft); margin:0 0 16px; max-width:62ch; }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 20px; }
-  button { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--edge); border-radius:8px; min-height:44px; padding:0 14px; cursor:pointer; }
-  button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
-  section { background:var(--panel); border:1px solid var(--edge); border-radius:14px; padding:16px; margin-bottom:14px; }
-  .label { color:var(--soft); font-size:12px; letter-spacing:.06em; text-transform:uppercase; margin:0 0 10px; }
-  .six { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; text-align:center; }
-  @media (max-width:640px) { .six.big { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-  .six.big svg { width:100%; height:auto; max-width:120px; }
-  .six b { display:block; font:600 13px system-ui; margin-top:6px; }
-  .six small { color:var(--soft); display:block; font-size:12px; }
-  .sizes { display:flex; flex-direction:column; gap:12px; }
-  .sizes div { display:flex; gap:16px; align-items:center; }
-  .sizes span { width:44px; color:var(--soft); font-size:12px; }
-  .cells { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; max-width:360px; }
-  .cells div { background:var(--bg); border-radius:6px; padding:6px 0 3px; text-align:center; font:600 11px system-ui; color:var(--soft); }
-  .cells svg { display:block; margin:0 auto 2px; }
-  svg { color:var(--ink); }
-  body.tint svg[data-k="A"] { color:var(--role-albatross); } body.tint svg[data-k="B"] { color:var(--role-bear); }
-  body.tint svg[data-k="C"] { color:var(--role-crow); } body.tint svg[data-k="D"] { color:var(--role-deer); }
-  body.tint svg[data-k="E"] { color:var(--role-eagle); } body.tint svg[data-k="F"] { color:var(--role-fox); }
-</style>
-<main>
-  <h1>The six emblems · draft</h1>
-  <p>Seal shapes with one gap each. Below 24 pixels the gap is dropped and only the silhouette remains. Four heads face you, the crow perches in profile and the albatross is in flight. Judge the 20 pixel row first. Accent colours come from tokens.css.</p>
-  <div class="bar">
-    <button id="theme" aria-pressed="false">Light theme</button>
-    <button id="tint" aria-pressed="false">Accent colours</button>
-  </div>
-  <section><div class="label">Card size</div><div class="six big" id="big"></div></section>
-  <section><div class="label">Small sizes</div><div class="sizes" id="sizes"></div></section>
-  <section><div class="label">In the grid header, 20 px</div><div class="cells" id="cells"></div></section>
-</main>
-<script src="../emblems.js"></script>
-<script>
-  // Shapes come from ../emblems.js, the same file the game loads.
-  const names = { A: ["信天翁", "Albatross"], B: ["黑熊", "Bear"], C: ["乌鸦", "Crow"], D: ["白鹿", "Deer"], E: ["苍鹰", "Eagle"], F: ["赤狐", "Fox"] };
-  for (const k in emblems) [emblems[k].zh, emblems[k].en] = names[k];
-  const svg = (k, size) => animal(k, size > 24).replace("<svg ", `<svg data-k="${k}" width="${size}" height="${size}" `);
-  const keys = Object.keys(emblems);
-  big.innerHTML = keys.map((k) => `<div>${svg(k, 120)}<b>${k} · ${emblems[k].en}</b><small>${emblems[k].zh}</small></div>`).join("");
-  sizes.innerHTML = [20, 32, 44].map((n) => `<div><span>${n} px</span>${keys.map((k) => svg(k, n)).join("")}</div>`).join("");
-  cells.innerHTML = keys.map((k) => `<div>${svg(k, 20)}${k}</div>`).join("");
-  const toggle = (id, fn) => {
-    const b = document.getElementById(id);
-    b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); fn(on); };
-  };
-  toggle("theme", (on) => (document.documentElement.dataset.theme = on ? "light" : ""));
-  toggle("tint", (on) => document.body.classList.toggle("tint", on));
-</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>暗码 · The six emblems</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      padding: 20px 16px 48px;
+    }
+    main {
+      max-width: 900px;
+      margin: auto;
+    }
+    h1 {
+      font:
+        600 22px Georgia,
+        serif;
+      margin: 0 0 4px;
+    }
+    p {
+      color: var(--soft);
+      margin: 0 0 16px;
+      max-width: 62ch;
+    }
+    .bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+    }
+    button {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .label {
+      color: var(--soft);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .six {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .six.big {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .six.big svg {
+      width: 100%;
+      height: auto;
+      max-width: 120px;
+    }
+    .six b {
+      display: block;
+      font: 600 13px system-ui;
+      margin-top: 6px;
+    }
+    .six small {
+      color: var(--soft);
+      display: block;
+      font-size: 12px;
+    }
+    .sizes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sizes div {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .sizes span {
+      width: 44px;
+      color: var(--soft);
+      font-size: 12px;
+    }
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      max-width: 360px;
+    }
+    .cells div {
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 6px 0 3px;
+      text-align: center;
+      font: 600 11px system-ui;
+      color: var(--soft);
+    }
+    .cells svg {
+      display: block;
+      margin: 0 auto 2px;
+    }
+    svg {
+      color: var(--ink);
+    }
+    body.tint svg[data-k="A"] {
+      color: var(--role-albatross);
+    }
+    body.tint svg[data-k="B"] {
+      color: var(--role-bear);
+    }
+    body.tint svg[data-k="C"] {
+      color: var(--role-crow);
+    }
+    body.tint svg[data-k="D"] {
+      color: var(--role-deer);
+    }
+    body.tint svg[data-k="E"] {
+      color: var(--role-eagle);
+    }
+    body.tint svg[data-k="F"] {
+      color: var(--role-fox);
+    }
+  </style>
+  <main>
+    <h1>The six emblems</h1>
+    <p>
+      Seal shapes with one gap each. Below 24 pixels the gap is dropped and only
+      the silhouette remains. Fox, bear and deer face you, the eagle and the
+      crow are in profile, and the albatross is seen from above in flight. Judge
+      the 20 pixel row first. Accent colours come from tokens.css.
+    </p>
+    <div class="bar">
+      <button id="theme" aria-pressed="false">Light theme</button>
+      <button id="tint" aria-pressed="false">Accent colours</button>
+    </div>
+    <section>
+      <div class="label">Card size</div>
+      <div class="six big" id="big"></div>
+    </section>
+    <section>
+      <div class="label">Small sizes</div>
+      <div class="sizes" id="sizes"></div>
+    </section>
+    <section>
+      <div class="label">In the grid header, 20 px</div>
+      <div class="cells" id="cells"></div>
+    </section>
+  </main>
+  <script src="../emblems.js"></script>
+  <script>
+    // Shapes come from ../emblems.js, the same file the game loads.
+    const names = {
+      A: ["信天翁", "Albatross"],
+      B: ["黑熊", "Bear"],
+      C: ["乌鸦", "Crow"],
+      D: ["白鹿", "Deer"],
+      E: ["苍鹰", "Eagle"],
+      F: ["赤狐", "Fox"],
+    };
+    for (const k in emblems) [emblems[k].zh, emblems[k].en] = names[k];
+    const svg = (k, size) =>
+      animal(k, size > 24).replace(
+        "<svg ",
+        `<svg data-k="${k}" width="${size}" height="${size}" `,
+      );
+    const keys = Object.keys(emblems);
+    big.innerHTML = keys
+      .map(
+        (k) =>
+          `<div>${svg(k, 120)}<b>${k} · ${emblems[k].en}</b><small>${emblems[k].zh}</small></div>`,
+      )
+      .join("");
+    sizes.innerHTML = [20, 32, 44]
+      .map(
+        (n) =>
+          `<div><span>${n} px</span>${keys.map((k) => svg(k, n)).join("")}</div>`,
+      )
+      .join("");
+    cells.innerHTML = keys.map((k) => `<div>${svg(k, 20)}${k}</div>`).join("");
+    const toggle = (id, fn) => {
+      const b = document.getElementById(id);
+      b.onclick = () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", on);
+        fn(on);
+      };
+    };
+    toggle(
+      "theme",
+      (on) => (document.documentElement.dataset.theme = on ? "light" : ""),
+    );
+    toggle("tint", (on) => document.body.classList.toggle("tint", on));
+  </script>
 </html>

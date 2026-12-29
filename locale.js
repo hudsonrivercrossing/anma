@@ -34,7 +34,7 @@ const translations = {
     "Leaving hands your seat to a bot. Hosting transfers after 60s offline.",
 
   切换语言: "Language",
-  午夜列车: "NIGHT EXPRESS",
+  末班夜车: "LAST NIGHT TRAIN",
 
   "与 ": "With ",
   公开: "Public",
@@ -185,9 +185,8 @@ const translations = {
   第一次密谈: "First whisper",
   对方上次合作: "They cooperated last time",
   对方上次背叛: "They betrayed last time",
-  游戏振动: "Game vibration",
-  支持时: "if supported",
-  游戏提示音: "Game sounds",
+  振动: "Vibration",
+  提示音: "Sounds",
   从: "Solved among",
   种可能中猜中: "possibilities",
   锁定唯一答案: "Unique solution",
@@ -237,63 +236,63 @@ const translations = {
   送出: "Sent",
   破案失败: "guessed wrong",
   "6 位房间号": "6-character code",
-  赌神: "High Roller",
+  赌神: "Winged It",
   还剩: "With",
   种可能: "possibilities left",
   你押中了正确答案: "you guessed right",
-  神探: "Ace Detective",
+  神探: "Only One Awake",
   你锁定了唯一答案: "You found the unique solution",
   抢先破案: "and solved first",
-  一步之遥: "One Stop Short",
+  一步之遥: "Knew It, Said Nothing",
   你已经锁定答案: "You knew the answer",
   只差提交: "just one turn short",
-  老狐狸: "Silver Tongue",
+  老狐狸: "Lies for Sport",
   你成功背叛了: "You pulled off ",
   次: " times",
   被单方面背叛了: "They betrayed you ",
-  信任派: "The Believer",
+  信任派: "Fooled Again",
   你伸出橄榄枝: "You offered trust",
   却被背叛了: "but were betrayed ",
-  天选之人: "The Chosen One",
+  天选之人: "Lucky Bystander",
   别人互相背叛: "Others double-crossed each other",
   你截获了: "you intercepted ",
   条身份情报: " role clues",
-  外交家: "Diplomat",
+  外交家: "Everybody's Friend",
   你谈成了: "You secured ",
   次双向合作: " times both cooperated",
   全场最多: "most at the table",
-  双面间谍: "Double Agent",
+  双面间谍: "Plays Both Sides",
   你合作了: "You cooperated ",
   也背叛了: "and betrayed ",
-  神枪手: "Sharpshooter",
+  神枪手: "Never Misses",
   命中: "hits",
-  屡败屡战: "Repeat Offender",
+  屡败屡战: "Confidently Wrong",
   两次以上的冒险: "You took risks",
   留下了: "with ",
   个错误答案: " wrong guesses",
-  绝不信任: "No Deals",
+  绝不信任: "Trusts Nobody",
   次密谈: " whispers",
   你每次都选择了背叛: "you always betrayed",
-  老好人: "Soft Touch",
+  老好人: "Easy Mark",
   你始终选择合作: "you always cooperated",
-  千面人: "Shapeshifter",
+  千面人: "New Me",
   你选择了盲换: "You swapped blindly",
   旧身份从此无人认领: "leaving your old role unclaimed",
-  虚晃一枪: "The Feint",
+  虚晃一枪: "All Bluff",
   你拿到了面具: "You drew the Mask",
   最后保留了身份: "but kept your role",
-  独行侠: "Lone Wolf",
+  独行侠: "Antisocial Agent",
   你查验了: "You checked ",
   从未主动密谈: "never initiating a whisper",
-  迷雾之中: "In the Fog",
+  迷雾之中: "Here for the Snacks",
   还有: "Still ",
   谜底已经揭晓: "when time ran out",
-  情报员: "Informant",
+  情报员: "Office Gossip",
   通过密谈获得了: "Whispers gave you ",
   条新证据: " new clues",
-  调查员: "Investigator",
+  调查员: "Employee of the Month",
   你亲自查验了: "You checked ",
-  观察者: "Observer",
+  观察者: "Participation Award",
   你把候选范围缩小到: "You narrowed it down to ",
   操作已失效: "Action expired",
   房间不存在或已满: "Room missing or full",
@@ -454,7 +453,7 @@ function localize(root) {
 }
 function applyLanguage() {
   document.documentElement.lang = en ? "en" : "zh-CN";
-  document.title = en ? "ANMA · The Sixth Name" : "暗码 · 第六个名字";
+  document.title = en ? "ANMA · One ticket back" : "暗码 · 票只有一张";
   localize(document.body);
   document
     .querySelectorAll("[data-role-code]")
@@ -476,8 +475,9 @@ function preferences() {
     "<p translate=no>" +
     (en ? "Language" : "语言") +
     "</p><div class=row translate=no>" +
-    B(en ? "Chinese" : "中文", en ? "switchLang()" : "", en ? "" : "on") +
-    B(en ? "English" : "英文", en ? "" : "switchLang()", en ? "on" : "") +
+    // Each language is named in itself, so either reader can find theirs.
+    B("中文", en ? "switchLang()" : "", en ? "" : "on") +
+    B("English", en ? "" : "switchLang()", en ? "on" : "") +
     "</div><p translate=no>" +
     (en ? "Appearance" : "外观") +
     "</p>" +

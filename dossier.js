@@ -9,7 +9,7 @@ function flipHome(button) {
   button.innerHTML = [..."ABCDEF"]
     .map((x) =>
       x === down
-        ? '<i class="down">' + sixthMark(64) + "</i>"
+        ? '<i class="down">' + brandMark(64) + "</i>"
         : "<i>" + animal(x, true) + "</i>",
     )
     .join("");
@@ -123,12 +123,12 @@ function paintDossier() {
   drawTicket(c, d, tall);
   prepareShare(c);
 }
-// The game's mark: the sixth card, face down. One shape and one cut.
+// The game's mark: one card, face down. One shape and one cut.
 const markPath =
   "M21 7H43Q48 7 48 12V52Q48 57 43 57H21Q16 57 16 52V12Q16 7 21 7ZM32 20 41 32 32 44 23 32Z";
-function sixthMark(size = 32) {
+function brandMark(size = 32) {
   return (
-    '<svg class="sixthMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
+    '<svg class="brandMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
     size +
     '" height="' +
     size +
@@ -155,6 +155,32 @@ const roleMotto = {
   E: ["我在高处，每张桌子都看得见。", "From up here I can see every table."],
   F: ["你猜，我说了几句真话？", "Guess how many true things I said."],
 };
+// What a title is called on screen. The rules and the room server keep their
+// own names for them; these are what a friend would call you afterwards.
+const titleLabels = {
+  赌神: "歪打正着",
+  神探: "明白人",
+  一步之遥: "话到嘴边",
+  老狐狸: "体面人",
+  信任派: "厚道人",
+  天选之人: "捡现成的",
+  外交家: "有商有量",
+  双面间谍: "两面光",
+  神枪手: "一查一个准",
+  屡败屡战: "错得理直气壮",
+  绝不信任: "谁也信不过",
+  老好人: "老实人",
+  千面人: "改头换面",
+  虚晃一枪: "虚张声势",
+  独行侠: "特立独行",
+  迷雾之中: "一头雾水",
+  情报员: "消息灵通",
+  调查员: "事必躬亲",
+  观察者: "看热闹的",
+};
+function titleLabel(title) {
+  return en ? english(title) : titleLabels[title] || title;
+}
 const titleMotto = {
   赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
   天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
@@ -226,7 +252,7 @@ function motto(role, title) {
   return (
     pairedMotto[title]?.[role] ||
     titleMotto[title] ||
-    roleMotto[role] || ["午夜列车", "Night Express"]
+    roleMotto[role] || ["末班夜车", "Last Night Train"]
   );
 }
 // One base palette and the accent of the role the card belongs to. Cards keep
@@ -235,10 +261,7 @@ function drawTicket(c, d, tall) {
   const t = (a, b) => (en ? b : a);
   const ctx = c.getContext("2d"),
     h = c.height;
-  c.setAttribute(
-    "aria-label",
-    alias(d.role) + " · " + (en ? english(d.title) : d.title),
-  );
+  c.setAttribute("aria-label", alias(d.role) + " · " + titleLabel(d.title));
   const dark = palette.dark,
     light = palette.light;
   const own = dark.roles[d.role] || dark.accent;
@@ -264,14 +287,17 @@ function drawTicket(c, d, tall) {
   ) {
     ctx.textAlign = align;
     ctx.fillStyle = color;
-    // Name the CJK fallbacks so the title is a serif on every platform.
+    // The same two faces as the screens: a serif for English display type,
+    // the device's own sans for Chinese display type and for all labels.
+    const reading =
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.font =
-      "bold " +
+      "600 " +
       size +
       "px " +
-      (font === "Georgia"
-        ? 'Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif'
-        : 'Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif');
+      (font === "Georgia" && en
+        ? '"Iowan Old Style", "Palatino Linotype", Palatino, serif'
+        : reading);
     ctx.fillText(str, x, y, width);
   }
   ctx.globalAlpha = 1;
@@ -407,7 +433,7 @@ function roleFace(k, d) {
     "Arial",
     ink,
   );
-  textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
+  textAt(titleLabel(d.title), 540, base + 128, 103);
   textAt(
     t(...motto(d.role, d.title)),
     540,
@@ -433,8 +459,8 @@ function ticketFooter(k, d) {
   );
   textAt(
     t(
-      "五名特工，六个身份。别信任何人。",
-      "Five agents. Six roles. Trust no one.",
+      "五名特工，六个代号。别信任何人。",
+      "Five agents. Six codenames. Trust no one.",
     ),
     190,
     h - 82,

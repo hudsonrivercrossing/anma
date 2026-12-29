@@ -200,3 +200,17 @@ test("a refused or lost ready request does not leave the button stuck", () => {
     w3.close();
   }
 });
+
+test("settings end with the release number from the page's stylesheet stamp", () => {
+  run("settings()");
+  const stamp = w.document
+    .querySelector('link[href*="style.css?v="]')
+    .getAttribute("href")
+    .match(/v=(\d+)/)[1];
+  assert.match(
+    w.document.querySelector(".buildNote").textContent,
+    // Both languages are in the markup; only one is shown.
+    new RegExp("version " + stamp + " 版"),
+  );
+  run("closePop()");
+});

@@ -1,10 +1,10 @@
 // Renders the icons and the link preview from the same emblems and palette the
-// game uses. Run after changing emblems.js, sixth.svg or the colour script.
+// game uses. Run after changing emblems.js, mark.svg or the colour script.
 import { chromium } from "playwright";
 import fs from "node:fs";
 const root = import.meta.dirname + "/..";
 const read = (f) => fs.readFileSync(root + "/" + f, "utf8");
-const mark = read("sixth.svg");
+const mark = read("mark.svg");
 const b = await chromium.launch();
 for (const [n, file, inset] of [
   [180, "icon-180.png", 1],
@@ -28,7 +28,7 @@ for (const [n, file, inset] of [
 // Link preview, 1200 x 630. The six lead, the mark signs off.
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 await p.setContent(`<style>
- body{margin:0;width:1200px;height:630px;background:var(--bg);color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;display:grid;grid-template-rows:1fr auto;box-sizing:border-box;padding:64px 72px 56px}
+ body{margin:0;width:1200px;height:630px;background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,serif;display:grid;grid-template-rows:1fr auto;box-sizing:border-box;padding:64px 72px 56px}
  .six{display:flex;justify-content:space-between;align-items:center}
  .six svg{width:148px;height:148px}
  .foot{display:flex;align-items:flex-end;justify-content:space-between;border-top:2px solid var(--edge);padding-top:28px}
@@ -39,7 +39,7 @@ await p.setContent(`<style>
  .foot svg{width:84px;height:84px;overflow:visible}
 </style><style>${read("brand/tokens.css")}</style><style>${read("finish.css").match(/\.animal\[data-role="A"\][\s\S]*?\.animal\[data-role="F"\] \{[^}]*\}/)[0]}</style>
 <div class="six" id="six"></div>
-<div class="foot"><div><h1>暗码<small>ANMA</small></h1><p>五名特工，六个身份。别信任何人。</p><p class="en">Five agents. Six roles. Trust no one.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
+<div class="foot"><div><h1>ANMA<small>ONE TICKET BACK.</small></h1><p>Five agents. Six codenames. Trust no one.</p></div>${mark.replace('<rect width="64" height="64" rx="14" fill="#112623"/>', "")}</div>
 <script>${read("emblems.js")};six.innerHTML=[..."ABCDEF"].map(x=>animal(x,true)).join("")</script>`);
 await p.screenshot({ path: root + "/express.png" });
 await b.close();

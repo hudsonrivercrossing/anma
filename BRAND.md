@@ -14,26 +14,35 @@ The deduction grid is how players get to that feeling. The grid is the mechanism
 
 ## 2. Name and wording
 
-- **Current names:** 暗码, ANMA, and the subtitle 第六个名字 / The Sixth Name. They stay as they are for now.
-- **Open:** the final name is a phase 3 research task, covering availability and trademarks.
+- **Current names:** 暗码 in Chinese. The English name ANMA is a placeholder: it means nothing to an English reader and both app stores already carry apps of that name.
+- **Subtitle:** 票只有一张。/ One ticket back. It replaced 第六个名字 / The Sixth Name on 2026-12-29, when the story moved from "the sixth name" to six codenames and one return ticket.
+- **English name, open:** the English name must stand alone, with no Chinese beside it, because it is for English-speaking players. "Cipher" was considered and set aside: it translates 暗码 exactly, but the word alone is crowded in the app stores (mostly solo cryptogram puzzles) and would be hard to register or find. A public web search on 2026-12-29 found no board or card game titled exactly Cipher in this genre, and near names in the same theme (Decrypto, Decipher, Fire Emblem Cipher). That search is not a legal clearance and its results were not checked a second time. Avoid any name built on "Codenames", which is an existing party game.
+- **Open:** the final name remains a phase 3 research task, covering availability and trademarks.
 - **Rule that follows:** nothing in the identity may depend on the letters of the name. The emblems, colours, cards and voice must survive a rename.
 - **How friends say it:** "来一局暗码". On share cards, "上车" may be used as a second invitation.
 
-### One word for the hidden thing
+### Two words for the hidden thing, each with its place
 
-Players hide a **身份 / role**. Use that word wherever a player reads an instruction or presses a button.
+In the story, head office hands out **代号 / codenames**. In the rules, a player holds a **身份 / role**. They are the same thing, and the walkthrough says so once ("这个代号，就是你这一局的身份").
 
-| Word                     | Status                                       |
-| ------------------------ | -------------------------------------------- |
-| 身份 / role              | the only word in controls, rules and results |
-| 档案 / file              | costume only, on cards                       |
-| 代号, 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role      |
+| Word               | Where it is used                                                         |
+| ------------------ | ------------------------------------------------------------------------ |
+| 身份 / role        | controls, rules, notices, results: anything a player acts on             |
+| 代号 / codename    | the story, the tagline, cards, the waiting room: anything in brand voice |
+| 档案 / file        | costume only, on cards                                                   |
+| 名字, 暗牌, 隐藏牌 | to be replaced where they mean the role                                  |
+
+Never use both words in one sentence as if they were two things.
 
 ## 3. World
 
 The spy story is costume. It adds flavour and never replaces a plain instruction.
 
-> 午夜零点零五分，列车驶离站台。五名特工登上列车，却有六份身份档案。有人交换秘密，有人故意撒谎。在列车到站前，认出每个人的真实身份。
+> 零点零五分，末班夜车。六个位子，五个人。没人问第六个。信封里六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人一张，不许说。多的那张，留在空位上。背面写着任务：到站前，把每个人和代号对上。先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。
+
+The agents are tired employees, not heroes. Head office is vague, the paperwork is careless, and the job sounds routine. Nobody in this world is glamorous, and nobody explains anything.
+
+Under the routine there is something larger that no one mentions. The danger is never stated. It shows in plain facts: a sixth seat nobody asks about, one return ticket for five people, a station the train does not stop at. The reader should feel that something large is about to arrive, and that everyone aboard already suspects it.
 
 Buttons stay literal: 创建房间, 加入房间, 查验, 密谈, 破案.
 
@@ -50,10 +59,13 @@ Two registers, with a firm line between them.
 
 Rules for the brand voice:
 
+- **Weary, not cool.** The narrator has seen this job before and expects little from it. Instructions arrive half-explained and nobody is impressed.
+- **Dread in plain facts.** Menace is told in the same flat, everyday tone as everything else, through a plain fact that should not be true ("票只有一张。不像是数错了。") and a sign that it is already under way ("本该停的那一站亮着灯，过去了"). Never by threats, gore or capital letters.
 - **Deadpan.** A narrator who reports betrayal as calmly as a timetable. The humour comes from understatement.
 - **No exclamation marks, no congratulations, no explaining the joke.**
 - **Cards speak in first person, the game speaks in second.** "我从来不向别人问路" belongs to the player. "你破解了暗码" is the game speaking to them.
 - **Tease, never mock.** Lines as sharp as "你相信了三个人，三个人都骗了你" are fine. Losing should read as a story worth telling.
+- **Titles are what your friends would call you afterwards.** Short, funny and a little unfair, the kind of label someone screenshots and posts to the group. In Chinese they are written in the register of the tone references below: polite words for impolite behaviour ("体面人" for the one who lied best, "厚道人" for the one who was fooled), straight-faced idiom ("歪打正着", "错得理直气壮", "特立独行"), and no internet slang. In English: "Fooled Again", "Confidently Wrong", "Here for the Snacks". Tease the play, not the person. No detectives, gods or chosen ones.
 - **Two voices to write for:** the bragger and the betrayed.
 - **Same personality in Chinese and English.**
 
@@ -62,6 +74,7 @@ Tone references:
 - 《让子弹飞》 for people lying to each other politely across a table.
 - 《甲方乙方》 for warm, straight-faced pretending. Take the role-play and leave the dialect banter.
 - _The Grand Budapest Hotel_ for the calm, formal narrator.
+- _Slow Horses_ for the world itself: worn-out spies, an indifferent head office, dry office humour, and danger treated as one more chore. Take the weariness, the understatement and the sense of a bigger scheme behind an ordinary errand. Leave the swearing, the cruelty and anything that names its characters or places.
 - 王小波's essays for Chinese deadpan that stays clear of internet slang.
 
 ## 5. The six
@@ -122,9 +135,11 @@ Each animal has a short stylised call, under half a second, generated in code li
 
 ## 6. The mark
 
-The game's own mark is the sixth card: five cards fanned out behind one that stays face down. It is the rule of the game drawn as a picture, and it does not depend on the name.
+The game's own mark is one card lying face down, with a diamond on its back. It is your codename: the one thing you hold and may not say. It does not depend on the name.
 
-**Provisional, 2026-12-29:** the app currently uses a simpler drawing of the same idea, one face-down card with a diamond and no fan. It is in use until the mark is settled.
+An earlier version drew five cards fanned behind a sixth, for "the sixth name". The story no longer turns on a sixth person, so the fan is retired and the single card stays.
+
+**Still provisional:** the drawing is in use until the mark is settled alongside the English name.
 
 The animals lead on every surface. The mark signs off: icon, favicon, card footer, loading.
 
@@ -141,7 +156,24 @@ The animals lead on every surface. The mark signs off: icon, favicon, card foote
 
 ### Story stamps
 
-Each story scene has its own stamp, drawn on the same grid and in the same solid, cut-out style as the role emblems. The story card leads with the stamp and takes only its ink colour from the holder's role. Stamps are meant to be collected: seventeen exist today, in `stories.js`.
+Each story scene has its own stamp, drawn on the same grid and in the same solid, cut-out style as the role emblems. The story card leads with the stamp and takes only its ink colour from the holder's role. Stamps are meant to be collected: seventeen drawings exist today, in `stories.js`, for sixteen titles: one story has two versions and one box in the album.
+
+### Type
+
+System fonts only. Nothing is downloaded, so each device shows faces it already has and the brand looks the same from phone to phone. Decided 2026-12-29 from the specimen in `lab/type/`.
+
+| Role            | English                                                           | Chinese                                                                        |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Display         | Iowan Old Style, Palatino Linotype, Palatino                      | the device's own sans (PingFang SC, Noto Sans SC, Microsoft YaHei), weight 600 |
+| Reading, labels | the device's own interface face (San Francisco, Segoe UI, Roboto) | the same sans                                                                  |
+
+- Chinese display type is a sans on purpose: no Chinese serif is installed on every platform, and a faked bold Song looks worse than an honest Hei.
+- Titles use one weight, 600. Figures are lining and tabular wherever they change.
+- Capitals and wide tracking are for English labels only. Chinese is never set in bold caps style or tightly tracked.
+- Share cards are drawn with the same stacks as the screens.
+- Open for later: a self-hosted, subsetted Chinese display face (option C in the specimen), a single type scale of about nine sizes, and one label style across card fronts and backs.
+
+The Mask has its own glyph, a domino mask. The diamond belongs to the mark only.
 
 ## 8. Motion
 

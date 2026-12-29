@@ -378,7 +378,7 @@ body:has(#home:not([hidden])) #badge {
     animation-delay: 490ms;
   }
 }
-/* Night Express • sixth file */
+/* Last night train */
 #learnNow {
   background: none;
   border: 0;
@@ -508,7 +508,7 @@ body:has(#home:not([hidden])) #badge {
   margin-right: 3px;
 }
 
-.ticketBack .sixthMark {
+.ticketBack .brandMark {
   flex: none;
   opacity: 0.7;
   margin-bottom: 6px;
@@ -988,30 +988,6 @@ button.gold:disabled {
 .albumLink:empty {
   display: none;
 }
-.stampGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px 8px;
-  margin: 6px 0 14px;
-  text-align: center;
-}
-.stampCell .stamp {
-  width: 70%;
-  max-width: 64px;
-  height: auto;
-  color: var(--accent);
-}
-.stampCell small {
-  display: block;
-  margin-top: 4px;
-  line-height: 1.3;
-}
-.stampCell.missing .stamp {
-  color: var(--edge);
-}
-.stampCell.missing small {
-  color: var(--soft);
-}
 /* The whisper lesson: one line for what just happened, and how many of the
    four outcomes have been seen. */
 .whisperLine {
@@ -1051,9 +1027,6 @@ button.gold:disabled {
   text-wrap: pretty;
   animation: storyIn 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
   animation-delay: calc(var(--n) * 380ms);
-}
-.storyLines p:last-child {
-  color: var(--soft);
 }
 @keyframes storyIn {
   from {
@@ -1169,53 +1142,6 @@ button.gold:disabled {
   height: clamp(18px, 8cqw, 30px);
   margin: 2px auto;
 }
-/* Album: earned stamps are buttons, new ones carry a label. */
-button.stampCell {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  min-height: 44px;
-}
-.stampCell em {
-  position: absolute;
-  top: -4px;
-  right: 6px;
-  padding: 1px 6px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 700 11px/1.5 var(--ui, system-ui);
-  font-style: normal;
-}
-.stampStory {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  margin: 6px 0 18px;
-  text-align: center;
-}
-.stampStory .stamp {
-  width: 128px;
-  height: 128px;
-  color: var(--accent);
-  margin-bottom: 8px;
-}
-.stampStory p {
-  margin: 0;
-  font: 500 16px/1.6 var(--face);
-}
-@media (prefers-reduced-motion: no-preference) {
-  button.stampCell:active .stamp {
-    transform: scale(0.96);
-    transition: transform var(--press) ease-out;
-  }
-}
 /* Solve: the role nobody holds is shown but cannot be picked. */
 button.unclaimed:disabled {
   text-decoration: line-through;
@@ -1269,4 +1195,329 @@ button.unclaimed:disabled {
     display: block;
     animation: none;
   }
+}
+
+/* The release number, at the foot of Settings. */
+.buildNote {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* Short phones: the opening story sets smaller so less of it hides under the button. */
+@media (max-height: 620px) {
+  .storyLines {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .storyLines p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* v56 • Stamp album as head office's register: one ruled sheet of numbered
+   boxes. A stamp is inked into its box by hand, an unearned box stays empty.
+   These replace the v54 album rules. */
+.stampSheet,
+.stampFile {
+  display: grid;
+  gap: 12px;
+}
+.stampCount {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.stampCount b {
+  flex: none;
+  color: var(--ink);
+  font: 600 22px/1 var(--face);
+  font-variant-numeric: tabular-nums;
+}
+.stampGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--edge);
+}
+.stampCell {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+button.stampCell {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.stampCell:focus-visible {
+  outline-offset: -3px;
+}
+/* The box number, top left, as printed on the form. */
+.stampCell i {
+  justify-self: start;
+  padding-left: 4px;
+  color: var(--soft);
+  font: 500 11px/1 system-ui;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.stampCell .ink,
+.stampCell .slot {
+  width: min(48px, 64%);
+  aspect-ratio: 1;
+}
+.ink {
+  display: block;
+  color: var(--accent);
+  rotate: var(--tilt, 0deg);
+}
+.ink .stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* An empty box: the stamp's picture printed faintly, waiting for ink. */
+.stampCell .slot {
+  display: block;
+  color: var(--soft);
+  opacity: 0.22;
+}
+.stampCell .slot .stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stampCell small {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.stampCell small [lang="en"] {
+  font-size: 11px;
+  letter-spacing: 0;
+  hyphens: auto;
+}
+/* An empty box says nothing on the page. Its label is for screen readers. */
+.stampCell.missing small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* New: a clerk's mark beside the box number, in the same ink. */
+.stampCell em {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--accent);
+  font: 700 10px/1 system-ui;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  rotate: 3deg;
+}
+.stampCell.fresh i {
+  color: var(--accent);
+}
+.stampNote {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+/* One stamp's file. */
+.stampFile {
+  grid-template-rows: 1fr auto;
+}
+.stampFile > button {
+  width: 100%;
+}
+.stampStory {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+  padding: 8px 0 12px;
+  text-align: center;
+}
+.stampStory .ink {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 20px;
+}
+.stampStory h3 {
+  margin: 0 0 12px;
+  font: 600 22px/1.3 var(--face);
+  letter-spacing: 0.04em;
+}
+.stampStory h3::after {
+  content: "";
+  display: block;
+  width: 24px;
+  margin: 12px auto 0;
+  border-top: 1px solid var(--line);
+}
+.stampStory p {
+  margin: 0;
+  font: 500 16px/1.75 var(--face);
+  text-wrap: balance;
+}
+.stampStory small {
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.stampCell:hover {
+    background: var(--panel);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.stampCell {
+    transition: background-color 150ms ease-out;
+  }
+  button.stampCell .ink {
+    transition: scale var(--press) ease-out;
+  }
+  button.stampCell:active .ink {
+    scale: 0.96;
+  }
+  /* A stamp earned in the game just finished is pressed into its box once,
+     after the sheet has arrived. */
+  .stampSheet.arriving .fresh .ink,
+  .stampSheet.arriving .fresh em {
+    animation: stampPress var(--travel) var(--arrive) 200ms backwards;
+  }
+  @keyframes stampPress {
+    from {
+      opacity: 0;
+      scale: 1.12;
+    }
+  }
+  /* Album and file trade places with the stamp travelling between them. */
+  .stampStory .ink,
+  .stampCell.turning .ink {
+    view-transition-name: album-stamp;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(album-stamp) {
+    animation-duration: var(--travel);
+    animation-timing-function: var(--arrive);
+  }
+  ::view-transition-old(root) {
+    animation-duration: var(--snap);
+  }
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+  @supports not (view-transition-name: none) {
+    .stampStory {
+      animation: settleIn 200ms var(--arrive);
+    }
+  }
+}
+
+/* Walkthrough: Next shows which button it is pressing for you. */
+#briefing button.demoTap {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #briefing button.demoTap {
+    animation: demoTap 620ms var(--arrive) both;
+  }
+  @keyframes demoTap {
+    0% {
+      transform: none;
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 0%, transparent);
+    }
+    45% {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 45%, transparent);
+    }
+    100% {
+      transform: none;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+    }
+  }
+}
+
+/* Home: the album link is a quiet text link, the same as the one for new
+   players, and sits clear of the button above it. */
+#albumHome {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#albumHome + #learnNow {
+  margin-top: 0;
+}
+
+.maskGlyph {
+  vertical-align: -0.2em;
+}
+/* Home: break the tagline into even lines. */
+.pitch {
+  text-wrap: balance;
+}
+
+/* v56 • Type. System fonts only, so every device shows the same thing it
+   already has. English display type is a serif; Chinese display type is the
+   device's own sans, because no Chinese serif is present everywhere. */
+:root {
+  --reading:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui,
+    "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --face: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+}
+:root:lang(zh) {
+  --face: var(--reading);
+}
+/* Figures line up wherever they change. */
+body {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* One weight for titles. A Chinese sans needs it to read as a title at all. */
+.recapTitle strong,
+#briefing h3,
+.stampStory h3 {
+  font-weight: 600;
+}
+:root:lang(zh) :is(h1, h2, h3, .whisperLine, .roleReveal b, .brandLine) {
+  font-weight: 600;
+}
+:root:lang(zh) .storyLines p,
+:root:lang(zh) .stampStory p {
+  font-weight: 500;
 }

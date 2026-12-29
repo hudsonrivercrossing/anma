@@ -264,7 +264,7 @@ function resultTab(n) {
             .map(
               (
                 a,
-              ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${a.title}<span class=expand aria-hidden=true>＋</span></b></span>
+              ) => `<details class=placing data-me="${live ? v === a.j : H === 1 && a.j === 0}"><summary><span class=bar><strong>#${a.rank}　${titleName(a.j)}</strong><b>${pairText(titleLabels[a.title] || a.title, english(a.title))}<span class=expand aria-hidden=true>＋</span></b></span>
  <span class=track><i style="width:${a.progress}%"></i></span>
  <span class=bar><small>${a.progress}% · 剩 ${a.left} 种</small><small>${!live && H < 2 ? "练习局" : a.assisted ? "托管超半局 · 不计分" : "+" + formatPoints(a.points) + " 分"}</small></span></summary><p>${(live ? v === a.j : H === 1 && a.j === 0) ? pairText(...ownLine(a)) : publicLine(a)}</p>${scoreParts(a, rows)}</details>`,
             )
@@ -501,65 +501,160 @@ function albumLabel(fresh = 0) {
     (fresh ? pairText(" · 新 ", " · new ") + fresh : "")
   );
 }
-function stampStory(n) {
-  const scene = scenesByEvent[n];
-  popup(
-    en ? scene[2][0] : scene[1][0],
-    '<div class="stampStory">' +
-      stampSVG(storyStamps[n]) +
-      scene[en ? 2 : 1]
-        .slice(1)
-        .map((x) => "<p>" + x + "</p>")
-        .join("") +
-      "</div>" +
-      B(pairText("返回印章册", "Back to stamps"), "stampAlbum()"),
-    "album",
+// The album is head office's stamp register: sixteen numbered boxes, stamped
+// by hand. The box number is the stamp's place among the distinct titles.
+function stampNumber(n) {
+  const titles = [...new Set(scenesByEvent.map((s) => s[1][0]))];
+  return String(titles.indexOf(scenesByEvent[n][1][0]) + 1).padStart(2, "0");
+}
+// No two neighbours land at the same angle. Fixed per stamp, so it does not
+// move between visits.
+function inkedStamp(n) {
+  const tilt = [-3, 2, -1.5, 3.5, -2.5, 1, 4, -4, 2.5, -1, 3, -3.5, 1.5, -2][
+    n % 14
+  ];
+  return (
+    '<span class="ink" style="--tilt:' +
+    tilt +
+    'deg">' +
+    stampSVG(storyStamps[n]) +
+    "</span>"
   );
 }
-function stampAlbum() {
+// Swaps the album for one stamp's file, or back. Where the browser can, the
+// stamp itself travels between its box and the file.
+function albumTurn(render) {
+  const pop = $("pop");
+  if (
+    !pop.open ||
+    pop.dataset.panel !== "album" ||
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return render();
+  document.startViewTransition(render);
+}
+function stampStory(n) {
+  const scene = scenesByEvent[n],
+    sheet = $("pop").open && document.querySelector("#content .stampSheet");
+  // The sheet keeps the album's height, so only its contents turn over.
+  const height = sheet ? sheet.offsetHeight : 0;
+  for (const cell of document.querySelectorAll(".stampCell.turning"))
+    cell.classList.remove("turning");
+  document
+    .querySelector('.stampCell[data-stamp="' + n + '"]')
+    ?.classList.add("turning");
+  albumTurn(() =>
+    popup(
+      (en ? "Stamp No. " : "印章 No. ") + stampNumber(n),
+      '<div class="stampFile"' +
+        (height ? ' style="min-height:' + height + 'px"' : "") +
+        '><div class="stampStory">' +
+        inkedStamp(n) +
+        "<h3>" +
+        pairText(scene[1][0], scene[2][0]) +
+        "</h3>" +
+        [1, 2, 3]
+          .map((j) => "<p>" + pairText(scene[1][j], scene[2][j]) + "</p>")
+          .join("") +
+        "<small>" +
+        pairText("已盖章。没有人核对。", "Stamped. Nobody checked.") +
+        "</small></div>" +
+        B(pairText("返回印章册", "Back to stamps"), "stampAlbum(" + n + ")") +
+        "</div>",
+      "album",
+    ),
+  );
+}
+// `from` is the stamp whose file is being closed, if any.
+function stampAlbum(from) {
   const owned = ownedStamps();
   // Stamps earned in the game just finished, while its results are on screen.
   const justEarned =
     (document.querySelector("#board.ended .finish") &&
       finalState?.freshStamps) ||
     [];
+  const back = Number.isInteger(from);
   const seen = new Set();
+  let have = 0;
   const cells = scenesByEvent
     .map((scene, n) => {
       const key = scene[1][0];
       if (seen.has(key)) return "";
       seen.add(key);
-      const have = owned.has(key),
+      const number = "<i>" + stampNumber(n) + "</i>",
         fresh = justEarned.includes(key);
-      // An earned stamp opens its story. A missing one is only a shape.
-      return have
-        ? '<button class="stampCell' +
-            (fresh ? " fresh" : "") +
-            '" onclick="stampStory(' +
-            n +
-            ')">' +
-            stampSVG(storyStamps[n]) +
-            (fresh ? "<em>" + pairText("新", "New") + "</em>" : "") +
-            "<small>" +
-            pairText(scene[1][0], scene[2][0]) +
-            "</small></button>"
-        : '<div class="stampCell missing">' +
-            stampSVG(storyStamps[n]) +
-            "<small>?</small></div>";
+      // A missing stamp is the same picture, faint and grey: printed on the
+      // form, not yet stamped.
+      if (!owned.has(key))
+        return (
+          '<div class="stampCell missing">' +
+          number +
+          '<span class="slot">' +
+          stampSVG(storyStamps[n]) +
+          "</span><small>" +
+          pairText("未盖", "Blank") +
+          "</small></div>"
+        );
+      have++;
+      // An earned stamp opens its story.
+      return (
+        '<button class="stampCell' +
+        (fresh ? " fresh" : "") +
+        (back && from === n ? " turning" : "") +
+        '" data-stamp="' +
+        n +
+        '" onclick="stampStory(' +
+        n +
+        ')">' +
+        number +
+        (fresh ? "<em>" + pairText("新", "New") + "</em>" : "") +
+        inkedStamp(n) +
+        "<small>" +
+        pairText(scene[1][0], scene[2][0]) +
+        "</small></button>"
+      );
     })
     .join("");
-  popup(
-    en ? "Stamps" : "印章册",
-    '<div class="stampGrid">' +
-      cells +
-      "</div><p class=sub>" +
-      pairText(
-        "每个故事一枚印章，打出那段故事就能拿到。保存在这台设备的浏览器里。",
-        "One stamp per story. Play the story to earn it. Kept in this browser on this device.",
-      ) +
-      "</p>",
-    "album",
-  );
+  const left = seen.size - have;
+  const render = () => {
+    popup(
+      en ? "Stamps" : "印章册",
+      '<div class="stampSheet' +
+        (back ? "" : " arriving") +
+        '"><p class="stampCount"><b>' +
+        have +
+        " / " +
+        seen.size +
+        "</b><span>" +
+        (left
+          ? pairText(
+              "还空着 " + left + " 格。没有人来催。",
+              left +
+                (left === 1 ? " box" : " boxes") +
+                " still empty. Nobody has asked.",
+            )
+          : pairText(
+              "都盖满了。也没有人来查。",
+              "All stamped. Nobody has checked.",
+            )) +
+        '</span></p><div class="stampGrid">' +
+        cells +
+        '</div><p class="stampNote">' +
+        pairText(
+          "每个故事一枚印章，打出那段故事就能拿到。",
+          "One stamp per story. Play the story to earn it.",
+        ) +
+        "</p></div>",
+      "album",
+    );
+    if (back)
+      document
+        .querySelector('.stampCell[data-stamp="' + from + '"]')
+        ?.focus({ preventScroll: true });
+  };
+  if (back) albumTurn(render);
+  else render();
 }
 // Which story the player gets, and the one real event behind it.
 function storyForCard(me) {
@@ -645,7 +740,7 @@ function ticketBacks(me, rows, story) {
     "<h2>" +
       alias(T[me.j]) +
       " · " +
-      (en ? english(me.title) : me.title) +
+      titleLabel(me.title) +
       "</h2><p>" +
       t(...ownLine(me)) +
       "</p>",
@@ -847,7 +942,7 @@ function mountTickets(sceneOnly = false) {
     .map(
       (label, j) => `<article class="ticketSlide">
  <div class="ticketBody"><div class="ticketFlip"><canvas width="1080" height="1350" tabindex=0 role=button></canvas>
- <div class=ticketBack inert>${sixthMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
+ <div class=ticketBack inert>${brandMark(22)}<small class="reverseLabel">${[t("身份揭晓", "The reveal"), t("你的头衔", "Your title"), t("车厢逸闻", "Field notes")][j]}</small>${backs[j]}</div></div>
  <button class="ticketShare" aria-label="${t("分享", "Share ") + label}" onclick="shareTicket(${j})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H5.75A1.75 1.75 0 0 0 4 10.75v8.5C4 20.22 4.78 21 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25v-8.5A1.75 1.75 0 0 0 18.25 9H17M12 14V2.5m-4 4 4-4 4 4"/></svg></button></div></article>`,
     )
     .join("");

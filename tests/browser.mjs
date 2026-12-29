@@ -26,8 +26,8 @@ async function play(n, d) {
   assert.equal(await host.locator("#home .play button:visible").count(), 3);
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 2);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
-  await host.getByRole("button", { name: "英文", exact: true }).click();
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "English", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   assert.equal(
     await host.evaluate(() => english("还剩 24 种可能，你押中了正确答案。")),
@@ -35,7 +35,7 @@ async function play(n, d) {
   );
   assert.equal(await host.locator("#pen").count(), 0);
   await host.getByRole("button", { name: "How to play", exact: true }).click();
-  await host.getByText("00:05 · The Night Express").waitFor();
+  await host.getByText("00:05 · The Last Night Train").waitFor();
   const guideClick = async (name) => {
     await host
       .locator("#briefing")
@@ -45,26 +45,24 @@ async function play(n, d) {
       await host.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
     );
   };
+  // One button walks the lesson; the options inside are shown, not pressed.
   await guideClick("Turn over my card");
   assert.equal(await host.locator(".lesson0 .roleReveal").count(), 1);
   await guideClick("Next");
-  await guideClick(n === 5 ? "Cole" : "Leo");
-  await host
-    .getByText(n === 5 ? "24 possibilities left" : "96 possibilities left", {
-      exact: true,
-    })
-    .waitFor();
   await guideClick("Next");
-  await guideClick(n === 5 ? "Betray" : "Cooperate");
+  await host.getByText("24 possibilities left", { exact: true }).waitFor();
   await guideClick("Next");
-  await guideClick(n === 5 ? "Blind swap" : "Keep my role");
-  await guideClick("Next");
-  if (n === 5) {
-    await guideClick("Albatross");
-    await host.getByText("Wrong. Max is not the Albatross.").waitFor();
-    await guideClick("Guess again");
+  for (let seen = 1; seen <= 4; seen++) {
+    await guideClick("Next");
+    await host.getByText(seen + " of 4 outcomes seen").waitFor();
   }
-  await guideClick("Deer");
+  await guideClick("Next");
+  await guideClick("Next");
+  await host.getByText("You are now the Fox.", { exact: false }).waitFor();
+  await guideClick("Next");
+  await guideClick("Next");
+  await host.getByText("Wrong. Max is not the Albatross.").waitFor();
+  await guideClick("Next");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
   assert.equal(await host.locator(".reference").count(), 8);
@@ -74,8 +72,8 @@ async function play(n, d) {
   await host.getByRole("button", { name: "Close", exact: true }).click();
   await host.locator("#gear").click();
   assert.equal(await host.locator(".prefs .skins button").count(), 2);
-  assert.equal(await host.locator(".prefs [role=switch]").count(), 3);
-  await host.getByRole("button", { name: "Chinese", exact: true }).click();
+  assert.equal(await host.locator(".prefs [role=switch]").count(), 2);
+  await host.getByRole("button", { name: "中文", exact: true }).click();
   await host.locator("#pop > .bar button").click();
   await host.getByText("创建房间", { exact: true }).click();
   assert.equal(await host.locator("#level, #rule").count(), 0);
@@ -433,11 +431,9 @@ async function practice() {
   await p.locator("#pop > .bar button").click();
   await p.locator(".practice").click();
   await p.locator("#coach").waitFor();
+  // Hints are always on, so Settings carries no switch for them.
   await p.locator("#gear").click();
-  await p.locator("#hintToggle").uncheck();
-  assert.equal(await p.locator("#coach").count(), 0);
-  await p.locator(".resetTips").click();
-  assert(await p.locator("#hintToggle").isChecked());
+  assert.equal(await p.locator("#hintToggle, .resetTips").count(), 0);
   await p.locator("#pop > .bar button").click();
   await p.waitForSelector("#matrix");
   assert.equal(await p.evaluate(() => H), 1);

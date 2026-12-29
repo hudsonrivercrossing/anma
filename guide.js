@@ -3,8 +3,8 @@ function fieldGuide(t) {
     [
       t("怎样获胜", "How to win"),
       t(
-        "午夜列车上有五名特工、六个身份。一个身份无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
-        "Five agents board the Night Express. One of six roles goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
+        "末班夜车上有五名特工、六个身份。一个身份无人认领。按座位轮流行动，每回合选一项。首轮查验，第 2 轮可密谈，第 3 轮可破案。最先猜对五人身份就赢。",
+        "Five agents board the last night train. One of six roles goes unclaimed. Take one action in seat order. Check from round one, whisper from round two and solve from round three. Match all five first to win.",
       ),
     ],
     [
@@ -182,12 +182,60 @@ function tutorialStep(step) {
   lesson.pick = lesson.result = "";
   drawLesson();
 }
-// Max betrays until the player has seen both ways that goes, then cooperates,
-// so the two buttons alone reach all four outcomes.
-function lessonWhisper(share) {
-  lesson.partner = ["CB", "BB"].every((x) => lesson.seen.includes(x));
-  lesson.share = share;
-  drawLesson();
+// One button drives the whole lesson. A press either makes the next thing
+// happen, showing the tap that causes it, or moves on to the next screen.
+// Returns [which option is tapped, what it changes], or null when the screen
+// has nothing left to show.
+function lessonBeat() {
+  const s = lesson;
+  if (s.step === 0) return s.revealed ? null : ["", () => (s.revealed = true)];
+  if (s.step === 1) return s.checked ? null : ["check4", () => (s.checked = 4)];
+  if (s.step === 2) {
+    // He betrays you, you both betray, you betray him, you both cooperate.
+    const o = ["CB", "BB", "BC", "CC"][s.seen.length];
+    return o
+      ? [
+          o[0] === "C" ? "share" : "betray",
+          () => {
+            s.share = o[0] === "C";
+            s.partner = o[1] === "C";
+          },
+        ]
+      : null;
+  }
+  if (s.step === 3)
+    return s.swap === null ? ["swap", () => (s.swap = true)] : null;
+  if (s.step === 4) {
+    if (s.result === "win") return null;
+    // A wrong guess first, so its cost is seen, then the right one.
+    const x = s.result === "miss" ? "D" : "A";
+    return [
+      "pick" + x,
+      () => {
+        s.pick = x;
+        s.result = x === "D" ? "win" : "miss";
+      },
+    ];
+  }
+  return null;
+}
+function lessonNext() {
+  const beat = lessonBeat();
+  if (!beat) return tutorialStep(lesson.step + 1);
+  const root = $("briefing");
+  if (root.inert) return;
+  const target = beat[0] && root.querySelector('[data-demo="' + beat[0] + '"]');
+  const go = () => {
+    root.inert = false;
+    beat[1]();
+    drawLesson();
+  };
+  // Nothing to tap, or no animation support: just show the result.
+  if (!target || !target.animate) return go();
+  root.inert = true;
+  target.classList.add("demoTap");
+  target.scrollIntoView?.({ block: "nearest" });
+  setTimeout(go, matchMediaSafe() ? 260 : 620);
 }
 function drawLesson() {
   if (!new URLSearchParams(location.search).has("guide"))
@@ -223,7 +271,7 @@ function drawLesson() {
     ? ["You", "Max", "Iris", "Leo", "Cole"]
     : ["你", "麦克斯", "艾瑞丝", "里奥", "科尔"];
   const titles = [
-    t("00:05 · 午夜列车", "00:05 · The Night Express"),
+    t("00:05 · 末班夜车", "00:05 · The Last Night Train"),
     t("查验", "Check"),
     t("密谈", "Whisper"),
     t("面具", "The Mask"),
@@ -271,8 +319,13 @@ function drawLesson() {
       )
       .join("") +
     "</div>";
-  const action = (label, js, cls = "") =>
-    B(label, "lesson." + escapeText(js) + ";drawLesson()", cls);
+  // The options are shown as the game shows them, but only Next presses them.
+  const option = (label, mark) =>
+    '<button type="button" tabindex="-1" data-demo="' +
+    mark +
+    '">' +
+    label +
+    "</button>";
   const answer = (key, title) =>
     '<div class="lessonNote"><b>' + key + "</b><div>" + title + "</div></div>";
   const matrix = () =>
@@ -318,28 +371,27 @@ function drawLesson() {
   // Every screen is one short lead, one picture and one thing to tap.
   let lead = "",
     visual = "",
-    note = "",
-    done = false;
+    note = "";
   if (k === 0) {
     if (!s.revealed) {
       visual =
         '<div class="storyLines">' +
         [
           t(
-            "零点零五分，末班夜车驶出站台。外面下着雨，整节车厢只有五个人。",
-            "00:05. The last night train pulls out in the rain. Five people have the carriage to themselves.",
+            "零点零五分，末班夜车。六个位子，五个人。没人问第六个。",
+            "00:05, the last night train. Six seats, five people. Nobody asks about the sixth.",
           ),
           t(
-            "五个人都是特工，各带一个身份。乘客名单上，却写着六个。",
-            "All five are agents, one role each. The passenger list has six.",
+            "信封里六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人一张，不许说。多的那张，留在空位上。",
+            "Six codenames in the envelope: Albatross, Bear, Crow, Deer, Eagle, Fox. One each. Say nothing. The spare stays on the empty seat.",
           ),
           t(
-            "进隧道时，灯灭了三秒。再亮起来，名单上的名字全被擦掉了。",
-            "In the tunnel the lights go out for three seconds. When they return, every name on the list has been wiped.",
+            "背面写着任务：到站前，把每个人和代号对上。",
+            "The job is on the back: before the last stop, match everyone to a codename.",
           ),
           t(
-            "没有人承认是自己擦的。也没有人打算下车。",
-            "Nobody admits to it. Nobody plans to get off, either.",
+            "先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。",
+            "First to do it takes the return ticket. There is only one. It does not look like a miscount. The station where the train should have stopped goes by, lights on. Nobody looks up.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")
@@ -349,8 +401,8 @@ function drawLesson() {
         "</div>";
     } else {
       lead = t(
-        "你摸出自己的身份牌，只翻给自己看。",
-        "You find your own card and turn it over where only you can see.",
+        "你摸出自己那一张，只翻给自己看。这个代号，就是你这一局的身份。",
+        "You find your own card and turn it over where only you can see. That codename is your role for this game.",
       );
       visual =
         '<div class="roleReveal role demoFlip" data-role="C">' +
@@ -359,10 +411,9 @@ function drawLesson() {
         t("你是乌鸦", "You are the Crow") +
         "</b></div>";
       note = t(
-        "终点站之前，认出另外四个人各是谁。先认全的人赢。其余的人，到站再解释。",
-        "Before the last stop, work out who the other four are. First to name them all wins. The rest can explain themselves on arrival.",
+        "你可以查人，也可以找人私下交换情报。对方给你的，不一定是真的。",
+        "You can check people, or trade intel in private. What they hand you is not always true.",
       );
-      done = true;
     }
   }
   if (k === 1) {
@@ -381,13 +432,12 @@ function drawLesson() {
         '</small><div class="guideTargets">' +
         persons
           .slice(1)
-          .map((p, j) => action(p, "checked=" + (j + 1)))
+          .map((p, j) => option(p, "check" + (j + 1)))
           .join("") +
         "</div>";
     } else {
       const hit = s.checked === 4,
         left = hit ? 24 : 96;
-      done = true;
       lead = hit
         ? t(persons[4] + "就是黑熊。", persons[4] + " is the Bear.")
         : t(
@@ -413,7 +463,6 @@ function drawLesson() {
       "Max leans in. “Trade clues?” You each choose in secret and show together.",
     );
     if (s.share !== null) {
-      done = true;
       const outcome = (s.share ? "C" : "B") + (s.partner ? "C" : "B");
       s.seen = [...new Set([...(s.seen || []), outcome])];
       visual =
@@ -463,13 +512,15 @@ function drawLesson() {
     visual +=
       "<small>" +
       (s.share === null
-        ? t("你怎么选？", "What do you choose?")
-        : t(
-            "再选一次，看看别的结局。",
-            "Choose again to see another ending.",
-          )) +
+        ? t(
+            "你可以合作，也可以背叛。他也一样。",
+            "You can cooperate or betray. So can he.",
+          )
+        : s.seen.length < 4
+          ? t("下一步，看另一种结局。", "Next shows another ending.")
+          : t("四种结局都在这了。", "Those are all four endings.")) +
       "</small>" +
-      row(B(share, "lessonWhisper(true)") + B(betray, "lessonWhisper(false)"));
+      row(option(share, "share") + option(betray, "betray"));
     note = t(
       "合作：交出线索。背叛：只拿不给。",
       "Cooperate: hand over clues. Betray: take without giving.",
@@ -501,15 +552,14 @@ function drawLesson() {
         "You check again. This time you draw the Mask, not a role card.",
       );
       visual += row(
-        action(t("不换身份", "Keep my role"), "swap=false") +
-          action(t("盲换身份", "Blind swap"), "swap=true"),
+        option(t("不换身份", "Keep my role"), "keep") +
+          option(t("盲换身份", "Blind swap"), "swap"),
       );
       note = t(
         "可以和没人认领的那个身份对调，换之前看不到它是谁。只能现在决定。",
         "You may trade roles with the unclaimed one, unseen. Decide now or never.",
       );
     } else {
-      done = true;
       lead = s.swap
         ? t(
             "你现在是赤狐。乌鸦成了没人认领的身份。",
@@ -555,41 +605,25 @@ function drawLesson() {
       note = answer(
         t("破案成功", "Case solved"),
         t(
-          "第六个身份" + alias(spare) + "没人认领。破案不用管它。",
-          "The sixth role, the " +
+          "多出来的那个身份是" + alias(spare) + "，没人认领。破案不用管它。",
+          "The spare role, the " +
             alias(spare) +
             ", went unclaimed. You never need to name it.",
         ),
       );
-    else if (miss) {
-      visual += action(
-        t("再猜一次", "Guess again"),
-        'pick="";lesson.result=""',
-        "gold",
-      );
-      note = t(
-        "真实对局里，猜错要停一轮才能再破案。别人只知道你猜错了，不知道你猜的是什么。",
-        "In a real game a wrong guess costs you one round before you can solve again. Others learn only that you missed, not what you guessed.",
-      );
-    } else {
+    else {
       visual += row(
-        ["A", "D"]
-          .map((x) =>
-            action(
-              alias(x),
-              'pick="' +
-                x +
-                '";lesson.result="' +
-                (x === "D" ? "win" : "miss") +
-                '"',
-            ),
+        ["A", "D"].map((x) => option(alias(x), "pick" + x)).join(""),
+      );
+      note = miss
+        ? t(
+            "真实对局里，猜错要停一轮才能再破案。别人只知道你猜错了，不知道你猜的是什么。",
+            "In a real game a wrong guess costs you one round before you can solve again. Others learn only that you missed, not what you guessed.",
           )
-          .join(""),
-      );
-      note = t(
-        "第 3 轮起可以破案。没把握时，也可以先继续查验。",
-        "You can solve from round three. If unsure, keep checking first.",
-      );
+        : t(
+            "第 3 轮起可以破案。先对全五个人的赢。",
+            "You can solve from round three. First to match all five wins.",
+          );
     }
   }
   if (k === 5) {
@@ -631,24 +665,18 @@ function drawLesson() {
             "closePop()",
             "gold",
           )
-      : k === 0 && !s.revealed
-        ? action(
-            t("翻开我的身份牌", "Turn over my card"),
-            "revealed=true",
-            "gold",
-          )
-        : row(
-            (k ? B(t("上一步", "Back"), "tutorialStep(" + (k - 1) + ")") : "") +
-              (done || s.result === "win"
-                ? B(
-                    k === 4
-                      ? t("完成教学", "Finish walkthrough")
-                      : t("下一步", "Next"),
-                    "tutorialStep(" + (k + 1) + ")",
-                    "gold",
-                  )
-                : ""),
-          );
+      : row(
+          (k ? B(t("上一步", "Back"), "tutorialStep(" + (k - 1) + ")") : "") +
+            B(
+              k === 0 && !s.revealed
+                ? t("翻开我的身份牌", "Turn over my card")
+                : k === 4 && s.result === "win"
+                  ? t("完成教学", "Finish walkthrough")
+                  : t("下一步", "Next"),
+              "lessonNext()",
+              "gold",
+            ),
+        );
   $("briefing").innerHTML =
     header +
     '<div class="steps" role="img" aria-label="' +
@@ -666,7 +694,7 @@ function drawLesson() {
     (lead ? "<p>" + lead + "</p>" : "") +
     '<div class="lesson lesson' +
     k +
-    '">' +
+    '" inert>' +
     visual +
     "</div>" +
     (note ? '<div class="guideHint">' + note + "</div>" : "") +

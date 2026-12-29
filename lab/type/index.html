@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-plat="apple" data-copy="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type specimen · lab</title>
+<link rel="stylesheet" href="../../brand/tokens.css">
+<!-- Simulation fonts. None of these would ship. They stand in for what Android and
+     Windows have installed, and for the one file option C would self-host.
+     Aliased at runtime from the Google Fonts CDN (see the script at the end). -->
+<style id="local-sims">
+  /* Windows stand-ins built from fonts on a Mac. Elsewhere they miss and the next family is used. */
+  @font-face { font-family: "SW Palatino"; font-weight: 400; src: local("Palatino Linotype"), local("Palatino-Roman"), local("Palatino"); }
+  @font-face { font-family: "SW Palatino"; font-weight: 700; src: local("Palatino Linotype Bold"), local("Palatino-Bold"), local("Palatino Bold"); }
+  /* SimSun is a light Song with no bold. Songti SC Light is the nearest thing on a Mac; bold is left for the browser to fake, as Windows does. */
+  @font-face { font-family: "SW SimSun"; font-weight: 400; src: local("SimSun"), local("STSongti-SC-Light"), local("Songti SC Light"); }
+</style>
+<style>
+  :root {
+    color-scheme: dark;
+    --ui: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  [data-theme="light"] { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 var(--ui);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  header.top { padding: 20px 16px 8px; max-width: 1500px; margin: 0 auto; }
+  header.top h1 { font-size: 20px; line-height: 1.2; margin: 0 0 6px; font-weight: 650; }
+  header.top p { margin: 0 0 8px; color: var(--soft); max-width: 68ch; text-wrap: pretty; }
+  .bar {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    border-bottom: 1px solid var(--edge); padding: 8px 16px;
+    display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  }
+  .seg { display: inline-flex; max-width: 100%; border: 1px solid var(--edge); border-radius: 9px; overflow-x: auto; scrollbar-width: none; }
+  .seg button {
+    font: 600 12px/1 var(--ui); padding: 9px 10px; min-height: 34px;
+    background: none; color: var(--soft); border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .seg button + button { border-left: 1px solid var(--edge); }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--accent); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #status { font-size: 12px; color: var(--soft); padding: 8px 16px 0; max-width: 1500px; margin: 0 auto; }
+  #status b { color: var(--ink); font-weight: 600; }
+  #status .miss { color: var(--bad); }
+
+  main { padding: 8px 16px 48px; max-width: 1500px; margin: 0 auto; }
+  .opts { display: grid; gap: 28px 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  [data-plat="all"] .opts { grid-template-columns: 1fr; }
+  .opt > h2 { font-size: 16px; line-height: 1.3; margin: 16px 0 2px; font-weight: 650; }
+  .opt > h2 small { font: 600 11px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase;
+    border: 1px solid var(--line); border-radius: 99px; padding: 3px 7px; margin-left: 6px; color: var(--soft); vertical-align: 2px; white-space: nowrap; }
+  .opt > h2 small.dl { color: var(--accent); border-color: var(--accent); }
+  .opt > p { margin: 0 0 10px; color: var(--soft); font-size: 13px; max-width: 62ch; text-wrap: pretty; }
+  .plats { display: grid; gap: 14px; }
+  [data-plat="all"] .plats { grid-auto-flow: column; grid-auto-columns: minmax(330px, 358px); overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  [data-plat="all"] .plat { scroll-snap-align: start; }
+  html:not([data-plat="all"]) .plat { display: none; }
+  [data-plat="apple"] .plat[data-p="apple"],
+  [data-plat="android"] .plat[data-p="android"],
+  [data-plat="oem"] .plat[data-p="oem"],
+  [data-plat="win"] .plat[data-p="win"] { display: block; }
+
+  .plat { border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; background: var(--bg); }
+  .plat > figcaption { font-size: 12px; line-height: 1.4; padding: 8px 12px; background: var(--panel); color: var(--soft); }
+  .plat > figcaption b { color: var(--ink); font-weight: 600; }
+  .plat > figcaption i { font-style: normal; display: block; }
+  .plat > figcaption .sim { color: var(--accent); }
+  [data-copy="zh"] .plat [lang="en"]:not(.keep), [data-copy="en"] .plat [lang^="zh"]:not(.keep) { display: none; }
+
+  /* ───────── The specimen itself. Every rule below is the proposed scale. ───────── */
+  .spec { padding: 18px 14px 16px; font-family: var(--r); font-size: 15px; line-height: 1.55;
+          font-synthesis-style: none; /* never a slanted Chinese glyph */ }
+  .spec:lang(zh) { line-height: 1.65; line-break: strict; }
+  .spec > * + * { margin-top: 18px; }
+  .spec hr { border: 0; border-top: 1px solid var(--edge); margin: 18px 0 0; }
+  .d { font-family: var(--d-en); }
+  .d:lang(zh) { font-family: var(--d-zh); }
+
+  /* name: 40 / 1.1 */
+  .name { font-size: 40px; line-height: 1.1; font-weight: 700; margin: 0; text-align: center;
+          letter-spacing: .12em; text-indent: .12em; }
+  .name:lang(zh) { letter-spacing: .25em; text-indent: .25em; font-weight: var(--w-zh-title, 700); }
+  /* subtitle: 14, display face, wide */
+  .sub { display: block; text-align: center; color: var(--accent); margin-top: 8px;
+         font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: .14em; text-indent: .14em; text-transform: uppercase; }
+  .sub:lang(zh) { font-size: 15px; letter-spacing: .18em; text-indent: .18em; text-transform: none; font-weight: var(--w-zh-title, 700); }
+  .pitch { text-align: center; color: var(--soft); margin: 10px 0 0; text-wrap: balance; }
+  .meta { display: block; text-align: center; color: var(--soft); font-size: 12px; line-height: 1.4; letter-spacing: .04em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  /* buttons: 16 / 1.2, 600 */
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { font: inherit; font-size: 16px; line-height: 1.2; font-weight: 600; white-space: nowrap; user-select: none;
+         min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .btn.gold { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+  .btn:lang(zh) { letter-spacing: .04em; }
+
+  /* heading: 22 / 1.25 */
+  .h { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 0 0 8px; color: var(--accent); text-wrap: balance;
+       font-variant-numeric: lining-nums tabular-nums; }
+  .h:lang(zh) { font-weight: var(--w-zh-title, 700); letter-spacing: .02em; }
+  .h .n { font-family: var(--n); }
+  /* story: 16 / 1.6 (zh 1.8) */
+  .story p { font-size: 16px; line-height: 1.6; margin: 0; font-weight: 400; text-wrap: pretty; max-width: 34em; }
+  .story p + p { margin-top: .55em; }
+  .story:lang(zh) p { line-height: 1.8; font-weight: var(--w-zh-story, 500); }
+
+  /* result card */
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; background: var(--panel); }
+  .label { display: block; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--soft);
+           letter-spacing: .12em; text-transform: uppercase; }
+  .label:lang(zh) { letter-spacing: .15em; text-transform: none; }
+  .card .h { color: var(--ink); margin: 8px 0 4px; }
+  .card .h em { font-style: normal; color: var(--role-deer); }
+  .card p { margin: 0; color: var(--soft); text-wrap: pretty; }
+  .card footer { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+  .rank { font-family: var(--n); font-size: 30px; line-height: 1; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+  .card footer span { font-size: 13px; line-height: 1.4; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+  /* notebook grid */
+  .count { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; line-height: 1.4; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .count b { font-family: var(--n); font-size: 18px; line-height: 1.2; font-weight: 400; letter-spacing: .08em; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+  .count b:lang(zh) { font-family: var(--d-zh); font-weight: var(--w-zh-story, 500); }
+  table.grid { width: 100%; border-collapse: separate; border-spacing: 3px; margin-top: 6px; table-layout: fixed; }
+  .grid th { font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: .04em; color: var(--soft); padding: 2px 0; }
+  .grid tbody th { width: 56px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+  .grid tbody th small { display: block; font-size: 11px; font-weight: 400; color: var(--soft); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .grid td { background: var(--panel); border-radius: 7px; height: 38px; text-align: center; font-size: 20px; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .grid td.y { color: var(--good); font-weight: 700; }
+
+  /* album count */
+  .album { display: flex; align-items: baseline; gap: 12px; }
+  .album b { font-family: var(--n); font-size: 22px; line-height: 1; font-weight: 700; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+  .album span { font-size: 13px; line-height: 1.4; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+  .notes { margin-top: 32px; border-top: 1px solid var(--edge); padding-top: 16px; color: var(--soft); font-size: 13px; max-width: 72ch; }
+  .notes h3 { color: var(--ink); font-size: 14px; margin: 16px 0 4px; }
+  .notes ul { margin: 0; padding-left: 18px; } .notes li + li { margin-top: 4px; }
+  .notes code { font-size: 12px; color: var(--ink); overflow-wrap: break-word; }
+  table.scale { border-collapse: collapse; font-size: 12px; width: 100%; font-variant-numeric: tabular-nums; }
+  .scale th, .scale td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--edge); vertical-align: top; }
+  .scale th { color: var(--ink); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Type specimen: three options</h1>
+  <p>The same real copy set three ways, and for each way a rendering of what Apple, Android and Windows would actually pick. Nothing here is loaded by the game.</p>
+</header>
+
+<div class="bar" role="toolbar" aria-label="Specimen controls">
+  <div class="seg" data-set="plat" aria-label="Platform">
+    <button data-v="apple">Apple</button><button data-v="android">Android</button><button data-v="oem">No Song</button><button data-v="win">Windows</button><button data-v="all">All</button>
+  </div>
+  <div class="seg" data-set="copy" aria-label="Language">
+    <button data-v="zh">中文</button><button data-v="en">English</button>
+  </div>
+  <div class="seg" data-set="theme" aria-label="Theme">
+    <button data-v="dark">Dark</button><button data-v="light">Light</button>
+  </div>
+</div>
+<p id="status" role="status">Loading comparison fonts from the Google Fonts CDN…</p>
+
+<main>
+  <div class="opts" id="opts"></div>
+
+  <section class="notes">
+    <h3>How honest each column is</h3>
+    <ul>
+      <li><b>Apple</b> is real only when this page is opened on an Apple device: it uses the fonts installed there.</li>
+      <li><b>Android</b> uses the real typefaces Android ships (Roboto, Noto Serif, Noto Sans SC, Noto Serif SC), fetched from the CDN, but drawn by this browser's text engine, not Android's. Android carries only the Regular weight of its Song, so bold titles are faked by the browser, here as there.</li>
+      <li><b>Android, no Song</b> is the same with the Chinese serif removed, as on phones whose maker left it out. Which makers do is not verified.</li>
+      <li><b>Windows 10</b> is the weakest simulation. Palatino stands in for Palatino Linotype (same design), Open Sans for Segoe UI, Noto Sans SC for Microsoft YaHei, and Songti SC Light with faked bold for SimSun. Treat it as a sketch of weight and class, not of letterforms.</li>
+      <li><b>Option C's Song</b> is Noto Serif SC SemiBold from the CDN. In the game it would be one self-hosted, subsetted file.</li>
+    </ul>
+    <h3>Recommended stacks (option C)</h3>
+    <ul>
+      <li>Display, English: <code>"Iowan Old Style", "Palatino Linotype", Palatino, serif</code></li>
+      <li>Display, Chinese: <code>"Iowan Old Style", "Palatino Linotype", Palatino, "Anma Song", "Songti SC", "Noto Serif SC", serif</code></li>
+      <li>Reading, both: <code>-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif</code></li>
+      <li>Numerals: the reading stack with <code>tabular-nums</code>; display numerals use the English display stack with <code>lining-nums tabular-nums</code>. Georgia is left out because its figures are old-style.</li>
+    </ul>
+    <h3>Proposed scale (used by all three options above)</h3>
+    <div class="scroll"><table class="scale">
+      <tr><th>Role</th><th>Face</th><th>Size / leading</th><th>Weight</th><th>Tracking</th></tr>
+      <tr><td>Name</td><td>display</td><td>40 / 1.1</td><td>700 (zh 600 in C)</td><td>en .12em, zh .25em</td></tr>
+      <tr><td>Verdict, rank numeral</td><td>display, numerals</td><td>30 / 1.1</td><td>700</td><td>0</td></tr>
+      <tr><td>Heading, card title, album count</td><td>display</td><td>22 / 1.25</td><td>700</td><td>en 0, zh .02em</td></tr>
+      <tr><td>Round badge</td><td>display</td><td>18 / 1.2</td><td>400</td><td>.08em</td></tr>
+      <tr><td>Story line</td><td>display</td><td>16 / 1.6, zh 1.8</td><td>400, zh 500</td><td>0</td></tr>
+      <tr><td>Button, grid mark</td><td>reading</td><td>16 / 1.2 (mark 20)</td><td>600</td><td>en 0, zh .04em</td></tr>
+      <tr><td>Body</td><td>reading</td><td>15 / 1.55, zh 1.65</td><td>400</td><td>0</td></tr>
+      <tr><td>Subtitle</td><td>display</td><td>en 14, zh 15 / 1.3</td><td>600, zh 700</td><td>en caps .14em, zh .18em</td></tr>
+      <tr><td>Secondary, counter</td><td>reading, tabular</td><td>13 / 1.4</td><td>400 or 600</td><td>0</td></tr>
+      <tr><td>Label</td><td>reading</td><td>12 / 1.3</td><td>600</td><td>en caps .12em, zh .15em</td></tr>
+      <tr><td>Grid header, seat number</td><td>reading, tabular</td><td>11 / 1.2</td><td>600 / 400</td><td>.04em</td></tr>
+    </table></div>
+  </section>
+</main>
+
+<script>
+/* Font stacks for every option on every platform. "S…" families are simulation aliases. */
+const F = {
+  appleSerif: '"Iowan Old Style"', appleSong: '"Songti SC"', appleRead: '"Avenir Next", "PingFang SC"', appleSys: 'system-ui, -apple-system, "PingFang SC"',
+  aSerif: '"SA Serif"', aSans: '"SA Sans", "S Hei"', aSong: '"SA Song"', hei: '"S Hei"',
+  wSerif: '"SW Palatino", Georgia', wSans: '"SW Segoe", "S Hei"', wSong: '"SW SimSun", "SA Song"',
+  cSong: '"C Song"',
+};
+const PLATS = [
+  ["apple", "Apple"], ["android", "Android (Pixel, has a system Song)"], ["oem", "Android without a Chinese serif"], ["win", "Windows 10"],
+];
+const OPTS = [
+  { id: "A", title: "A. Today's stacks, cleaned up", tag: "no download",
+    blurb: "Same faces as now: Iowan and Songti on Apple, whatever falls out of the stack elsewhere. Only the scale, weights, tracking and numerals are tidied. Chinese titles change character on every platform.",
+    plat: {
+      apple:   { den: F.appleSerif, dzh: `${F.appleSerif}, ${F.appleSong}`, r: F.appleRead, n: F.appleSerif, cap: "Iowan Old Style + Songti SC Bold · Avenir Next + PingFang SC", real: true },
+      android: { den: F.aSerif, dzh: `${F.aSerif}, ${F.aSong}`, r: F.aSans, n: F.aSerif, cap: "Noto Serif + Noto Serif SC Regular, bold faked · Roboto + Noto Sans SC" },
+      oem:     { den: F.aSerif, dzh: `${F.aSerif}, ${F.hei}`, r: F.aSans, n: F.aSerif, cap: "Noto Serif, Chinese titles drop to the sans · Roboto + Noto Sans SC" },
+      win:     { den: F.wSerif, dzh: `${F.wSerif}, ${F.wSong}`, r: F.wSans, n: F.wSerif, cap: "Palatino Linotype + SimSun, bold faked · Segoe UI + Microsoft YaHei" },
+    } },
+  { id: "B", title: "B. System fonts only, made consistent", tag: "no download",
+    blurb: "Stop asking for a Chinese serif that most devices lack. Chinese display type is the system Hei at a heavy weight with open tracking, the same on every platform. English keeps a serif for display, since every platform has a good one. Reading text is the native UI face.",
+    zhTitle: 700, zhStory: 400,
+    plat: {
+      apple:   { den: F.appleSerif, dzh: F.appleSys, r: F.appleSys, n: F.appleSerif, nzh: F.appleSys, cap: "Iowan Old Style (English) · San Francisco + PingFang SC Semibold", real: true },
+      android: { den: F.aSerif, dzh: F.aSans, r: F.aSans, n: F.aSerif, nzh: F.aSans, cap: "Noto Serif (English) · Roboto + Noto Sans SC Bold" },
+      oem:     { den: F.aSerif, dzh: F.aSans, r: F.aSans, n: F.aSerif, nzh: F.aSans, cap: "Noto Serif (English) · Roboto + Noto Sans SC Bold. Same as the other Android" },
+      win:     { den: F.wSerif, dzh: F.wSans, r: F.wSans, n: F.wSerif, nzh: F.wSans, cap: "Palatino Linotype (English) · Segoe UI + Microsoft YaHei Bold" },
+    } },
+  { id: "C", title: "C. One self-hosted Chinese display file", tag: "1 download, about 70 to 140 KB", dl: true,
+    blurb: "B's reading text and English display, plus one subsetted Song (Noto Serif SC SemiBold, SIL OFL) for Chinese names, headings and story lines. Chinese titles are then the same glyphs everywhere, with a real weight instead of a faked bold.",
+    zhTitle: 600, zhStory: 600,
+    plat: {
+      apple:   { den: F.appleSerif, dzh: `${F.appleSerif}, ${F.cSong}, ${F.appleSong}`, r: F.appleSys, n: F.appleSerif, cap: "Iowan Old Style + Noto Serif SC SemiBold (download) · San Francisco + PingFang SC", real: true },
+      android: { den: F.aSerif, dzh: `${F.aSerif}, ${F.cSong}`, r: F.aSans, n: F.aSerif, cap: "Noto Serif + Noto Serif SC SemiBold (download) · Roboto + Noto Sans SC" },
+      oem:     { den: F.aSerif, dzh: `${F.aSerif}, ${F.cSong}`, r: F.aSans, n: F.aSerif, cap: "Noto Serif + Noto Serif SC SemiBold (download). Same as the other Android" },
+      win:     { den: F.wSerif, dzh: `${F.wSerif}, ${F.cSong}`, r: F.wSans, n: F.wSerif, cap: "Palatino Linotype + Noto Serif SC SemiBold (download) · Segoe UI + Microsoft YaHei" },
+    } },
+];
+
+/* Real copy from the game, both languages. */
+const pair = (zh, en, tag = "span", cls = "") =>
+  `<${tag} lang="zh-CN"${cls ? ` class="${cls}"` : ""}>${zh}</${tag}><${tag} lang="en"${cls ? ` class="${cls}"` : ""}>${en}</${tag}>`;
+const story = [
+  ["零点零五分，末班夜车。六个位子，五个人。没人问第六个。", "00:05, the last night train. Six seats, five people. Nobody asks about the sixth."],
+  ["信封里六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人一张，不许说。多的那张，留在空位上。", "Six codenames in the envelope: Albatross, Bear, Crow, Deer, Eagle, Fox. One each. Say nothing. The spare stays on the empty seat."],
+  ["背面写着任务：到站前，把每个人和代号对上。", "The job is on the back: before the last stop, match everyone to a codename."],
+  ["先对全的人，拿走回程票。票只有一张。不像是数错了。本该停的那一站亮着灯，过去了。没人抬头。", "First to do it takes the return ticket. There is only one. It does not look like a miscount. The station where the train should have stopped goes by, lights on. Nobody looks up."],
+];
+const rows = [["你", "You", "×××✓××"], ["麦克斯", "Max", "···×··"], ["艾瑞丝", "Iris", "·✓·×··"]];
+const SPEC = `
+  <div>
+    ${pair("暗码", "ANMA", "h3", "name d")}
+    ${pair("票只有一张。", "One ticket back.", "span", "sub d")}
+    ${pair("五名特工，六个代号。别信任何人。", "Five agents. Six codenames. Trust no one.", "p", "pitch")}
+    ${pair("1–5 人　·　10–15 分钟", "1–5 players　·　10–15 min", "small", "meta")}
+  </div>
+  <div class="btns">${pair("创建房间", "Create room", "button", "btn gold")}${pair("加入房间", "Join room", "button", "btn")}</div>
+  <hr>
+  <div>
+    ${pair('<span class="n">00:05</span> · 末班夜车', '<span class="n">00:05</span> · The Last Night Train', "h4", "h d")}
+    ${pair(story.map(s => `<p>${s[0]}</p>`).join(""), story.map(s => `<p>${s[1]}</p>`).join(""), "div", "story d")}
+  </div>
+  <div class="card">
+    ${pair("你的头衔", "Your title", "span", "label")}
+    ${pair("<em>白鹿</em> · 按时交差", "<em>Deer</em> · Filed on Time", "h4", "h d")}
+    ${pair("只剩一个答案。你把它说了出来，比别人早。", "One answer was left. You said it first.", "p")}
+    <footer><span class="rank">#1</span>${pair("第 4 轮　/　0:01", "Round 4　/　0:01")}</footer>
+  </div>
+  <div>
+    <div class="count">${pair("第 1 轮", "R 1", "b")}${pair("剩 120 种可能", "120 possibilities left")}</div>
+    <table class="grid"><thead><tr><th></th>${[..."ABCDEF"].map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><th>${pair(r[0], r[1])}<small>${pair(`${i + 1}号`, `P${i + 1}`)}</small></th>${[...r[2]].map(c => `<td${c === "✓" ? ' class="y"' : ""}>${c}</td>`).join("")}</tr>`).join("")}
+    </tbody></table>
+  </div>
+  <div class="album"><b>1 / 16</b>${pair("还空着 15 格。没有人来催。", "15 boxes still empty. Nobody has asked.")}</div>`;
+
+document.getElementById("opts").innerHTML = OPTS.map(o => `
+  <section class="opt" data-o="${o.id}">
+    <h2>${o.title} <small${o.dl ? ' class="dl"' : ""}>${o.tag}</small></h2>
+    <p>${o.blurb}</p>
+    <div class="plats">${PLATS.map(([p, name]) => { const s = o.plat[p]; return `
+      <figure class="plat" data-p="${p}" style="margin:0">
+        <figcaption><b>${name}</b> <span class="sim">${s.real ? "real on Apple devices, simulated elsewhere" : "simulation"}</span><i>${s.cap}</i></figcaption>
+        <div class="spec" style='--d-en:${s.den},serif; --d-zh:${s.dzh},sans-serif; --r:${s.r},sans-serif; --n:${s.n},serif; ${s.nzh ? `--nzh:${s.nzh};` : ""} --w-zh-title:${o.zhTitle || 700}; --w-zh-story:${o.zhStory || 500}'>${SPEC}</div>
+      </figure>`; }).join("")}
+    </div>
+  </section>`).join("");
+/* In option B the Chinese interface sets its numerals in the same Hei as its titles. */
+const nz = document.createElement("style");
+nz.textContent = `.opt[data-o="B"] [lang^="zh"] .n, [data-copy="zh"] .opt[data-o="B"] :is(.rank, .album b) { font-family: var(--nzh), sans-serif; }`;
+document.head.append(nz);
+
+/* Controls */
+const root = document.documentElement;
+function set(k, v) {
+  root.dataset[k] = v;
+  if (k === "theme") root.style.colorScheme = v;
+  document.querySelectorAll(`.seg[data-set="${k}"] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+}
+document.querySelectorAll(".seg").forEach(s => s.addEventListener("click", e => { const b = e.target.closest("button"); if (b) set(s.dataset.set, b.dataset.v); }));
+set("plat", matchMedia("(min-width: 1180px)").matches ? "all" : "apple"); set("copy", "zh"); set("theme", "dark");
+
+/* Comparison fonts: fetch each family's stylesheet from the CDN and re-register it under an alias,
+   so a simulation can never be satisfied by a font that happens to be installed on this machine. */
+const CDN = "https://fonts.googleapis.com/css2?display=swap&family=";
+const ALIASES = [
+  ["SA Serif", "Noto+Serif:wght@400;700", "Android's serif"],
+  ["SA Sans", "Roboto:wght@400;500;700", "Android's sans"],
+  ["S Hei", "Noto+Sans+SC:wght@400;700", "Android's Chinese sans, and the stand-in for Microsoft YaHei"],
+  ["SA Song", "Noto+Serif+SC:wght@400", "Android's Chinese serif, Regular only"],
+  ["SW Segoe", "Open+Sans:wght@400;600;700", "stand-in for Segoe UI"],
+  ["C Song", "Noto+Serif+SC:wght@600", "option C's self-hosted Song", css => css.replace(/font-weight:\s*600/g, "font-weight: 500 900")],
+];
+(async () => {
+  const out = document.getElementById("status");
+  const results = await Promise.all(ALIASES.map(async ([alias, q, , map]) => {
+    try {
+      const res = await fetch(CDN + q);
+      if (!res.ok) throw new Error(res.status);
+      let css = (await res.text()).replace(/font-family:\s*'[^']+'/g, `font-family: '${alias}'`);
+      if (map) css = map(css);
+      const el = document.createElement("style"); el.dataset.alias = alias; el.textContent = css; document.head.append(el);
+      return true;
+    } catch { return false; }
+  }));
+  await document.fonts.ready;
+  const local = [["Iowan Old Style", '700 20px "Iowan Old Style"', "A"], ["Songti SC", '700 20px "Songti SC"', "暗"], ["Avenir Next", '600 20px "Avenir Next"', "A"]]
+    .map(([n, f, t]) => [n, document.fonts.check(f, t) && isInstalled(n)]);
+  const miss = ALIASES.filter((_, i) => !results[i]).map(a => a[0]);
+  out.innerHTML =
+    (miss.length ? `<span class="miss">CDN fonts failed to load (${miss.join(", ")}). The Android, Windows and option C blocks below are not valid until they do.</span> `
+                 : `<b>CDN comparison fonts loaded.</b> `) +
+    "Apple fonts on this device: " + local.map(([n, ok]) => `${n} ${ok ? "✓" : '<span class="miss">missing</span>'}`).join(", ") +
+    (local.every(l => l[1]) ? "." : ". The Apple column is not real on this device.");
+})();
+/* Width test against a generic fallback: true when the named family is really installed. */
+function isInstalled(name) {
+  const c = document.createElement("canvas").getContext("2d"), t = "暗码 Anma Wgjy 0123";
+  return ["serif", "sans-serif", "monospace"].some(g => { c.font = `40px ${g}`; const a = c.measureText(t).width; c.font = `40px "${name}", ${g}`; return c.measureText(t).width !== a; });
+}
+</script>
+</body>
+</html>

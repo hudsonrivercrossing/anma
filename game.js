@@ -171,9 +171,12 @@ function settings() {
           ' onchange="aux=this.checked;grid()">自动推理</label>'
         : "") +
       feedbackOptions() +
-      tipSettings() +
       actions +
-      "</div>",
+      '</div><p class="buildNote" translate="no">' +
+      pairText("暗码 · 第 ", "ANMA · version ") +
+      buildNumber() +
+      pairText(" 版", "") +
+      "</p>",
     "settings",
   );
   theme(themes.indexOf(document.documentElement.dataset.theme));
@@ -181,6 +184,16 @@ function settings() {
 }
 // The top-right button follows the screen: the room leaderboard while waiting
 // for the next game, the stamp album on the results, the log during play.
+// The release number is the cache stamp on the page's own stylesheet link, so
+// there is one place to bump it.
+function buildNumber() {
+  return (
+    document
+      .querySelector('link[href*="style.css?v="]')
+      ?.getAttribute("href")
+      .match(/v=(\d+)/)?.[1] || "?"
+  );
+}
 function labelHeader() {
   const b = $("historyBtn");
   const waiting = document.querySelector(".guestRoom"),
@@ -343,7 +356,7 @@ function showAlbumLink() {
   const link = $("albumHome");
   if (!link || typeof ownedStamps !== "function") return;
   link.hidden = !ownedStamps().size;
-  if (!link.hidden) link.innerHTML = albumLabel();
+  if (!link.hidden) link.innerHTML = albumLabel() + " ›";
 }
 function goHome() {
   clearTimeout(turnPause);
@@ -720,7 +733,15 @@ function checkTargets(x, action) {
   );
 }
 function maskCard() {
-  return '<span class="flipMask" aria-hidden="true"><i>?</i><i>◈</i></span>';
+  return (
+    '<span class="flipMask" aria-hidden="true"><i>?</i><i>' +
+    maskGlyph() +
+    "</i></span>"
+  );
+}
+// The Mask has its own picture, so it is never mistaken for the game's mark.
+function maskGlyph() {
+  return '<svg class="maskGlyph" viewBox="0 0 64 64" width="1.15em" height="1.15em" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 23c9-5 19-5 27 1 8-6 18-6 27-1 0 13-6 21-15 21-6 0-9-4-12-9-3 5-6 9-12 9C11 44 5 36 5 23ZM14 31a7 4.5 0 1 0 14 0a7 4.5 0 1 0-14 0ZM36 31a7 4.5 0 1 0 14 0a7 4.5 0 1 0-14 0Z"/></svg>';
 }
 function maskPrompt(keep, swap) {
   return (
