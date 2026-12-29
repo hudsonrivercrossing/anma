@@ -23,8 +23,9 @@ let all, hidden;
 let expert, mask, countdown;
 function mode(h) {
   expert = h == 3;
-  hidden = expert ? 1 : +h;
-  letters.splice(0, letters.length, ..."ABCDEFG".slice(0, 5 + hidden));
+  // Six roles at most. Five are held and one goes unclaimed.
+  hidden = expert ? 1 : Math.min(1, +h);
+  letters.splice(0, letters.length, ..."ABCDEF".slice(0, 5 + hidden));
   all = [...new Set(perms(letters).map((s) => s.slice(0, 5)))];
 }
 mode(0);

@@ -61,7 +61,7 @@ test("the score ticket names one thing the player did", () => {
   };
   assert.match(line({ left: 1 }, base)[0], /列车已经到站/);
   assert.match(line({ left: 6 }, { ...base, fox: 2 })[1], /2 betrayals/);
-  assert.match(line({ left: 6 }, { ...base, leaks: 1 })[1], /caught a name/);
+  assert.match(line({ left: 6 }, { ...base, leaks: 1 })[1], /caught a role/);
   assert.match(
     line({ win: true, left: 1 }, { ...base, checks: 1, talks: 3 })[1],
     /^1 check, 3 whispers/,
@@ -108,6 +108,6 @@ test("the story leads with the most dramatic thing that happened", () => {
   assert.equal(pick(0, { offByOne: true })[0], "末班车·才发现写错了一个。");
   assert.equal(pick(0)[0], "抢答·才发现自己并不确定。");
   // Another seat's miss is not this player's story. Two leaks in one round are.
-  assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个名字。");
+  assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个身份。");
   assert.equal(pick(1, { oneLeft: true })[1], "到站铃·到站铃先响了。");
 });

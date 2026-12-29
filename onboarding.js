@@ -1,8 +1,8 @@
 // One contextual hint at a time. Only mechanism IDs are stored, never clues.
 const tips = {
   start: [
-    "先认出五人的身份就赢。暗牌不用猜。",
-    "Identify all five first. Leave out the hidden card.",
+    "先认出五人的身份就赢。无人认领的身份不用猜。",
+    "Identify all five first. Leave out the unclaimed role.",
   ],
   check: [
     "选一人查验。结果只有你能看见。",

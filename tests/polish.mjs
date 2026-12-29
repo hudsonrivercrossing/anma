@@ -70,7 +70,7 @@ try {
                   for (const tall of [false, true]) {
                     c.height = tall ? 1920 : 1350;
                     boxes = [];
-                    drawTicket(c, { role, title }, tall, 0);
+                    drawTicket(c, { role, title }, tall);
                     if (
                       boxes.length !== 3 ||
                       boxes.some(

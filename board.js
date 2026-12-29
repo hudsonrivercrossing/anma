@@ -132,7 +132,7 @@ function showDispatch(p) {
   const sent = outbox === "无" ? 0 : outbox.split("、").length;
   const afterMask = p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
   const clues = fresh.map((t) => {
-    const m = t.match(/P([1-5]) (是|≠) ([A-G])/);
+    const m = t.match(/P([1-5]) (是|≠) ([A-F])/);
     if (!m || t.includes("面具前") || (afterMask && +m[1] - 1 === mask?.a))
       return "◷ " + intel(t);
     const [, n, op, x] = m;
@@ -180,7 +180,7 @@ function showDispatch(p) {
     "</div><strong>" +
     (clues.join("<br>") ||
       (mine === theirs && mine === "背叛" && !old
-        ? pairText("你的身份已泄露", "Your identity leaked")
+        ? pairText("你的身份已泄露", "Your role leaked")
         : pairText("没有新线索", "No new clues"))) +
     "</strong>" +
     "<details " +
@@ -245,7 +245,7 @@ function revealChanges(p, prior, state, delta) {
   if (justMasked)
     messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
   for (const line of delta) {
-    const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-G])/);
+    const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
     if (m) {
       const [, kind, n, op, x] = m;
       if (
@@ -271,16 +271,13 @@ function revealChanges(p, prior, state, delta) {
         mine === other
           ? mine === "合作"
             ? pairText("双方合作", "Both cooperated")
-            : pairText(
-                "双方背叛 · 身份已泄露",
-                "Both betrayed · Identity leaked",
-              )
+            : pairText("双方背叛 · 身份已泄露", "Both betrayed · Role leaked")
           : mine === "合作"
             ? pairText("对方背叛了你", "They betrayed you")
             : pairText("你背叛了对方", "You betrayed them"),
       );
       for (const [, seat, cmp, role, source] of line.matchAll(
-        /P([1-5]) (是|≠) ([A-G])（([^）]*)）【新】/g,
+        /P([1-5]) (是|≠) ([A-F])（([^）]*)）【新】/g,
       )) {
         if (!source.includes("面具前") && !(justMasked && seat - 1 === mask.a))
           messages.push(clue(seat - 1, cmp, role));
@@ -327,7 +324,7 @@ function gauge(n, initial = all.length / letters.length, style = 0) {
       : pct >= 75
         ? "var(--accent)"
         : pct >= 50
-          ? "#42a798"
+          ? "var(--green-400)"
           : "var(--soft)") +
     '"><i></i></div>'
   );

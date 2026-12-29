@@ -438,11 +438,11 @@ function guestRoom() {
    .map((j, k) => {
      const p = live.players[j],
        fresh = ok(j) && (before[k] === "false" || (arrived && j === v));
-     return `<div class="bar seat ${fresh ? "justReady" : ""}" data-ready="${ok(j)}"><strong><i class=seatMark aria-hidden=true translate=no>${escapeText(Array.from(person(j))[0].toUpperCase())}</i>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j && host ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("查看战绩中", "Viewing results")}</span></div>`;
+     return `<div class="bar seat ${fresh ? "justReady" : ""}" data-ready="${ok(j)}"><strong><i class=seatMark aria-hidden=true translate=no>${escapeText(Array.from(person(j))[0].toUpperCase())}</i>${tag(j)} <small>${v === j ? t("· 你", "· You") : ""} ${j === live.host ? t("· 房主", "· Host") : ""}</small></strong><span ${p.online ? "" : "data-away=" + j}>${!p.online ? offlineLabel(j) : p.ready ? "✓ " + t("已准备", "Ready") + (v === j && host ? B(t("取消", "Undo"), "sendMove('ready',false)", "undoReady") : "") : t("还在看上一局", "Still reading the last game")}</span></div>`;
    })
    .join("")}
  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
- <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 获胜 · 第 " + r + " 轮", " won · Round " + r)}</small></span> <span>›</span></button>
+ <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 先到站，用了 " + r + " 轮。", " got there first, in " + r + " rounds.")}</small></span> <span>›</span></button>
  <details class=roomRanks ${old?.open ? "open" : ""}><summary>${t("房间排行", "Room leaderboard")}</summary>${ladder(live.leaders)}</details></section>
  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel(state), "sendMove('start')", "gold", !!left) : B(t("取消准备", "Undo ready"), "sendMove('ready',false)", "undoReady")))}</div>`;
   if (!old) scrollTo(0, 0);
@@ -550,7 +550,7 @@ function renderOnline() {
       " 破案成功</h3>" +
       cards(w, true) +
       (hidden
-        ? "隐藏牌 " + letters.filter((x) => !T.includes(x)).join(" · ")
+        ? "无人认领 " + letters.filter((x) => !T.includes(x)).join(" · ")
         : "") +
       people() +
       row(
@@ -750,6 +750,153 @@ function playTone(hz = 620) {
     o.connect(g).connect(audioCtx.destination);
     o.start();
     o.stop(t + 0.1);
+  } catch {}
+}
+// A short stylised call for each role, built from oscillators like the tones
+// above. Call it only once roles are public: the final reveal and result cards.
+function roleCall(x) {
+  if (read("sound") !== "1" || !window.AudioContext) return;
+  // [wave, [[seconds, hertz], ...], length, start, peak gain, tremolo hertz]
+  const calls = {
+    A: [
+      [
+        "sine",
+        [
+          [0, 880],
+          [0.16, 620],
+        ],
+        0.18,
+        0,
+        0.05,
+      ],
+      [
+        "sine",
+        [
+          [0, 820],
+          [0.18, 560],
+        ],
+        0.2,
+        0.22,
+        0.045,
+      ],
+    ],
+    B: [
+      [
+        "sawtooth",
+        [
+          [0, 96],
+          [0.4, 62],
+        ],
+        0.42,
+        0,
+        0.06,
+        22,
+      ],
+    ],
+    C: [
+      [
+        "sawtooth",
+        [
+          [0, 560],
+          [0.17, 400],
+        ],
+        0.18,
+        0,
+        0.035,
+        38,
+      ],
+      [
+        "sawtooth",
+        [
+          [0, 540],
+          [0.17, 380],
+        ],
+        0.18,
+        0.24,
+        0.035,
+        38,
+      ],
+    ],
+    D: [
+      [
+        "triangle",
+        [
+          [0, 620],
+          [0.12, 760],
+          [0.32, 600],
+        ],
+        0.34,
+        0,
+        0.05,
+        9,
+      ],
+    ],
+    E: [
+      [
+        "sine",
+        [
+          [0, 2500],
+          [0.33, 1500],
+        ],
+        0.36,
+        0,
+        0.035,
+      ],
+    ],
+    F: [
+      [
+        "square",
+        [
+          [0, 650],
+          [0.05, 1150],
+          [0.12, 520],
+        ],
+        0.13,
+        0,
+        0.022,
+      ],
+      [
+        "square",
+        [
+          [0, 700],
+          [0.05, 1200],
+          [0.12, 560],
+        ],
+        0.13,
+        0.19,
+        0.022,
+      ],
+    ],
+  }[x];
+  if (!calls) return;
+  try {
+    audioCtx ??= new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    const t0 = audioCtx.currentTime + 0.02;
+    for (const [wave, points, length, start, peak, tremolo] of calls) {
+      const o = audioCtx.createOscillator(),
+        g = audioCtx.createGain(),
+        at = t0 + start;
+      o.type = wave;
+      o.frequency.setValueAtTime(points[0][1], at);
+      for (const [s, hz] of points.slice(1))
+        o.frequency.exponentialRampToValueAtTime(hz, at + s);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(peak, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      o.connect(g).connect(audioCtx.destination);
+      if (tremolo) {
+        const lfo = audioCtx.createOscillator(),
+          depth = audioCtx.createGain();
+        lfo.frequency.value = tremolo;
+        depth.gain.value = peak * 0.6;
+        lfo.connect(depth).connect(g.gain);
+        lfo.start(at);
+        lfo.stop(at + length);
+      }
+      o.start(at);
+      o.stop(at + length + 0.02);
+    }
   } catch {}
 }
 function zoomQR() {

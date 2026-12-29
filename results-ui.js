@@ -66,8 +66,13 @@ function highlight(me, d) {
     return [
       "别人互相背叛，你截获了 " + d.leaks + " 个身份。",
       "They double-crossed each other. You caught " +
-        times(d.leaks, "a name", " names") +
+        times(d.leaks, "a role", " roles") +
         ".",
+    ];
+  if (d.victim >= 2 && d.victim === d.talks)
+    return [
+      "你相信了 " + d.victim + " 次，" + d.victim + " 次都被骗了。",
+      "You trusted " + d.victim + " times. All " + d.victim + " lied.",
     ];
   if (d.victim >= 2)
     return [
@@ -129,7 +134,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 破案成功", " solved the case") + "</small>"}</div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  ${miss ? '<div class="verdictNote">' + pairText("第 " + miss[0] + " 轮 · 你破案失败", "Round " + miss[0] + " · Your guess was incorrect") + "</div>" : ""}
@@ -269,7 +274,7 @@ function publicLine(a) {
       `选择合作，却被背叛 ${x} 次。`,
       `Trusted a partner and was betrayed ${x} times.`,
     ],
-    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${x} identity clues.`],
+    天选之人: [`截获 ${x} 条身份情报。`, `Intercepted ${x} role clues.`],
     外交家: [
       `双方合作 ${x} 次，全场最多。`,
       `Led the table with ${x} mutual exchanges.`,
@@ -283,12 +288,12 @@ function publicLine(a) {
     绝不信任: [`${x} 次密谈，次次背叛。`, `Betrayed in all ${x} whispers.`],
     老好人: [`${x} 次密谈，始终合作。`, `Shared in all ${x} whispers.`],
     千面人: [
-      "选择盲换，将旧身份放回暗牌区。",
-      "Swapped blindly, leaving the old identity hidden.",
+      "选择盲换，旧身份从此无人认领。",
+      "Swapped blindly. The old role went unclaimed.",
     ],
     虚晃一枪: [
       "抽到面具，选择不换身份。",
-      "Drew the Mask and kept the same identity.",
+      "Drew the Mask and kept the same role.",
     ],
     独行侠: [
       `查验 ${x} 次，从未主动密谈。`,
@@ -383,7 +388,7 @@ function mountTickets(sceneOnly = false) {
         : t("锁定唯一答案", "One solution left")) +
       "</p>" +
       (hidden
-        ? t("无人认领的档案 · ", "The unclaimed file · ") +
+        ? t("无人认领的身份 · ", "Unclaimed role · ") +
           letters
             .filter((x) => !T.includes(x))
             .map(alias)
@@ -442,6 +447,7 @@ function mountTickets(sceneOnly = false) {
   }
   const stage = rail.closest(".ticketStage");
   stage.classList.toggle("learned", read("flipped") === "1");
+  stage.style.setProperty("--mine", palette.dark.roles[T[me.j]] || "");
   let current = -1;
   const update = () => {
     const progress =
@@ -456,6 +462,11 @@ function mountTickets(sceneOnly = false) {
       body.style.setProperty("--light", String(1 - distance * 0.56));
     });
     if (n === current) return;
+    // The role ticket announces itself once. Roles are public by now.
+    if (n === 1 && current >= 0 && !finalState.called) {
+      finalState.called = true;
+      roleCall(T[me.j]);
+    }
     current = n;
     stage.dataset.ticket = n;
     nav.firstElementChild.disabled = n === 0;
@@ -529,7 +540,7 @@ function mountTickets(sceneOnly = false) {
       choices: [scene],
       scene: 0,
     });
-    drawTicket(c, ticket, false, [1, 0, 2][j]);
+    drawTicket(c, ticket, false);
     c.setAttribute(
       "aria-label",
       labels[j] +
@@ -617,7 +628,7 @@ function ticketRatio(btn, j) {
     p = $("print");
   const vertical = p.height === 1350;
   p.height = vertical ? 1920 : 1350;
-  if (vertical) drawTicket(p, c.ticketData, true, [1, 0, 2][j]);
+  if (vertical) drawTicket(p, c.ticketData, true);
   else p.getContext("2d").drawImage(c, 0, 0);
   btn.textContent = ratioLabel(vertical);
   const save = document.querySelector("#printroom .saveTicket");
