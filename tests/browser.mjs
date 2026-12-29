@@ -45,26 +45,24 @@ async function play(n, d) {
       await host.evaluate(() => $("pop").scrollWidth <= $("pop").clientWidth),
     );
   };
+  // One button walks the lesson; the options inside are shown, not pressed.
   await guideClick("Turn over my card");
   assert.equal(await host.locator(".lesson0 .roleReveal").count(), 1);
   await guideClick("Next");
-  await guideClick(n === 5 ? "Cole" : "Leo");
-  await host
-    .getByText(n === 5 ? "24 possibilities left" : "96 possibilities left", {
-      exact: true,
-    })
-    .waitFor();
   await guideClick("Next");
-  await guideClick(n === 5 ? "Betray" : "Cooperate");
+  await host.getByText("24 possibilities left", { exact: true }).waitFor();
   await guideClick("Next");
-  await guideClick(n === 5 ? "Blind swap" : "Keep my role");
-  await guideClick("Next");
-  if (n === 5) {
-    await guideClick("Albatross");
-    await host.getByText("Wrong. Max is not the Albatross.").waitFor();
-    await guideClick("Guess again");
+  for (let seen = 1; seen <= 4; seen++) {
+    await guideClick("Next");
+    await host.getByText(seen + " of 4 outcomes seen").waitFor();
   }
-  await guideClick("Deer");
+  await guideClick("Next");
+  await guideClick("Next");
+  await host.getByText("You are now the Fox.", { exact: false }).waitFor();
+  await guideClick("Next");
+  await guideClick("Next");
+  await host.getByText("Wrong. Max is not the Albatross.").waitFor();
+  await guideClick("Next");
   await host.getByText("Case solved", { exact: true }).waitFor();
   await guideClick("Quick guide");
   assert.equal(await host.locator(".reference").count(), 8);
