@@ -1279,3 +1279,14 @@ button.unclaimed:disabled {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+/* Short phones: the opening story sets smaller so less of it hides under the button. */
+@media (max-height: 620px) {
+  .storyLines {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .storyLines p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

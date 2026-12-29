@@ -326,20 +326,20 @@ function drawLesson() {
         '<div class="storyLines">' +
         [
           t(
-            "零点零五分，末班夜车驶出站台。外面下着雨，整节车厢只有五个人。",
-            "00:05. The last night train pulls out in the rain. Five people have the carriage to themselves.",
+            "零点零五分，末班夜车。六个位子，来了五个人，没有人问第六个去哪了。",
+            "00:05, the last night train. Six seats, five people. Nobody asks about the sixth.",
           ),
           t(
-            "五个人都是特工，各带一个身份。乘客名单上，却写着六个。",
-            "All five are agents, one role each. The passenger list has six.",
+            "总部的信封里有六个代号：信天翁、黑熊、乌鸦、白鹿、苍鹰、赤狐。一人抽一张，谁也不许说。剩下那张，留在空位子上。",
+            "The envelope from head office holds six codenames: Albatross, Bear, Crow, Deer, Eagle, Fox. One each, kept to yourself. The spare stays on the empty seat.",
           ),
           t(
-            "进隧道时，灯灭了三秒。再亮起来，名单上的名字全被擦掉了。",
-            "In the tunnel the lights go out for three seconds. When they return, every name on the list has been wiped.",
+            "任务写在信封背面，字迹很敷衍：到站前，把车上每个人和他的代号对上。",
+            "The job is scrawled on the back: before the last stop, match everyone aboard to their codename.",
           ),
           t(
-            "没有人承认是自己擦的。也没有人打算下车。",
-            "Nobody admits to it. Nobody plans to get off, either.",
+            "先对全的人，今晚可以准点下班。",
+            "First to match them all gets to go home on time.",
           ),
         ]
           .map((x, j) => '<p style="--n:' + j + '">' + x + "</p>")
@@ -349,8 +349,8 @@ function drawLesson() {
         "</div>";
     } else {
       lead = t(
-        "你摸出自己的身份牌，只翻给自己看。",
-        "You find your own card and turn it over where only you can see.",
+        "你摸出自己那一张，只翻给自己看。",
+        "You find your own slip and turn it over where only you can see.",
       );
       visual =
         '<div class="roleReveal role demoFlip" data-role="C">' +
@@ -359,8 +359,8 @@ function drawLesson() {
         t("你是乌鸦", "You are the Crow") +
         "</b></div>";
       note = t(
-        "终点站之前，认出另外四个人各是谁。先认全的人赢。其余的人，到站再解释。",
-        "Before the last stop, work out who the other four are. First to name them all wins. The rest can explain themselves on arrival.",
+        "你可以查人，也可以找人私下交换情报。对方给你的，不一定是真的。",
+        "You can check people, or trade intel in private. What they hand you is not always true.",
       );
       done = true;
     }
