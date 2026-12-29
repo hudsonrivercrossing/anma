@@ -653,3 +653,35 @@ body:has(#home:not([hidden])) #badge {
   margin: 4px 0 18px;
   line-height: 1.6;
 }
+/* v50 */
+.intelFlash {
+  top: auto;
+}
+.clueTag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font: normal 11px/1.5 system-ui;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.logs .animal,
+#dispatch .animal,
+.intelFlash .animal {
+  width: 18px;
+  height: 16px;
+  margin-right: 3px;
+  --cut: var(--panel);
+}
+.status em span,
+.card [data-role-code],
+.ticketBack .card {
+  font-size: 11px;
+}
+@media (max-height: 600px) {
+  #home .route {
+    display: none;
+  }
+}

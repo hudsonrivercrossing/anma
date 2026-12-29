@@ -141,9 +141,8 @@ function showDispatch(p) {
       (op === "是"
         ? pairText(" 是 ", " is ")
         : pairText(" 不是 ", " is not ")) +
-      roleCode(x) +
-      " " +
-      x
+      animal(x) +
+      roleCode(x)
     );
   });
   const partner = p.log
@@ -241,7 +240,7 @@ function revealChanges(p, prior, state, delta) {
   }
   const messages = [];
   const clue = (j, op, x) =>
-    tag(j) + (op === "是" ? " = " : " ≠ ") + roleCode(x);
+    tag(j) + (op === "是" ? " = " : " ≠ ") + animal(x) + roleCode(x);
   const justMasked = mask && !prior.masked;
   if (justMasked)
     messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
@@ -300,6 +299,12 @@ function revealChanges(p, prior, state, delta) {
     .join("");
   const duration = messages.length === 1 ? 2650 : 3800;
   bubble.style.setProperty("--hold", duration + "ms");
+  // Sit above the action dock so the notebook and the progress change stay visible.
+  // The dock can still grow by a hint line after this runs, so measure it late.
+  const lift = () =>
+    (bubble.style.bottom = ($("dock")?.offsetHeight || 0) + 12 + "px");
+  lift();
+  requestAnimationFrame(lift);
   $("board").append(bubble);
   setTimeout(() => bubble.remove(), duration);
 }
