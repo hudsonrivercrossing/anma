@@ -195,6 +195,7 @@ const translations = {
   房间排行: "Room leaderboard",
   排行: "Ranks",
   印章册: "Stamps",
+  房间与规则: "Room and rules",
   我的复盘: "My replay",
   本局复盘: "Review",
   返回房间: "Back to room",

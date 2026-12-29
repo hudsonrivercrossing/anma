@@ -203,7 +203,11 @@ function labelHeader() {
   b.classList.toggle("fresh", !!(done && finalState?.freshStamps?.length));
 }
 function roomLadder() {
-  popup("房间排行", ladder(live.leaders), "room");
+  popup(
+    "房间排行",
+    ladder(live.leaders) + B("房间与规则", "roomMenu()"),
+    "room",
+  );
 }
 function historyView() {
   if (document.querySelector(".guestRoom")) return roomLadder();

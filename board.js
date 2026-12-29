@@ -56,7 +56,8 @@ function showDispatch(p) {
   );
   const entry = p.log[idx] || p.log[0] || "";
   const changed = prior && prior.entry !== entry;
-  const state = { invite, entry, count: p.k.length };
+  const expanded = prior?.entry === entry && prior.open;
+  const state = { invite, entry, count: p.k.length, open: expanded };
   previousHands.set(key, state);
   const delta =
     prior?.logSize == null
@@ -107,12 +108,11 @@ function showDispatch(p) {
     idx > 0 && p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
   if (stale && entry.includes(name(mask.a) + " ")) {
     panel.innerHTML =
-      '<div class="latest"><small class="cause">◷ ' +
+      "<details><summary>◷ " +
       pairText("面具前的记录", "Before the Mask") +
-      "</small>" +
+      "</summary>" +
       intel(entry, true) +
-      "</div>" +
-      inboxRows(p, [idx]);
+      "</details>";
     return { signal, log };
   }
   const talk = entry.match(
@@ -128,19 +128,13 @@ function showDispatch(p) {
           )
       : [];
     panel.innerHTML =
-      '<div class="latest">' +
       (leaks.length
         ? "<small class=cause>" + leakCause(p, entry) + "</small>"
         : "") +
       (leaks.length > 1
         ? leaks.map((x) => intel(x)).join("<br>")
-        : intel(entry)) +
-      "</div>" +
-      inboxRows(
-        p,
-        leaks.length > 1 ? leaks.map((x) => p.log.indexOf(x)) : [idx],
-      );
-    panel.className = changed ? "arrived clueLine" : "";
+        : intel(entry));
+    if (changed) panel.className = "arrived clueLine";
     return { signal, log };
   }
   const [, round, mine, theirs, inbox, outbox] = talk;
@@ -190,7 +184,7 @@ function showDispatch(p) {
         "</b></span>";
   panel.className = changed ? "arrived" : "";
   panel.innerHTML =
-    '<div class="latest"><div class="revealLine">' +
+    '<div class="revealLine">' +
     round +
     " " +
     choices +
@@ -199,13 +193,17 @@ function showDispatch(p) {
       (mine === theirs && mine === "背叛" && !old
         ? pairText("你的身份已泄露", "Your role leaked")
         : pairText("没有新线索", "No new clues"))) +
-    '</strong><small class="tally">' +
+    "</strong>" +
+    "<details " +
+    (expanded ? "open" : "") +
+    "><summary>" +
     pairText(
-      "已知 " + known + " · 送出 " + sent,
-      known + " known · " + sent + " sent",
+      "已知 " + known + " · 送出 " + sent + " · 详情",
+      known + " known · " + sent + " sent · Details",
     ) +
-    "</small></div>" +
-    inboxRows(p, [idx]);
+    "</summary>" +
+    intel(entry, true) +
+    "</details>";
   if (changed && delta.includes(entry)) panel.classList.add("duel");
   const cards = panel.querySelectorAll(".choices b");
   cards.forEach((card, n) =>
@@ -213,22 +211,12 @@ function showDispatch(p) {
   );
   if (changed)
     signal = mine === "合作" && theirs === "合作" ? "share" : "betray";
+  panel.querySelector("details").ontoggle = (e) => {
+    if (panel.isConnected) previousHands.get(key).open = e.target.open;
+  };
   return { signal, log };
 }
 
-// Everything that reached this player, newest first, under the latest one.
-// It is a record to read, so nothing in it can be pressed.
-const inboxLine = /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )|抽到面具牌/;
-function inboxRows(p, skip) {
-  const rows = p.log.filter((t, j) => !skip.includes(j) && inboxLine.test(t));
-  return rows.length
-    ? '<ol class="inbox" aria-label="' +
-        (en ? "Earlier" : "更早的消息") +
-        '">' +
-        rows.map((t) => "<li>" + intel(t) + "</li>").join("") +
-        "</ol>"
-    : "";
-}
 // A leak is written straight after the whisper that caused it, and that
 // whisper is public. Name the two who betrayed each other.
 function leakCause(p, line) {
@@ -289,6 +277,150 @@ function revealChanges(p, prior, state, delta) {
       cell.style.setProperty("--lag", 145 + 55 * n++ + "ms");
     }
   }
+  const messages = [];
+  const clue = (j, op, x) =>
+    tag(j) + (op === "是" ? " = " : " ≠ ") + animal(x) + roleCode(x);
+  const justMasked = mask && !prior.masked;
+  if (justMasked)
+    messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
+  // Say how much of the player's own notebook the Mask just put in doubt.
+  const doubted = justMasked
+    ? (p.history || []).filter((f) => f[0] === mask.a).length
+    : 0;
+  if (doubted)
+    messages.push(
+      pairText(
+        doubted + " 条旧线索需要重新确认",
+        doubted +
+          (doubted === 1 ? " earlier clue needs" : " earlier clues need") +
+          " rechecking",
+      ),
+    );
+  for (const line of delta) {
+    const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
+    if (m) {
+      const [, kind, n, op, x] = m;
+      if (
+        justMasked &&
+        +n - 1 === mask.a &&
+        delta.findIndex((a) => a.includes("抽到面具牌")) < delta.indexOf(line)
+      )
+        continue;
+      if (kind === "截获") {
+        const why = leakCause(p, line);
+        if (why && !messages.includes(why)) messages.push(why);
+      }
+      messages.push(
+        (kind === "截获"
+          ? pairText("截获", "Intercepted")
+          : op === "是"
+            ? pairText("确认", "Confirmed")
+            : pairText("排除", "Ruled out")) +
+          " · " +
+          clue(n - 1, op, x),
+      );
+    }
+    const talk = line.match(/　你(合作|背叛)，对方(合作|背叛)/);
+    if (talk) {
+      const [, mine, other] = talk;
+      messages.push(
+        mine === other
+          ? mine === "合作"
+            ? pairText("双方合作", "Both cooperated")
+            : pairText("双方背叛 · 身份已泄露", "Both betrayed · Role leaked")
+          : mine === "合作"
+            ? pairText("对方背叛了你", "They betrayed you")
+            : pairText("你背叛了对方", "You betrayed them"),
+      );
+      for (const [, seat, cmp, role, source] of line.matchAll(
+        /P([1-5]) (是|≠) ([A-F])（([^）]*)）【新】/g,
+      )) {
+        if (!source.includes("面具前") && !(justMasked && seat - 1 === mask.a))
+          messages.push(clue(seat - 1, cmp, role));
+      }
+    }
+  }
+  if (aux && state.count === 1 && prior.count > 1)
+    messages.unshift(pairText("已锁定唯一解", "Only one solution left"));
+  if (!messages.length || $("done")) return;
+  showNotice(messages.slice(0, 4));
+}
+// The notice stays for as long as it takes to read, waits while a finger is on
+// it, and leaves toward the record it became, which lights up as it goes.
+function showNotice(messages) {
+  document.querySelector(".intelFlash")?.remove();
+  const bubble = document.createElement("aside");
+  bubble.className = "intelFlash";
+  bubble.setAttribute("role", "status");
+  bubble.innerHTML =
+    messages.map((m) => "<div>" + m + "</div>").join("") +
+    '<i class="noticeTime" aria-hidden="true"></i>';
+  // Sit above the action dock so the notebook and the progress change stay visible.
+  // The dock can still grow by a hint line after this runs, so measure it late.
+  const lift = () =>
+    (bubble.style.bottom = ($("dock")?.offsetHeight || 0) + 12 + "px");
+  lift();
+  requestAnimationFrame(lift);
+  $("board").append(bubble);
+  // Only the language on screen counts: innerText skips the hidden one.
+  const shown = bubble.innerText || bubble.textContent;
+  // A floor, then time per character. Latin text reads faster per character.
+  const hold = Math.min(
+    6500,
+    Math.max(1800, 900 + shown.length * (en ? 55 : 95)),
+  );
+  const still = matchMediaSafe();
+  let gone = false;
+  const leave = (tapped) => {
+    if (gone) return;
+    gone = true;
+    const record = $("dispatch");
+    if (record?.childElementCount) {
+      record.classList.add("noticed");
+      setTimeout(() => record.classList.remove("noticed"), 1600);
+    }
+    if (!bubble.animate) return bubble.remove();
+    // A short step toward the record, not a flight across the screen.
+    const up =
+      !record ||
+      record.getBoundingClientRect().top < bubble.getBoundingClientRect().top;
+    bubble.animate(
+      [
+        { opacity: 1, transform: "none" },
+        {
+          opacity: 0,
+          transform:
+            still || tapped
+              ? "none"
+              : "translateY(" + (up ? -16 : 16) + "px) scale(0.98)",
+        },
+      ],
+      { duration: 200, easing: "ease-in", fill: "forwards" },
+    ).onfinish = () => bubble.remove();
+  };
+  const line = bubble.lastElementChild;
+  if (!line.animate) return setTimeout(leave, hold);
+  const clock = line.animate(
+    [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
+    { duration: hold, easing: "linear", fill: "forwards" },
+  );
+  clock.onfinish = () => leave();
+  let downAt = 0;
+  const release = (tap) => {
+    if (!downAt) return;
+    const quick = tap && performance.now() - downAt < 220;
+    downAt = 0;
+    bubble.classList.remove("held");
+    if (quick) leave(true);
+    else clock.play();
+  };
+  bubble.onpointerdown = () => {
+    downAt = performance.now();
+    clock.pause();
+    bubble.classList.add("held");
+  };
+  bubble.onpointerup = () => release(true);
+  bubble.onpointercancel = bubble.onpointerleave = () => release(false);
 }
 function matchMediaSafe() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

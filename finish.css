@@ -289,8 +289,8 @@ body:has(#home:not([hidden])) #badge {
       opacity: 0;
     }
   }
-  #dispatch.duel .latest > strong,
-  #dispatch.duel .tally {
+  #dispatch.duel > strong,
+  #dispatch.duel > details {
     animation: settleIn 190ms 450ms both;
   }
   #board:has(#dispatch.duel) #matrix td.deduced {
@@ -371,6 +371,11 @@ body:has(#home:not([hidden])) #badge {
   .ticketBack p {
     margin: 6px auto;
     font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #board:has(#dispatch.duel) .intelFlash {
+    animation-delay: 490ms;
   }
 }
 /* Last night train */
@@ -625,6 +630,10 @@ body:has(#home:not([hidden])) #badge {
   margin: 4px 0 18px;
   line-height: 1.6;
 }
+/* v50 */
+.intelFlash {
+  top: auto;
+}
 .clueTag {
   display: inline-block;
   margin-left: 4px;
@@ -636,7 +645,8 @@ body:has(#home:not([hidden])) #badge {
   white-space: nowrap;
 }
 .logs .animal,
-#dispatch .animal {
+#dispatch .animal,
+.intelFlash .animal {
   width: 18px;
   height: 18px;
   margin-right: 3px;
@@ -1136,6 +1146,56 @@ button.unclaimed:disabled {
   text-decoration: line-through;
 }
 
+/* v55 • The notice can be held and tapped, shows its time left, and hands over
+   to the record it became. The timing itself is set in showNotice. */
+.intelFlash {
+  display: block;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  padding-bottom: 14px;
+  animation: noticeIn 220ms var(--arrive) both;
+}
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.intelFlash.held {
+  border-color: var(--accent);
+}
+.noticeTime {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--soft);
+  opacity: 0.5;
+  transform-origin: 0 50%;
+}
+#dispatch {
+  transition:
+    background-color 600ms ease-out,
+    box-shadow 600ms ease-out;
+  border-radius: 10px;
+}
+#dispatch.noticed {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent);
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intelFlash {
+    display: block;
+    animation: none;
+  }
+}
+
 /* The release number, at the foot of Settings. */
 .buildNote {
   margin: 18px 0 0;
@@ -1459,48 +1519,4 @@ body {
 :root:lang(zh) .storyLines p,
 :root:lang(zh) .stampStory p {
   font-weight: 500;
-}
-
-/* v57 • The inbox. The newest message is set large on top; earlier ones stack
-   beneath it, smaller and quieter. It is a record: nothing here is pressed. */
-#dispatch .latest {
-  padding-bottom: 2px;
-}
-#dispatch .tally {
-  display: block;
-  margin-top: 4px;
-  color: var(--soft);
-  font-size: 13px;
-}
-.inbox {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--edge);
-}
-.inbox li {
-  padding: 7px 0;
-  border-bottom: 1px solid var(--edge);
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.inbox li:last-child {
-  border-bottom: 0;
-}
-/* Only the new message arrives; the stack below it stays still. */
-#dispatch.arrived.clueLine {
-  animation: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #dispatch.arrived .latest {
-    animation: inboxIn 260ms var(--arrive) both;
-  }
-  @keyframes inboxIn {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-  }
 }
