@@ -142,6 +142,133 @@ function paintDossier() {
   drawTicket(c, d, tall, edition);
   prepareShare(c);
 }
+// The sixth card. Five outlined cards fan out behind one that stays face down.
+function sixthMark(size = 32) {
+  return (
+    '<svg class="sixthMark" aria-hidden="true" viewBox="0 0 64 64" width="' +
+    size +
+    '" height="' +
+    size +
+    '"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">' +
+    [-44, -22, 0, 22, 44]
+      .map(
+        (a) =>
+          '<rect x="24" y="7" width="16" height="25" rx="3" transform="rotate(' +
+          a +
+          ' 32 54)"/>',
+      )
+      .join("") +
+    '</g><rect x="22" y="24" width="20" height="31" rx="3.5" fill="currentColor"/><path d="m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z" fill="var(--cut,var(--bg))"/></svg>'
+  );
+}
+function drawMark(ctx, x, y, size, ink, paper) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 64, size / 64);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.4;
+  ctx.lineJoin = "round";
+  for (const a of [-44, -22, 0, 22, 44]) {
+    ctx.save();
+    ctx.translate(32, 54);
+    ctx.rotate((a * Math.PI) / 180);
+    ctx.beginPath();
+    ctx.roundRect(-8, -47, 16, 25, 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.roundRect(22, 24, 20, 31, 3.5);
+  ctx.fill();
+  ctx.fillStyle = paper;
+  ctx.fill(new Path2D("m32 31 5.5 8.5-5.5 8.5-5.5-8.5Z"));
+  ctx.restore();
+}
+// A motto answers to both the role and what the player did with it. Titles
+// earned by an ordinary game fall back to the role's own line.
+const roleMotto = {
+  A: ["风向变了，我看得见。", "I saw the wind turn."],
+  B: ["我等到最后一盏灯熄灭。", "I waited for the last light to fade."],
+  C: ["沉默也会泄密。", "Silence gives things away."],
+  D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
+  E: ["每个细节都有去处。", "No detail escapes me."],
+  F: ["你猜，我说了几句真话？", "How often did I tell the truth?"],
+};
+const titleMotto = {
+  赌神: ["我没看清，但我押对了。", "I wasn’t sure. I was right."],
+  天选之人: ["秘密自己走到了我面前。", "The secrets came to me."],
+  外交家: ["我带来的每句话都是真的。", "Every word I traded was true."],
+  双面间谍: ["真话和假话，我都说得很真。", "I meant it both times."],
+  神枪手: ["我很少问错人。", "I rarely ask the wrong person."],
+  屡败屡战: ["再给我一站，我就猜对了。", "One more stop and I’d have it."],
+  绝不信任: ["这节车厢里，我谁也没信。", "I trusted no one in this carriage."],
+  老好人: ["我给出去的，都是真的。", "Everything I gave away was true."],
+  虚晃一枪: ["我拿起面具，又放下了。", "I picked up the mask. I put it down."],
+};
+const pairedMotto = {
+  老狐狸: {
+    A: ["我只是顺着风说了几句。", "I only said what the wind wanted."],
+    B: ["我看起来不像会骗人，对吧？", "I don’t look like a liar, do I?"],
+    C: ["我没说谎，只是没说完。", "I never lied. I just stopped early."],
+    D: ["谁会怀疑一头鹿呢？", "Who would suspect a deer?"],
+    E: ["我早看清了他们想听什么。", "I saw what they wanted to hear."],
+    F: ["我说的每一句，都有人相信。", "Every word I said, someone believed."],
+  },
+  独行侠: {
+    A: ["海上没有可以问路的人。", "There’s no one to ask at sea."],
+    B: ["我习惯一个人过冬。", "I winter alone."],
+    C: ["我只相信自己看见的。", "I trust what I see for myself."],
+    D: ["林子里的路，我自己认得。", "I know my own way through the woods."],
+    E: ["高处只站得下一个人。", "There’s room for one up here."],
+    F: ["我从来不向别人问路。", "I never ask for directions."],
+  },
+  信任派: {
+    A: ["风骗过我，我还是会起飞。", "The wind lied. I flew anyway."],
+    B: [
+      "我分出了蜂蜜，换回一只空罐。",
+      "I shared my honey. I got the jar back.",
+    ],
+    C: ["骗过我的人，我都记得。", "I remember everyone who lied to me."],
+    D: ["我还是愿意相信下一位。", "I’d still trust the next stranger."],
+    E: ["我看见了陷阱，还是走了过去。", "I saw the trap and walked in."],
+    F: [
+      "我知道谎言的价值，所以选择诚实。",
+      "I know what a lie is worth. I stayed honest.",
+    ],
+  },
+  千面人: {
+    A: ["换了一阵风，我还是我吗？", "New wind. Am I still me?"],
+    B: ["我脱下一身毛，没人认出来。", "I took off the fur. Nobody knew me."],
+    C: ["羽毛换了，嗓音没换。", "New feathers. Same voice."],
+    D: ["我把角留在了上一站。", "I left my antlers at the last stop."],
+    E: ["连我也没看清自己换成了谁。", "Even I didn’t see who I became."],
+    F: ["他们记住的，是我上一张脸。", "They remember my last face."],
+  },
+  神探: {
+    A: ["风向变了，我第一个知道。", "The wind turned. I knew first."],
+    B: ["我等到了最后一盏灯熄灭。", "I waited out the last light."],
+    C: ["不说话的人，我都听见了。", "I heard everyone who kept quiet."],
+    D: ["我听见了脚步之间的停顿。", "I heard the pause between footsteps."],
+    E: ["没有一个细节逃得掉。", "Not one detail got away."],
+    F: ["骗子最懂骗子。", "It takes one to know one."],
+  },
+  一步之遥: {
+    A: ["我看见了岸，风却停了。", "I saw the shore. The wind dropped."],
+    B: ["我醒得晚了一步。", "I woke one move too late."],
+    C: ["答案到了嘴边，没来得及叫。", "I had the answer. I never got to caw."],
+    D: ["我听见了答案，也听见了到站铃。", "I heard the answer, then the bell."],
+    E: ["我看清了一切，除了时间。", "I saw everything but the clock."],
+    F: ["答案在手，列车已到站。", "Answer in hand. The train pulled in."],
+  },
+};
+function motto(role, title) {
+  return (
+    pairedMotto[title]?.[role] ||
+    titleMotto[title] ||
+    roleMotto[role] || ["午夜列车", "Night Express"]
+  );
+}
 function drawTicket(c, d, tall, edition) {
   const t = (a, b) => (en ? b : a);
   const ctx = c.getContext("2d"),
@@ -151,7 +278,7 @@ function drawTicket(c, d, tall, edition) {
     alias(d.role) + " · " + (en ? english(d.title) : d.title),
   );
   const [paper, ink, accent] = d.score
-    ? ["#101d31", "#fff2d7", "#efc681"]
+    ? ["#0f2925", "#fff2d7", "#efc681"]
     : [
         ["#eee1bf", "#182e2d", "#a83c22"],
         ["#101724", "#faf4db", "#9ebbf8"],
@@ -173,10 +300,25 @@ function drawTicket(c, d, tall, edition) {
   ) {
     ctx.textAlign = align;
     ctx.fillStyle = color;
-    ctx.font = "bold " + size + "px " + font;
+    // Name the CJK fallbacks so the title is a serif on every platform.
+    ctx.font =
+      "bold " +
+      size +
+      "px " +
+      (font === "Georgia"
+        ? 'Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif'
+        : 'Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif');
     ctx.fillText(str, x, y, width);
   }
   rect(0, 0, 1080, h, paper);
+  if (d.score) {
+    // All three tickets carry the same frame. Only the colour differs.
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.7;
+    ctx.strokeRect(32, 32, 1016, h - 64);
+    ctx.globalAlpha = 1;
+  }
   if (edition !== 1) {
     ctx.strokeStyle = ink;
     ctx.lineWidth = 3;
@@ -206,7 +348,7 @@ function drawTicket(c, d, tall, edition) {
     ctx.save();
     ctx.translate(540, tall ? 755 : 550);
     const glow = ctx.createRadialGradient(0, -55, 10, 0, 0, 470);
-    glow.addColorStop(0, "#2b4463");
+    glow.addColorStop(0, "#1f5247");
     glow.addColorStop(1, paper);
     rect(-460, -390, 920, 810, glow);
     ctx.strokeStyle = accent;
@@ -262,15 +404,10 @@ function drawTicket(c, d, tall, edition) {
       46,
     );
     textAt(
-      d.left === 1
-        ? d.win
-          ? t("锁定唯一答案，率先破案", "First to solve the case")
-          : t("锁定唯一答案，只差提交", "One solution left. Out of time.")
-        : d.win
-          ? t(
-              "从 " + d.left + " 种可能中猜中",
-              "Solved from " + d.left + " possibilities",
-            )
+      d.highlight
+        ? t(...d.highlight)
+        : d.left === 1
+          ? t("锁定唯一答案", "One solution left")
           : t(
               "从 " + all.length / letters.length + " 种可能缩小到 " + d.left,
               "From " +
@@ -354,28 +491,8 @@ function drawTicket(c, d, tall, edition) {
       accent,
     );
     textAt(en ? english(d.title) : d.title, 540, base + 128, 103);
-    const motto = {
-      A: t("风向变了，我看得见。", "I saw the wind turn."),
-      B: t("我等到最后一盏灯熄灭。", "I waited for the last light to fade."),
-      C: t("沉默也会泄密。", "Silence gives things away."),
-      D: t("我听见了脚步之间的停顿。", "I heard the pause between footsteps."),
-      E: t("每个细节都有去处。", "No detail escapes me."),
-      F: t("你猜，我说了几句真话？", "How often did I tell the truth?"),
-    };
     textAt(
-      {
-        老狐狸: t("我说的话，总有人信。", "They took my word for it."),
-        独行侠: t("我从不向别人问路。", "I found my own way."),
-        信任派: t("我还是愿意相信下一位。", "I’d trust the next stranger."),
-        千面人: t("他们记得的是我上一张脸。", "They remember my other face."),
-        一步之遥: t(
-          "答案在手，列车已到站。",
-          "I knew it as the train pulled in.",
-        ),
-        神探: t("我认出了每一张脸。", "I knew every face on board."),
-      }[d.title] ||
-        motto[d.role] ||
-        t("午夜列车", "Night Express"),
+      t(...motto(d.role, d.title)),
       540,
       base + (tall ? 285 : 240),
       44,
@@ -390,23 +507,29 @@ function drawTicket(c, d, tall, edition) {
     ctx.arc(x, h - 221, 7, 0, 2 * Math.PI);
     ctx.fill();
   }
+  drawMark(ctx, 76, h - 190, 92, ink, paper);
   textAt(
-    t("暗码   /   扫码开局", "THE SIXTH NAME   /   SCAN TO PLAY"),
-    76,
+    t("暗码   /   第六个名字", "ANMA   /   THE SIXTH NAME"),
+    190,
     h - 134,
     34,
     "Arial",
     ink,
     "left",
+    640,
   );
   textAt(
-    t("五名特工，六个代号。", "Five agents. Six aliases."),
-    76,
+    t(
+      "五名特工，六个代号。扫码加入下一局。",
+      "Five agents. Six aliases. Scan to play.",
+    ),
+    190,
     h - 82,
     29,
     "Arial",
     ink,
     "left",
+    640,
   );
   if (window.drawQR) {
     const qr = document.createElement("canvas");
@@ -461,7 +584,7 @@ async function sharePrint() {
 async function copyGame(btn) {
   try {
     await navigator.clipboard.writeText(publicURL);
-    btn.textContent = en ? "Copied" : "已复制";
+    btn.textContent = en ? "✓ Copied" : "✓ 已复制";
   } catch {
     $("printStatus").textContent = publicURL;
   }
