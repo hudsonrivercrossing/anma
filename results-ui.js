@@ -1192,25 +1192,34 @@ function drawTitles() {
     // Last place is read first; the winner last.
     order = [...rows].sort((a, b) => b.rank - a.rank || (a.win ? 1 : -1)),
     done = titlesAt >= order.length,
-    t = pairText;
+    now = order[titlesAt - 1],
+    t = pairText,
+    say = (a) => t(titleLabels[a.title] || a.title, english(a.title)),
+    why = (a) => (a.j === mine ? t(...ownLine(a)) : publicLine(a));
   let box = $("verdict");
   if (!box) {
     box = document.createElement("div");
     box.id = "verdict";
     box.dataset.kind = "titles";
+    // The seat just read is announced from a region that outlives each
+    // redraw; the list itself is rebuilt underneath it.
+    box.innerHTML =
+      '<p class="titlesSaid" role="status" aria-live="polite"></p><div class="titlesBody"></div>';
     document.body.append(box);
   }
   const hidden = [..."ABCDEF"].find((x) => !answer.includes(x));
-  box.innerHTML =
-    '<div class="titlesHead" role="status" aria-live="polite"><strong>' +
-    (done
-      ? t("就这些。", "That is everyone.")
-      : titlesAt
-        ? t(
-            "还有 " + (order.length - titlesAt) + " 位",
-            order.length - titlesAt + " to go",
-          )
-        : t("念一下头衔", "The titles")) +
+  // The head is the stage: the title being read, large enough to hold up.
+  // The list underneath is the record.
+  box.querySelector(".titlesBody").innerHTML =
+    '<div class="titlesHead' +
+    (now ? " reading" : "") +
+    (now?.win ? " winner" : "") +
+    '"><small>' +
+    (now
+      ? tag(now.j) + " · " + roleCode(answer[now.j])
+      : t("从最后一名念起。", "Read from the bottom up.")) +
+    "</small><strong>" +
+    (now ? say(now) : t("念一下头衔", "The titles")) +
     "</strong><small>" +
     (done
       ? hidden
@@ -1218,9 +1227,12 @@ function drawTitles() {
           roleCode(hidden) +
           t("。", ".")
         : ""
-      : titlesAt
-        ? ""
-        : t("从最后一名念起。", "Read from the bottom up.")) +
+      : now
+        ? t(
+            "还有 " + (order.length - titlesAt) + " 位",
+            order.length - titlesAt + " to go",
+          )
+        : "") +
     '</small></div><ol class="titleSeats">' +
     [...rows]
       .sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1))
@@ -1230,7 +1242,7 @@ function drawTitles() {
         return (
           '<li class="titleSeat' +
           (open ? "" : " sealed") +
-          (n === titlesAt - 1 ? " now" : "") +
+          (a === now ? " now" : "") +
           (a.win && open ? " winner" : "") +
           '"' +
           (open ? "" : " aria-hidden=true") +
@@ -1241,9 +1253,9 @@ function drawTitles() {
           "</b>" +
           (open ? " · " + roleCode(answer[a.j]) : "") +
           '</span><span class="what">' +
-          t(titleLabels[a.title] || a.title, english(a.title)) +
+          say(a) +
           '</span><span class="why">' +
-          (a.j === mine ? t(...ownLine(a)) : publicLine(a)) +
+          why(a) +
           '</span></div><span class="rank">#' +
           a.rank +
           "</span></li>"
@@ -1264,7 +1276,26 @@ function drawTitles() {
       ? B(t("全桌合影", "Table card"), "nextVerdict();tableCard()", "plain")
       : B(t("跳过", "Skip"), "nextVerdict()", "plain")) +
     "</div>";
-  box.querySelector("button").focus({ preventScroll: true });
+  box.querySelector(".titlesSaid").innerHTML = now
+    ? tag(now.j) +
+      t("，", ", ") +
+      roleCode(answer[now.j]) +
+      t("。", ". ") +
+      say(now) +
+      t("。", ". ") +
+      why(now)
+    : "";
+  const foot = box.querySelector(".titlesFoot");
+  foot.querySelector("button").focus({ preventScroll: true });
+  // On a short phone the seat just read may be off screen; bring it in.
+  box.querySelector(".titleSeat.now")?.scrollIntoView?.({ block: "nearest" });
+  if (done) {
+    // "Next" has just become "See results" under the same thumb. Hold taps
+    // for a moment so a quick double press cannot leave before the last
+    // title is read.
+    foot.inert = true;
+    setTimeout(() => (foot.inert = false), 700);
+  }
   if (titlesAt && !done) cue("turn");
 }
 // One picture with the whole table on it: five emblems, five titles.

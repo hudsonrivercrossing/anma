@@ -2517,3 +2517,84 @@ body {
 .titleSeat {
   text-align: left;
 }
+
+/* v59 • Read-out, reviewed. The head is the stage; the buttons stay in reach
+   on a short phone; the last press cannot fall through to "See results". */
+.titlesBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  flex: 1;
+  min-height: 0;
+}
+.titlesSaid {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.caseClosing #verdict[data-kind="titles"] {
+  padding-bottom: 0;
+}
+.titlesHead small:first-child {
+  margin: 0 0 var(--s-1);
+}
+.titlesHead strong {
+  font-size: clamp(26px, 8vw, 34px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.titlesHead.winner strong {
+  color: var(--accent);
+}
+.titlesFoot {
+  position: sticky;
+  bottom: 0;
+  padding: var(--s-2) 0 max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 12px);
+}
+.titlesFoot[inert] button {
+  opacity: 1;
+}
+/* Short phones: tighter seats so the list and the buttons share the screen. */
+@media (max-height: 640px) {
+  .caseClosing #verdict[data-kind="titles"] {
+    padding-top: 16px;
+    gap: var(--s-2);
+  }
+  .titlesBody {
+    gap: var(--s-2);
+  }
+  .titleSeat {
+    min-height: 56px;
+    padding-block: 6px;
+  }
+  .titleSeat .animal {
+    width: 32px;
+    height: 32px;
+  }
+  .titleSeat {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .titlesHead strong {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #verdict[data-kind="titles"] {
+    animation: fadeUp 200ms ease-out both;
+  }
+  .titlesHead.reading strong {
+    animation: titleOut 260ms var(--arrive, cubic-bezier(0.32, 0.72, 0, 1)) both;
+  }
+  /* The list records what the head just said; it does not perform it again. */
+  .titleSeat.now .what {
+    animation: none;
+  }
+  .titleSeat.now .why,
+  .titleSeat.now .rank {
+    animation: fadeUp 200ms ease-out both;
+  }
+}
