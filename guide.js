@@ -459,8 +459,11 @@ function drawLesson() {
           '<span class="role" data-role="B">' +
             animal("B") +
             "</span>" +
-            t("你抽到了黑熊。查验谁？", "You drew the Bear. Check whom?"),
-          t("结果只有你看得见。", "Only you see the result."),
+            t("查验谁？", "Check whom?"),
+          t(
+            "你抽到了黑熊。结果只有你看得见。",
+            "You drew the Bear. Only you see the result.",
+          ),
           '<div class="row guideTargets">' +
             persons
               .slice(1)

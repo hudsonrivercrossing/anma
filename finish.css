@@ -1900,3 +1900,222 @@ body {
   background: none;
   color: var(--line);
 }
+
+/* v57 • One type and spacing scale for the board.
+   Six sizes, three weights, three line heights, five spacing steps. Chinese
+   text gets more leading than English and is never tracked. */
+:root {
+  --t-micro: 12px; /* seat labels */
+  --t-note: 13px; /* reason, guidance, log, count, chips */
+  --t-body: 15px; /* tray title, names */
+  --t-action: 16px; /* buttons */
+  --t-result: 17px; /* the result sentence, round title */
+  --t-mark: 20px; /* notebook marks */
+  --w-text: 400;
+  --w-label: 500;
+  --w-title: 600;
+  --lh-title: 1.3;
+  --lh-ui: 1.4;
+  --lh-note: 1.55;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --gutter: var(--s-3);
+}
+:root:lang(en) {
+  --lh-note: 1.45;
+}
+/* Weights the device may not have are not faked. */
+body {
+  font-synthesis: none;
+}
+/* One gutter for the page and the tray. */
+@media (max-width: 520px) {
+  body {
+    padding-inline: var(--gutter);
+  }
+  #board .dock {
+    padding-inline: var(--gutter);
+  }
+}
+/* Tracking is for English capitals. Chinese is set solid. */
+:root:lang(zh) :is(small, #badge, .reverseLabel, #matrix th, #matrix th small) {
+  letter-spacing: 0;
+}
+#dispatch .cause,
+#dispatch .cause *,
+.traySub,
+.traySub *,
+.inbox li {
+  letter-spacing: 0;
+}
+
+/* Header */
+#badge {
+  font-size: var(--t-result);
+  font-variant-numeric: tabular-nums;
+}
+#remaining {
+  font-size: var(--t-note);
+}
+#hand small {
+  text-wrap: balance;
+}
+/* Notebook */
+#matrix th button {
+  font-size: var(--t-note);
+  font-weight: var(--w-title);
+}
+#matrix th button small {
+  font-size: var(--t-micro);
+  font-weight: var(--w-text);
+}
+#matrix td {
+  font-size: var(--t-mark);
+  font-weight: var(--w-text);
+}
+#matrix td.y {
+  font-weight: var(--w-title);
+}
+/* Result */
+#dispatch {
+  margin: var(--s-4) 0;
+}
+#dispatch:not(:empty) {
+  padding-top: var(--s-3);
+}
+#dispatch .latest {
+  min-height: 96px;
+}
+#dispatch .revealLine {
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+  line-height: var(--lh-ui);
+}
+#dispatch .choices b {
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+}
+#dispatch .latest strong {
+  margin-top: var(--s-1);
+  font-size: var(--t-result);
+  font-weight: var(--w-title);
+  line-height: var(--lh-ui);
+}
+#dispatch .latest .cause {
+  display: block;
+  margin-top: var(--s-1);
+  font-size: var(--t-note);
+  font-weight: var(--w-text);
+  line-height: var(--lh-note);
+  -webkit-line-clamp: unset;
+}
+.logMore {
+  margin: 0;
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+}
+.inbox li {
+  padding: var(--s-2) 0;
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+.inbox li.table {
+  font-size: var(--t-micro);
+}
+/* Tray */
+#board .dock {
+  padding-top: var(--s-3);
+}
+.trayTitle {
+  font-size: var(--t-body);
+  font-weight: var(--w-title);
+  line-height: 1.6;
+}
+.trayTitle :is(b, strong, .pending, .pending span) {
+  font-size: inherit;
+  font-weight: var(--w-title);
+}
+.traySub {
+  min-height: calc(2 * var(--t-note) * var(--lh-note));
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+.traySub > *,
+.traySub #coach {
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+#board .dock .row {
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  align-items: stretch;
+}
+#board .dock .row button {
+  font-size: var(--t-action);
+  font-weight: var(--w-title);
+  line-height: var(--lh-ui);
+}
+:root:lang(en) #board .dock .row button {
+  font-size: var(--t-body);
+}
+#board .dock .row:has(#yes),
+#board .dock:has([onclick*="vote"]) .row,
+#board .dock:has([onclick*="mask"]) .row {
+  gap: var(--s-3);
+}
+/* Walkthrough notebook matches the board's. */
+.lesson table th {
+  font-size: var(--t-note);
+  font-weight: var(--w-title);
+}
+.lessonSaid .cause,
+.lessonTray .traySub {
+  line-height: var(--lh-note);
+  letter-spacing: 0;
+}
+.lessonTray .traySub {
+  min-height: 0;
+}
+/* Short phones */
+@media (max-height: 700px) {
+  #dispatch .latest {
+    min-height: 0;
+  }
+  .traySub {
+    min-height: 0;
+  }
+}
+@media (max-height: 620px) {
+  /* No room under the count for the milestone note; the count says enough. */
+  #remaining .milestone {
+    display: none;
+  }
+}
+/* The emblem names the column; its letter is not drawn. */
+#matrix tr:first-child th {
+  font-size: 0;
+}
+/* The player's own role card in the header, on the same scale. */
+#hand .myRole em {
+  font-size: var(--t-result);
+}
+#hand .myRole em span {
+  font-size: var(--t-micro);
+}
+/* Short phones: the reason keeps to three lines so the sentence stays clear of
+   the tray. */
+@media (max-height: 700px) {
+  #dispatch .latest .cause {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+  }
+}
+/* Short phones: while waiting, the tray drops its guidance line. */
+@media (max-height: 700px) {
+  #board .dock:has(.pending) .traySub {
+    display: none;
+  }
+}

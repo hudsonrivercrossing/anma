@@ -509,7 +509,7 @@ function screen(s, stage = "action") {
   if (stage === "turn") $("board").dataset.turn = [r, i, v].join("/");
   freeTurn = stage === "turn";
   const p = P[v];
-  $("badge").textContent = "R" + r;
+  $("badge").innerHTML = pairText("第 " + r + " 轮", "Round " + r);
   $("board").innerHTML = `
  <div id="hand" class="status"></div>
  <div id=matrix></div>
@@ -694,10 +694,13 @@ function turnPanel(drawAction, talkAction) {
 }
 function confirmCheck() {
   screen(
-    pairText(
-      "抽牌后必须完成查验或面具选择。",
-      "After drawing, finish the check or Mask choice.",
-    ) +
+    pairText("查验", "Check") +
+      "<small>" +
+      pairText(
+        "抽牌后必须完成查验或面具选择。",
+        "After drawing, finish the check or Mask choice.",
+      ) +
+      "</small>" +
       row(
         B("返回", "menu()") +
           B(
