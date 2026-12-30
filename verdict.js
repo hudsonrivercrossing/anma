@@ -103,7 +103,7 @@ function nextVerdict() {
         : animal((live?.game?.answer || T)?.[w], true) || "◇";
     title =
       w === me
-        ? t("你先猜中了", "You guessed it first")
+        ? t("你破解了暗码", "You cracked the code")
         : suspense
           ? t("有人先猜中了", "Someone guessed it first")
           : tag(w) + t(" 先猜中了", " guessed it first");
