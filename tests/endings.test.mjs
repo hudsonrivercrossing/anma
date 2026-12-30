@@ -214,3 +214,36 @@ test("settings end with the release number from the page's stylesheet stamp", ()
   );
   run("closePop()");
 });
+
+test("the stamp card shows one stamp a game, a new one first, and keeps it", () => {
+  const w = setup();
+  try {
+    w.eval("launch()");
+    const titles = w.eval("scenesByEvent.slice(0, 4).map((s) => s[1][0])");
+    // Three of four already collected: the fourth is the one shown, every time.
+    w.eval(
+      `write("stamps", JSON.stringify(${JSON.stringify(titles.slice(0, 3))}))`,
+    );
+    for (let n = 0; n < 12; n++) {
+      w.eval("startedAt = " + (1000 + n));
+      assert.equal(
+        w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]"),
+        titles[3],
+      );
+    }
+    // The same game keeps its stamp however often the results are redrawn.
+    w.eval(`write("stamps", "[]"); startedAt = 5000`);
+    const first = w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]");
+    for (let n = 0; n < 12; n++)
+      assert.equal(w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]"), first);
+    // With everything collected it still shows one.
+    w.eval(
+      `write("stamps", JSON.stringify(${JSON.stringify(titles)})); startedAt = 6000`,
+    );
+    assert(
+      titles.includes(w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]")),
+    );
+  } finally {
+    w.close();
+  }
+});

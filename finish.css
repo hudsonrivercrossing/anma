@@ -2331,57 +2331,6 @@ body {
   }
 }
 
-/* v58 • Stamps this game earned: dots under the card, one per stamp, with an
-   arrow either side. The row keeps its height on the other two cards so the
-   tabs below never move. */
-.ticketStage:not([data-ticket="2"]) .sceneControl {
-  display: flex;
-  visibility: hidden;
-}
-.ticketStage[data-ticket="2"]:has(.nextScene) .turnHint {
-  display: flex;
-}
-.sceneControl {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-1);
-}
-.sceneControl:empty {
-  display: none;
-}
-.sceneStep,
-.sceneStep.nextScene {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--soft);
-}
-.sceneDots {
-  display: flex;
-  gap: 6px;
-}
-.sceneDots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: color-mix(in oklch, var(--soft) 45%, transparent);
-}
-.sceneDots i.on {
-  background: var(--accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sceneStep {
-    transition: scale var(--press, 120ms) ease-out;
-  }
-  .sceneStep:active {
-    scale: 0.92;
-  }
-}
 /* The clerk's "new" mark, as in the album, beside the stamp on the card. */
 .ticketFlip .newStamp {
   position: absolute;

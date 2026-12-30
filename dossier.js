@@ -51,6 +51,12 @@ function openDossier(sample = false, story = false) {
     scene: 0,
     choices: sample ? scenesByEvent : storyOptions(P[me.j].log),
   };
+  // Outside the sample, the sheet shares the one stamp this game showed.
+  if (!sample && typeof stampPick !== "undefined")
+    portrait.scene = Math.max(
+      0,
+      portrait.choices.findIndex((s) => s[1][0] === stampPick.title),
+    );
   popup(
     en ? "Share" : "分享",
     '<div id="printroom" translate=no></div>',
@@ -73,7 +79,7 @@ function paintDossier() {
     (tall ? 1920 : 1350) +
     "></canvas>" +
     row(
-      (d.story && d.choices.length > 1
+      (d.story && d.sample && d.choices.length > 1
         ? B(
             t("换个片段", "Next scene"),
             "portrait.scene=(portrait.scene+1)%portrait.choices.length;paintDossier()",

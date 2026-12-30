@@ -89,7 +89,6 @@ try {
             assert.deepEqual(issues, []);
           }
           await p.locator(".ticketIndex button").last().tap();
-          await p.locator(".nextScene").tap();
           await snap("story");
           await p.locator(".ticketFlip canvas").last().tap();
           await snap("back");

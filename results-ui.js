@@ -461,11 +461,6 @@ function publicLine(a) {
   return pairText(...(copy[a.title] || [a.title, english(a.title)]));
 }
 
-function nextScene(count) {
-  finalState.scene = ((finalState.scene || 0) + 1) % count;
-  mountTickets(true);
-  document.querySelector(".nextScene")?.focus({ preventScroll: true });
-}
 // Story stamps a player has earned are kept in this browser only. There is no
 // account, so another device or cleared site data starts an empty album.
 function ownedStamps() {
@@ -474,6 +469,21 @@ function ownedStamps() {
   } catch {
     return new Set();
   }
+}
+// One stamp a game: one of the stories this game told, chosen at random, and
+// one the album does not have yet whenever there is one. The choice is kept
+// for the game, so the card does not change when the results are redrawn.
+let stampPick = { game: "", title: "", fresh: false };
+function pickStamp(scenes) {
+  const game = live ? live.code + "/" + live.match : "practice/" + startedAt,
+    held = scenes.find((s) => s[1][0] === stampPick.title);
+  if (stampPick.game === game && held) return held;
+  const owned = ownedStamps(),
+    unseen = scenes.filter((s) => !owned.has(s[1][0])),
+    pool = unseen.length ? unseen : scenes,
+    scene = pool[Math.floor(Math.random() * pool.length)];
+  stampPick = { game, title: scene[1][0], fresh: false };
+  return scene;
 }
 // Returns the titles of the scenes that are new to the album.
 function collectStamps(scenes) {
@@ -669,7 +679,7 @@ function storyForCard(me) {
       [...wrong[0]].filter((x, a) => x !== T[a]).length === 1,
   });
   const scenes = storyOptions(journal);
-  const scene = scenes[finalState.scene || 0];
+  const scene = pickStamp(scenes);
   const line = journal.find((x) => scene[0].test(x));
   const round = Number(line?.match(/^R([0-9]+)/)?.[1]);
   const kind = line?.includes("破案失败")
@@ -755,46 +765,6 @@ function ticketBacks(me, rows, story) {
       B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
 }
-function sceneControl(rail, scenes) {
-  let hint = rail.parentElement.querySelector(".sceneControl");
-  if (!hint) {
-    hint = document.createElement("div");
-    hint.className = "sceneControl";
-    // Directly under the card, above the three tabs.
-    rail.after(hint);
-  }
-  const at = finalState.scene || 0,
-    n = scenes.length;
-  const arrow = (d) =>
-    '<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-    (d < 0 ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6 4.5 9.5") +
-    '"/></svg>';
-  // One dot per stamp this game earned; the arrows step through them.
-  hint.innerHTML =
-    n > 1
-      ? '<button type="button" class="sceneStep" aria-label="' +
-        (en ? "Previous stamp" : "上一枚印章") +
-        '" onclick="setScene(' +
-        ((at + n - 1) % n) +
-        ')">' +
-        arrow(-1) +
-        '</button><span class="sceneDots" role="img" aria-label="' +
-        (en
-          ? "Stamp " + (at + 1) + " of " + n
-          : "第 " + (at + 1) + " 枚，共 " + n + " 枚") +
-        '">' +
-        scenes
-          .map((_, j) => "<i" + (j === at ? " class=on" : "") + "></i>")
-          .join("") +
-        '</span><button type="button" class="sceneStep nextScene" aria-label="' +
-        (en ? "Next stamp" : "下一枚印章") +
-        '" onclick="nextScene(' +
-        n +
-        ')">' +
-        arrow(1) +
-        "</button>"
-      : "";
-}
 // A stamp earned for the first time carries a clerk's "new" mark on screen.
 // It is not printed on the shared picture.
 function markNewStamp(card, scene) {
@@ -808,10 +778,6 @@ function markNewStamp(card, scene) {
         (en ? "New" : "新") +
         "</em>",
     );
-}
-function setScene(n) {
-  finalState.scene = n;
-  mountTickets(true);
 }
 // Draw one ticket front and prepare its share files.
 function paintTicket(c, j, me, scene, label) {
@@ -947,7 +913,7 @@ function bindTicketFlip(slide, j, rail, stage, front) {
   };
   return c;
 }
-function mountTickets(sceneOnly = false) {
+function mountTickets() {
   const rail = document.querySelector(".ticketRail");
   if (!rail) return;
   const { me, rows } = finalState;
@@ -955,26 +921,12 @@ function mountTickets(sceneOnly = false) {
   const labels = [t("战绩", "Score"), t("身份", "Role"), t("印章", "Stamp")];
   const story = storyForCard(me);
   const backs = ticketBacks(me, rows, story);
-  sceneControl(rail, story.scenes);
-  // Samples and previews do not earn stamps.
-  if (!sceneOnly && $("board").classList.contains("ended"))
-    finalState.freshStamps = [
-      ...(finalState.freshStamps || []),
-      ...collectStamps(story.scenes),
-    ];
-  labelHeader();
-  if (sceneOnly) {
-    // Changing the scene redraws the story ticket only.
-    const card = rail.lastElementChild;
-    const back = card.querySelector(".ticketBack");
-    back.innerHTML =
-      back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
-    paintTicket(card.querySelector("canvas"), 2, me, story.scene, labels[2]);
-    markNewStamp(card, story.scene);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
-    return;
+  // Samples and previews do not earn stamps. A game earns the one it shows.
+  if ($("board").classList.contains("ended")) {
+    if (collectStamps([story.scene]).length) stampPick.fresh = true;
+    finalState.freshStamps = stampPick.fresh ? [stampPick.title] : [];
   }
+  labelHeader();
   const index = document.querySelector(".ticketIndex");
   index.innerHTML = labels
     .map((label, j) => B(label, "goTicket(" + j + ")"))
