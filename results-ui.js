@@ -892,6 +892,7 @@ function bindTicketFlip(slide, j, rail, stage, front) {
     stage.classList.add("learned");
     write("flipped", "1");
     const turned = flip.classList.toggle("turned");
+    turnShare(flip);
     back.inert = !turned;
     c.setAttribute("aria-pressed", String(turned));
   };
@@ -1151,4 +1152,26 @@ function saveTicket(btn) {
   link.click();
   // The browser reports nothing about the download itself.
   btn.textContent = en ? "✓ Image ready" : "✓ 图片已生成";
+}
+
+// The share button sits over the card, on both faces. While the card turns it
+// folds toward the card's centre line and opens out again, in step with it, so
+// it reads as printed on the card and never hangs in the air.
+function turnShare(flip) {
+  const button = flip.parentElement.parentElement.querySelector(".ticketShare");
+  const time = parseFloat(getComputedStyle(flip).transitionDuration) * 1000;
+  if (!button?.animate || !time || matchMediaSafe()) return;
+  const card = flip.getBoundingClientRect(),
+    own = button.getBoundingClientRect();
+  button.style.transformOrigin =
+    card.left + card.width / 2 - own.left + "px 50%";
+  button.getAnimations().forEach((a) => a.cancel());
+  button.animate(
+    [
+      { transform: "scaleX(1)", opacity: 1 },
+      { transform: "scaleX(0)", opacity: 0, offset: 0.5 },
+      { transform: "scaleX(1)", opacity: 1 },
+    ],
+    { duration: time, easing: getComputedStyle(flip).transitionTimingFunction },
+  );
 }
