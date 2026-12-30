@@ -19,11 +19,10 @@ function handStatus() {
   if (solve && !solve.disabled)
     solve.classList.toggle("gold", aux && count === 1);
   $("hand").innerHTML =
-    '<button class="myRole" onclick="personalRole()">' +
+    // The role is a paper slip with its emblem printed on it.
+    '<button class="myRole" onclick="personalRole()"><em><b>' +
     animal(T[v]) +
-    "<em>" +
-    T[v] +
-    " " +
+    "</b>" +
     roleCode(T[v]) +
     "</em></button>" +
     (mask
@@ -44,6 +43,48 @@ function handStatus() {
 }
 // Read only the private journal already supplied to this seat. Unknown formats
 // fall back to the full entry, which also stays available in the log.
+// One result at a time. Each of the player's own results stays up long enough
+// to read before the next takes its place, however fast the others move.
+const ownResult = /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/;
+let onShow = { key: "", text: null, until: 0, queue: [], timer: 0, p: null };
+function holdFor(told) {
+  if (typeof window.matchMedia !== "function") return 0;
+  return 2000 + (told.duel ? 900 : 0) + (told.loud ? 500 : 0);
+}
+// How long the result on show still has, in milliseconds.
+function sayHold() {
+  return Math.max(0, onShow.until - performance.now());
+}
+// Online: an update that brings a new result waits until the one on show has
+// had its time. Updates behind it wait in order.
+const heldUpdates = [];
+let replaying = false;
+function holdUpdate(d, replay) {
+  if (replaying) return false;
+  const log = d.game?.mine?.log || [],
+    seen = onShow.p?.log || [],
+    fresh =
+      d.game?.w < 0 &&
+      onShow.key === [d.match, d.z].join("/") &&
+      log.length > seen.length &&
+      log.slice(0, log.length - seen.length).some((t) => ownResult.test(t));
+  if (!heldUpdates.length && !(fresh && sayHold())) return false;
+  heldUpdates.push({ fresh, replay });
+  if (heldUpdates.length === 1) setTimeout(releaseUpdates, sayHold() + 30);
+  return true;
+}
+function releaseUpdates() {
+  while (heldUpdates.length) {
+    if (heldUpdates[0].fresh && sayHold())
+      return setTimeout(releaseUpdates, sayHold() + 30);
+    replaying = true;
+    try {
+      heldUpdates.shift().replay();
+    } finally {
+      replaying = false;
+    }
+  }
+}
 function showDispatch(p) {
   const panel = $("dispatch"),
     key = [live?.match || "practice", v].join("/");
@@ -51,13 +92,8 @@ function showDispatch(p) {
   const invite = live?.game?.phase.kind === "vote" || !!$("yes");
   let signal = invite && !prior?.invite ? "invite" : null;
 
-  const idx = p.log.findIndex((t) =>
-    /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/.test(t),
-  );
-  const entry = p.log[idx] || p.log[0] || "";
-  const changed = prior && prior.entry !== entry;
-  const expanded = prior?.entry === entry && prior.open;
-  const state = { invite, entry, count: p.k.length, open: expanded };
+  const newest = p.log.find((t) => ownResult.test(t));
+  const state = { invite, entry: newest, count: p.k.length };
   previousHands.set(key, state);
   const delta =
     prior?.logSize == null
@@ -65,20 +101,28 @@ function showDispatch(p) {
       : p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
   const log = delta.join("\n");
   revealChanges(p, prior, state, delta);
+  // Which result to show: the next in line once the current one has had its
+  // time, otherwise the one already up.
+  const now = performance.now();
+  if (onShow.key !== key)
+    onShow = { key, text: null, until: 0, queue: [], timer: onShow.timer, p };
+  onShow.p = p;
+  if (prior?.logSize != null)
+    for (const t of delta.filter((t) => ownResult.test(t)).reverse())
+      if (t !== onShow.text && !onShow.queue.includes(t)) onShow.queue.push(t);
+  let changed = false;
+  if (onShow.queue.length && now >= onShow.until) {
+    onShow.text = onShow.queue.shift();
+    changed = true;
+  }
+  if (!onShow.queue.length && now >= onShow.until && !changed)
+    onShow.text = newest;
+  if (onShow.text == null || !p.log.includes(onShow.text)) onShow.text = newest;
+  const idx = onShow.text == null ? -1 : p.log.indexOf(onShow.text);
+  const entry = p.log[idx] || p.log[0] || "";
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
-    const diff =
-      (100 * Math.log(prior.count / p.k.length)) /
-      Math.log(all.length / letters.length);
-    const gain = document.createElement("small");
-    gain.className = "deltaNote" + (diff < 0 ? " loss" : "");
-    gain.innerHTML =
-      (diff < 0 ? pairText("线索过期 ", "Clues expired ") : "+") +
-      diff.toFixed(1) +
-      "%";
-    el.append(gain);
-    setTimeout(() => gain.remove(), 2300);
     const mark = [1, 2, 3, 12].find((n) => prior.count > n && p.k.length <= n);
     if (mark) {
       el.dataset.mark = mark;
@@ -96,129 +140,300 @@ function showDispatch(p) {
       if (mark === 1) signal = "solve";
     }
     if (prior.count > p.k.length) signal ||= "clue";
-
-    if (previewStyle !== "a")
-      el.insertAdjacentHTML(
-        "afterbegin",
-        "<small>" + prior.count + " → </small>",
-      );
   }
   if (!entry || $("dock").querySelector(".result")) return { signal, log };
-  const stale =
-    idx > 0 && p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
-  if (stale && entry.includes(name(mask.a) + " ")) {
-    panel.innerHTML =
-      "<details><summary>◷ " +
-      pairText("面具前的记录", "Before the Mask") +
-      "</summary>" +
-      intel(entry, true) +
-      "</details>";
-    return { signal, log };
-  }
-  const talk = entry.match(
-    /^(R\d+)　你(合作|背叛)，对方(合作|背叛)。收到 (.*?)。送出 (.*)$/,
-  );
-  if (!talk) {
-    const leaks = entry.includes("截获　")
-      ? p.log
-          .slice(idx, idx + 2)
-          .filter(
-            (x) =>
-              x.includes("截获　") && x.split("　")[0] === entry.split("　")[0],
-          )
-      : [];
-    panel.innerHTML =
-      (leaks.length
-        ? "<small class=cause>" + leakCause(p, entry) + "</small>"
-        : "") +
-      (leaks.length > 1
-        ? leaks.map((x) => intel(x)).join("<br>")
-        : intel(entry));
-    if (changed) panel.className = "arrived clueLine";
-    return { signal, log };
-  }
-  const [, round, mine, theirs, inbox, outbox] = talk;
-  const fresh = inbox.split("、").filter((x) => x.includes("【新】"));
-  const known = (inbox.match(/【已知】/g) || []).length;
-  const sent = outbox === "无" ? 0 : outbox.split("、").length;
-  const afterMask = p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"));
-  const clues = fresh.map((t) => {
-    const m = t.match(/P([1-5]) (是|≠) ([A-F])/);
-    if (!m || t.includes("面具前") || (afterMask && +m[1] - 1 === mask?.a))
-      return "◷ " + intel(t);
-    const [, n, op, x] = m;
-    return (
-      tag(+n - 1) +
-      (op === "是"
-        ? pairText(" 是 ", " is ")
-        : pairText(" 不是 ", " is not ")) +
-      animal(x) +
-      roleCode(x)
+  const told = sayLine(p, idx);
+  if (changed) onShow.until = now + holdFor(told);
+  clearTimeout(onShow.timer);
+  if (onShow.queue.length)
+    onShow.timer = setTimeout(
+      () => $("board").hidden || !$("dispatch") || showDispatch(onShow.p),
+      Math.max(0, onShow.until - now) + 30,
     );
-  });
-  const partner = p.log
-    .slice(idx + 1)
-    .find((t) => t.startsWith(round + "　") && /P\d 与 P\d 密谈/.test(t))
-    ?.match(/P\d/g)
-    ?.find((t) => t !== name(v));
-  const who = partner ? tag(+partner[1] - 1) : pairText("对方", "Partner");
-  const outcome =
-    mine === theirs
-      ? mine === "合作"
-        ? pairText("双方合作", "Both cooperated")
-        : pairText("双方背叛", "Both betrayed")
-      : mine === "合作"
-        ? pairText("对方背叛了你", "They betrayed you")
-        : pairText("你背叛了对方", "You betrayed them");
-  const choices =
-    previewStyle === "a"
-      ? who + " · " + outcome
-      : '<span class="choices"><b>' +
+  const earlier = p.log
+    .map((_, j) => j)
+    .filter(
+      (j) =>
+        !told.uses.includes(j) &&
+        inboxLine.test(p.log[j]) &&
+        !onShow.queue.includes(p.log[j]) &&
+        !(/ 与 P\d 密谈/.test(p.log[j]) && p.log[j].includes(name(v))),
+    );
+  panel.className = (changed ? "arrived" : "") + (told.duel ? "" : " clueLine");
+  panel.innerHTML =
+    '<div class="latest' +
+    (told.loud ? " loud" : "") +
+    '"><div class="revealLine">' +
+    roundLabel(entry) +
+    (told.duel
+      ? ' <span class="choices"><b>' +
         pairText("你", "You") +
         " · " +
-        mine +
+        told.duel[0] +
         "</b><b>" +
-        who +
+        told.duel[2] +
         " · " +
-        theirs +
-        "</b></span>";
-  panel.className = changed ? "arrived" : "";
-  panel.innerHTML =
-    '<div class="revealLine">' +
-    round +
-    " " +
-    choices +
+        told.duel[1] +
+        "</b></span>"
+      : "") +
     "</div><strong>" +
-    (clues.join("<br>") ||
-      (mine === theirs && mine === "背叛" && !old
-        ? pairText("你的身份已泄露", "Your role leaked")
-        : pairText("没有新线索", "No new clues"))) +
+    told.head +
     "</strong>" +
-    "<details " +
-    (expanded ? "open" : "") +
-    "><summary>" +
-    pairText(
-      "已知 " + known + " · 送出 " + sent + " · 详情",
-      known + " known · " + sent + " sent · Details",
-    ) +
-    "</summary>" +
-    intel(entry, true) +
-    "</details>";
-  if (changed && delta.includes(entry)) panel.classList.add("duel");
-  const cards = panel.querySelectorAll(".choices b");
-  cards.forEach((card, n) =>
-    card.classList.add([mine, theirs][n] === "合作" ? "shared" : "betrayed"),
-  );
-  if (changed)
-    signal = mine === "合作" && theirs === "合作" ? "share" : "betray";
-  panel.querySelector("details").ontoggle = (e) => {
-    if (panel.isConnected) previousHands.get(key).open = e.target.open;
-  };
+    (told.why ? '<small class="cause">' + told.why + "</small>" : "") +
+    "</div>" +
+    (earlier.length
+      ? '<button type="button" class="logMore" aria-expanded="' +
+        logOpen +
+        '" onclick="toggleLog(this)">' +
+        pairText("记录", "Log") +
+        '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><ol class="inbox' +
+        (logOpen ? " open" : "") +
+        '"' +
+        (logOpen ? "" : " inert") +
+        ">" +
+        earlier.map((j) => logRow(p, j)).join("") +
+        "</ol>"
+      : "");
+  if (told.duel) {
+    if (changed) panel.classList.add("duel");
+    panel
+      .querySelectorAll(".choices b")
+      .forEach((card, n) =>
+        card.classList.add(told.duel[n] === "合作" ? "shared" : "betrayed"),
+      );
+    if (changed)
+      signal =
+        told.duel[0] === "合作" && told.duel[1] === "合作" ? "share" : "betray";
+  }
+  // Gold points at the one place in the notebook this result changed.
+  const table = $("matrix").querySelector("table");
+  table.querySelector(".newest")?.classList.remove("newest");
+  const at = told.at && table.rows[told.at[0] + 1];
+  (told.at?.[1] == null
+    ? at?.cells[0]
+    : at?.cells[told.at[1] + 1]
+  )?.classList.add("newest");
   return { signal, log };
 }
 
+function logRow(p, j) {
+  const line = sayLine(p, j);
+  return (
+    '<li class="' +
+    (line.table ? "table" : "") +
+    '"><span>' +
+    roundLabel(p.log[j]) +
+    "</span><span>" +
+    line.head +
+    "</span></li>"
+  );
+}
+// What the others did since this player last acted, as one short line.
+function tableRecap(p) {
+  const own = p.log.findIndex((t) =>
+    /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/.test(t),
+  );
+  const lines = p.log
+    .slice(0, own < 0 ? p.log.length : own)
+    .map((_, j) => sayLine(p, j))
+    .filter((x) => x.table)
+    .reverse();
+  return lines
+    .slice(0, 2)
+    .map((x) => x.head)
+    .join(" ");
+}
+// The record under the notebook opens in place and stays as the player left it.
+let logOpen = false;
+function toggleLog(button) {
+  logOpen = !logOpen;
+  button.setAttribute("aria-expanded", logOpen);
+  const list = button.nextElementSibling;
+  list.classList.toggle("open", logOpen);
+  list.inert = !logOpen;
+}
+// Everything in the journal belongs in the one log: the player's own results
+// and what happened at the table.
+const inboxLine = /　/;
+function roundLabel(line) {
+  const n = line.match(/^R(\d+)/)?.[1];
+  return n ? pairText("第 " + n + " 轮", "Round " + n) : "";
+}
+// One journal line as a sentence a person would say: what happened, then why
+// or what it cost. `at` is the notebook row and column it changed, `uses` the
+// journal lines it speaks for.
+function sayLine(p, idx) {
+  const entry = p.log[idx],
+    round = entry.split("　")[0];
+  const stop = pairText("。", ".");
+  const role = (x) => animal(x) + roleCode(x);
+  const fact = (n, op, x) =>
+    tag(n) +
+    (op === "是"
+      ? pairText("就是", " is the ")
+      : pairText("不是", " is not the ")) +
+    role(x);
+  const out = {
+    head: "",
+    why: "",
+    duel: null,
+    loud: false,
+    at: null,
+    uses: [idx],
+  };
+  const talk = entry.match(
+    /^R\d+　你(合作|背叛)，对方(合作|背叛)。收到 (.*?)。送出 (.*)$/,
+  );
+  if (talk) {
+    const [, mine, theirs, inbox, outbox] = talk;
+    const partner = p.log
+      .slice(idx + 1)
+      .find((t) => t.startsWith(round + "　") && /P\d 与 P\d 密谈/.test(t))
+      ?.match(/P\d/g)
+      ?.find((t) => t !== name(v));
+    const seat = partner ? +partner[1] - 1 : null;
+    const who = seat == null ? pairText("对方", "your partner") : tag(seat);
+    const facts = (text, only) =>
+      text
+        .split("、")
+        .filter((t) => !only || t.includes(only))
+        .map((t) => t.match(/P([1-5]) (是|≠) ([A-F])/))
+        .filter(Boolean);
+    const got = facts(inbox, "【新】"),
+      gave = outbox === "无" ? [] : facts(outbox);
+    out.duel = [mine, theirs, who];
+    out.loud = mine === "合作" && theirs === "背叛";
+    const list = (m) =>
+      m.map((x) => fact(x[1] - 1, x[2], x[3])).join(pairText("；", "; "));
+    const outcome =
+      mine === theirs
+        ? mine === "合作"
+          ? pairText("你们都选了合作", "You both cooperated")
+          : pairText("你们互相背叛", "You betrayed each other")
+        : mine === "合作"
+          ? who + pairText("背叛了你", " betrayed you")
+          : pairText("你背叛了", "You betrayed ") + who;
+    // What you learned leads when there is something; otherwise what happened.
+    out.head = got.length
+      ? who +
+        pairText("告诉你：", " told you: ") +
+        fact(got[0][1] - 1, got[0][2], got[0][3]) +
+        stop
+      : outcome + stop;
+    out.why =
+      (got.length
+        ? outcome +
+          stop +
+          (got.length > 1
+            ? " " + pairText("还有：", "Also: ") + list(got.slice(1)) + stop
+            : "")
+        : mine === "背叛" && theirs === "背叛"
+          ? pairText(
+              "两个空信封，郑重地交换了。你们的身份各漏给了一位旁人。",
+              "Two empty envelopes, solemnly exchanged. Each of your roles leaked to a bystander.",
+            )
+          : mine === "合作" && theirs === "合作"
+            ? pairText(
+                "他知道的，你都已经知道了。",
+                "Everything he knew, you already knew.",
+              )
+            : pairText("你没有得到新线索。", "You learned nothing new.")) +
+      (gave.length
+        ? " " +
+          pairText("你交出去的：", "You handed over: ") +
+          list(gave) +
+          stop
+        : "");
+    // Point at the first new fact, or at the partner when there is none.
+    out.at = got.length
+      ? [got[0][1] - 1, letters.indexOf(got[0][3])]
+      : seat == null
+        ? null
+        : [seat, null];
+    return out;
+  }
+  const seen = entry.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
+  if (seen) {
+    const [, kind, n, op, x] = seen;
+    out.at = [n - 1, letters.indexOf(x)];
+    if (kind === "查验") out.head = fact(n - 1, op, x) + stop;
+    else {
+      out.head =
+        pairText("你截获了", "You intercepted ") +
+        tag(n - 1) +
+        pairText("的身份：", "’s role: ") +
+        role(x) +
+        stop;
+      out.why = leakCause(p, entry);
+    }
+    // A clue from before the Mask may no longer hold.
+    if (
+      mask &&
+      +n - 1 === mask.a &&
+      p.log.slice(0, idx).some((t) => t.includes("抽到面具牌"))
+    )
+      out.why =
+        pairText(
+          "这是面具之前的线索，可能已经失效。",
+          "This is from before the Mask and may no longer hold.",
+        ) + (out.why ? " " + out.why : "");
+    return out;
+  }
+  // What the others did. These are public, so they are told plainly.
+  const met = entry.match(/P([1-5]) 与 P([1-5]) 密谈/);
+  if (met) {
+    out.table = true;
+    out.head =
+      tag(met[1] - 1) +
+      pairText("和", " and ") +
+      tag(met[2] - 1) +
+      pairText("密谈了", " whispered") +
+      stop;
+    return out;
+  }
+  const missed = entry.match(/P([1-5]) 破案失败/);
+  if (missed) {
+    const mine = +missed[1] - 1 === v;
+    out.table = !mine;
+    out.loud = mine;
+    out.head =
+      (mine ? pairText("你", "You") : tag(missed[1] - 1)) +
+      pairText("猜错了", " guessed wrong") +
+      stop;
+    out.why = mine
+      ? pairText(
+          "别人只知道你猜错了。下一轮你不能破案。",
+          "The others know only that you missed. You cannot solve next round.",
+        )
+      : pairText("下一轮他不能破案。", "They cannot solve next round.");
+    out.at = [missed[1] - 1, null];
+    return out;
+  }
+  const drew = entry.match(/P([1-5]) 抽到面具牌/);
+  if (drew) {
+    out.table = +drew[1] - 1 !== v;
+    out.head =
+      tag(drew[1] - 1) + pairText("抽到了面具", " drew the Mask") + stop;
+    out.at = [drew[1] - 1, null];
+    return out;
+  }
+  const swapped = entry.match(/　已盲换 [A-F] → ([A-F])/),
+    kept = entry.match(/　保留 ([A-F])/);
+  if (swapped || kept) {
+    out.head = swapped
+      ? pairText("你用面具换了身份", "You swapped roles with the Mask") + stop
+      : pairText("你留着原来的身份", "You kept your own role") + stop;
+    out.why =
+      pairText("你现在是", "You are now the ") +
+      role((swapped || kept)[1]) +
+      stop;
+    return out;
+  }
+  out.head = intel(entry);
+  return out;
+}
 // A leak is written straight after the whisper that caused it, and that
-// whisper is public. Name the two who betrayed each other.
+// whisper is public. Say who betrayed whom.
 function leakCause(p, line) {
   const at = p.log.indexOf(line);
   const source = p.log
@@ -232,8 +447,8 @@ function leakCause(p, line) {
         pairText(" 和 ", " and ") +
         tag(m[2] - 1) +
         pairText(
-          " 密谈破裂，互相背叛。身份泄露：",
-          " both betrayed. A role leaked:",
+          " 互相背叛，身份漏到了你这里。",
+          " betrayed each other, and the role leaked to you.",
         )
     : "";
 }
@@ -277,150 +492,6 @@ function revealChanges(p, prior, state, delta) {
       cell.style.setProperty("--lag", 145 + 55 * n++ + "ms");
     }
   }
-  const messages = [];
-  const clue = (j, op, x) =>
-    tag(j) + (op === "是" ? " = " : " ≠ ") + animal(x) + roleCode(x);
-  const justMasked = mask && !prior.masked;
-  if (justMasked)
-    messages.push(tag(mask.a) + " " + pairText("抽到了面具", "drew the Mask"));
-  // Say how much of the player's own notebook the Mask just put in doubt.
-  const doubted = justMasked
-    ? (p.history || []).filter((f) => f[0] === mask.a).length
-    : 0;
-  if (doubted)
-    messages.push(
-      pairText(
-        doubted + " 条旧线索需要重新确认",
-        doubted +
-          (doubted === 1 ? " earlier clue needs" : " earlier clues need") +
-          " rechecking",
-      ),
-    );
-  for (const line of delta) {
-    const m = line.match(/　(查验|截获)　P([1-5]) (是|≠) ([A-F])/);
-    if (m) {
-      const [, kind, n, op, x] = m;
-      if (
-        justMasked &&
-        +n - 1 === mask.a &&
-        delta.findIndex((a) => a.includes("抽到面具牌")) < delta.indexOf(line)
-      )
-        continue;
-      if (kind === "截获") {
-        const why = leakCause(p, line);
-        if (why && !messages.includes(why)) messages.push(why);
-      }
-      messages.push(
-        (kind === "截获"
-          ? pairText("截获", "Intercepted")
-          : op === "是"
-            ? pairText("确认", "Confirmed")
-            : pairText("排除", "Ruled out")) +
-          " · " +
-          clue(n - 1, op, x),
-      );
-    }
-    const talk = line.match(/　你(合作|背叛)，对方(合作|背叛)/);
-    if (talk) {
-      const [, mine, other] = talk;
-      messages.push(
-        mine === other
-          ? mine === "合作"
-            ? pairText("双方合作", "Both cooperated")
-            : pairText("双方背叛 · 身份已泄露", "Both betrayed · Role leaked")
-          : mine === "合作"
-            ? pairText("对方背叛了你", "They betrayed you")
-            : pairText("你背叛了对方", "You betrayed them"),
-      );
-      for (const [, seat, cmp, role, source] of line.matchAll(
-        /P([1-5]) (是|≠) ([A-F])（([^）]*)）【新】/g,
-      )) {
-        if (!source.includes("面具前") && !(justMasked && seat - 1 === mask.a))
-          messages.push(clue(seat - 1, cmp, role));
-      }
-    }
-  }
-  if (aux && state.count === 1 && prior.count > 1)
-    messages.unshift(pairText("已锁定唯一解", "Only one solution left"));
-  if (!messages.length || $("done")) return;
-  showNotice(messages.slice(0, 4));
-}
-// The notice stays for as long as it takes to read, waits while a finger is on
-// it, and leaves toward the record it became, which lights up as it goes.
-function showNotice(messages) {
-  document.querySelector(".intelFlash")?.remove();
-  const bubble = document.createElement("aside");
-  bubble.className = "intelFlash";
-  bubble.setAttribute("role", "status");
-  bubble.innerHTML =
-    messages.map((m) => "<div>" + m + "</div>").join("") +
-    '<i class="noticeTime" aria-hidden="true"></i>';
-  // Sit above the action dock so the notebook and the progress change stay visible.
-  // The dock can still grow by a hint line after this runs, so measure it late.
-  const lift = () =>
-    (bubble.style.bottom = ($("dock")?.offsetHeight || 0) + 12 + "px");
-  lift();
-  requestAnimationFrame(lift);
-  $("board").append(bubble);
-  // Only the language on screen counts: innerText skips the hidden one.
-  const shown = bubble.innerText || bubble.textContent;
-  // A floor, then time per character. Latin text reads faster per character.
-  const hold = Math.min(
-    6500,
-    Math.max(1800, 900 + shown.length * (en ? 55 : 95)),
-  );
-  const still = matchMediaSafe();
-  let gone = false;
-  const leave = (tapped) => {
-    if (gone) return;
-    gone = true;
-    const record = $("dispatch");
-    if (record?.childElementCount) {
-      record.classList.add("noticed");
-      setTimeout(() => record.classList.remove("noticed"), 1600);
-    }
-    if (!bubble.animate) return bubble.remove();
-    // A short step toward the record, not a flight across the screen.
-    const up =
-      !record ||
-      record.getBoundingClientRect().top < bubble.getBoundingClientRect().top;
-    bubble.animate(
-      [
-        { opacity: 1, transform: "none" },
-        {
-          opacity: 0,
-          transform:
-            still || tapped
-              ? "none"
-              : "translateY(" + (up ? -16 : 16) + "px) scale(0.98)",
-        },
-      ],
-      { duration: 200, easing: "ease-in", fill: "forwards" },
-    ).onfinish = () => bubble.remove();
-  };
-  const line = bubble.lastElementChild;
-  if (!line.animate) return setTimeout(leave, hold);
-  const clock = line.animate(
-    [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
-    { duration: hold, easing: "linear", fill: "forwards" },
-  );
-  clock.onfinish = () => leave();
-  let downAt = 0;
-  const release = (tap) => {
-    if (!downAt) return;
-    const quick = tap && performance.now() - downAt < 220;
-    downAt = 0;
-    bubble.classList.remove("held");
-    if (quick) leave(true);
-    else clock.play();
-  };
-  bubble.onpointerdown = () => {
-    downAt = performance.now();
-    clock.pause();
-    bubble.classList.add("held");
-  };
-  bubble.onpointerup = () => release(true);
-  bubble.onpointercancel = bubble.onpointerleave = () => release(false);
 }
 function matchMediaSafe() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

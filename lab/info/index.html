@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex" />
+    <title>暗码 · 局内信息对比 Information lab</title>
+    <link rel="stylesheet" href="../../brand/tokens.css" />
+    <link rel="stylesheet" href="harness.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>局内信息对比 <span class="en">Information lab</span></h1>
+      <p>
+        同一局、同一串消息，几种呈现方式并排。探索用，不是游戏代码。<span
+          class="en"
+          >Same events, several ways to show them. Not game code.</span
+        >
+      </p>
+      <div class="bar">
+        <button class="gold" id="next">下一条消息 Next</button>
+        <span class="count" id="count"></span>
+        <button id="reset">重来 Reset</button>
+        <button id="lang">English</button>
+        <button id="motion" aria-pressed="false">减少动效 Less motion</button>
+        <button id="theme">浅色 Light</button>
+      </div>
+    </header>
+    <main class="phones" id="phones"></main>
+    <script src="../../emblems.js"></script>
+    <script src="harness.js"></script>
+    <script src="v-original.js"></script>
+    <script src="v-inbox.js"></script>
+    <script src="v-game.js"></script>
+    <script src="v-tray.js"></script>
+    <script src="v-mobile.js"></script>
+    <script src="v-emil.js"></script>
+  </body>
+</html>

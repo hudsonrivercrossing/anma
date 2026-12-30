@@ -120,6 +120,8 @@ function connect(o) {
       }
       return;
     }
+    // A new result waits for the one on show to be read.
+    if (live && holdUpdate(d, () => s.onmessage(e))) return;
     $("board").inert = false;
     attempt = 0;
     if (!live) {
@@ -135,8 +137,13 @@ function connect(o) {
     v = d.z;
     H = d.players.length;
     $("board").hidden = false;
-    $("badge").textContent = d.game?.w < 0 ? "R" + d.game.r : d.code;
-    $("historyBtn").textContent = d.game ? "记录" : "房间";
+    if (d.game?.w < 0)
+      $("badge").innerHTML = pairText(
+        "第 " + d.game.r + " 轮",
+        "Round " + d.game.r,
+      );
+    else $("badge").textContent = d.code;
+    $("historyBtn").textContent = "房间";
     // The screen is drawn after this, so relabel once it is.
     queueMicrotask(labelHeader);
     statusText(
@@ -640,7 +647,16 @@ function waitBoard(title) {
           "还有 " + distance + " 人行动，轮到你",
           "Your turn in " + distance + " turns",
         );
-  screen("<div class=pending>" + title + "</div><small>" + tip + "</small>");
+  screen(
+    "<div class=pending><span>" +
+      title +
+      "</span>" +
+      waitDots() +
+      "</div><small>" +
+      tip +
+      "</small>" +
+      idleActions(),
+  );
 }
 function netTargets() {
   screen(
@@ -946,11 +962,14 @@ function updateTimer() {
     counter?.remove();
     return;
   }
+  // The time left sits at the right of the tray's title row.
+  const slot = $("dock").querySelector(".trayTime");
   if (!counter) {
     counter = document.createElement("small");
     counter.id = "clock";
-    $("dock").prepend(counter);
   }
+  if (slot ? counter.parentElement !== slot : !counter.isConnected)
+    slot ? slot.append(counter) : $("dock").prepend(counter);
   let s = Math.max(
     0,
     Math.ceil((live.deadline + clockOffset - Date.now()) / 1000),

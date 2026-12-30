@@ -1,0 +1,195 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    system-ui,
+    "PingFang SC",
+    "Noto Sans SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+header.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 14px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--edge);
+}
+header.top h1 {
+  margin: 0;
+  font-size: 17px;
+}
+header.top p {
+  margin: 2px 0 10px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.en {
+  color: var(--soft);
+  font-size: 12px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bar button {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+}
+.bar button.gold {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: transparent;
+  font-weight: 600;
+}
+.bar button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bar .count {
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.phones {
+  display: flex;
+  gap: 18px;
+  padding: 16px 14px 40px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  align-items: flex-start;
+}
+.unit {
+  flex: 0 0 min(360px, 88vw);
+  scroll-snap-align: center;
+}
+.unit h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.unit .by {
+  color: var(--soft);
+  font-size: 12px;
+}
+.unit .why {
+  margin: 4px 0 10px;
+  min-height: 60px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.phone {
+  position: relative;
+  height: 640px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.phone .status {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px 6px;
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.phone .grid {
+  margin: 0 12px;
+  display: grid;
+  grid-template-columns: 44px repeat(6, 1fr);
+  gap: 3px;
+  font-size: 11px;
+  color: var(--soft);
+}
+.phone .grid span {
+  height: 26px;
+  border-radius: 6px;
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+}
+.phone .grid span.h {
+  background: none;
+}
+.phone .grid span.y {
+  color: var(--good);
+  font-weight: 700;
+}
+.phone .grid span.n {
+  color: var(--bad);
+}
+.phone .info {
+  flex: 1;
+  min-height: 0;
+  margin: 10px 12px 0;
+  overflow: auto;
+  position: relative;
+}
+.phone .overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.phone .overlay > * {
+  pointer-events: auto;
+}
+.phone .dockbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--edge);
+}
+.phone .dockbar i {
+  font-style: normal;
+  text-align: center;
+  padding: 11px 0;
+  border-radius: 10px;
+  background: var(--panel);
+  font-weight: 600;
+  font-size: 14px;
+}
+.animal {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+.animal[data-role="A"] {
+  color: var(--role-albatross);
+}
+.animal[data-role="B"] {
+  color: var(--role-bear);
+}
+.animal[data-role="C"] {
+  color: var(--role-crow);
+}
+.animal[data-role="D"] {
+  color: var(--role-deer);
+}
+.animal[data-role="E"] {
+  color: var(--role-eagle);
+}
+.animal[data-role="F"] {
+  color: var(--role-fox);
+}

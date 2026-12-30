@@ -52,20 +52,77 @@ function finish() {
 // result for a beat first, so two sets of changes never arrive as one.
 let turnPause = null;
 function finishPaced() {
-  const wait =
+  const pause =
     typeof window.matchMedia !== "function" ? 0 : matchMediaSafe() ? 500 : 1150;
-  if (!wait || w >= 0 || live) return finish();
+  if (!pause || w >= 0 || live) return finish();
   screen(
-    "<div class=pending>" +
+    "<div class=pending><span>" +
       pairText("其他人行动中", "The others are moving") +
-      "</div>",
+      "</span>" +
+      waitDots() +
+      "</div>" +
+      idleActions(),
     "wait",
   );
+  // The result just shown gets its reading time before the others answer.
+  const wait = Math.max(pause, sayHold());
   clearTimeout(turnPause);
   turnPause = setTimeout(() => {
     turnPause = null;
     finish();
   }, wait);
+}
+// Every state of the tray has the same parts in the same places: a title row
+// with the time left on its right, a second line for guidance, then the
+// buttons. States hand over free-form markup; this sorts what comes before the
+// first button into those parts.
+function shapeTray(dock) {
+  // A check in progress keeps its own box inside the tray; shape that too.
+  const inner = dock.querySelector(":scope > #checkDecision");
+  if (inner) shapeTray(inner);
+  const title = [],
+    notes = [];
+  for (const node of Array.from(dock.childNodes)) {
+    if (node.nodeType === 3 && !node.textContent.trim()) continue;
+    if (
+      node.nodeType === 1 &&
+      (node.matches(
+        ".row, button, .result, .sealed, #coach, #checkDecision, #resumeCheck",
+      ) ||
+        node.querySelector("button"))
+    )
+      break;
+    (node.nodeType === 1 && node.matches("p, small") ? notes : title).push(
+      node,
+    );
+  }
+  if (!title.length && !notes.length) return;
+  const now = document.createElement("div"),
+    head = document.createElement("div"),
+    sub = document.createElement("div");
+  now.className = "trayNow";
+  now.setAttribute("role", "status");
+  head.className = "trayTitle";
+  sub.className = "traySub";
+  (title[0] || notes[0]).before(now, sub);
+  head.append(...title);
+  now.append(head);
+  now.insertAdjacentHTML("beforeend", '<span class="trayTime"></span>');
+  sub.append(...notes);
+}
+// While the player waits, the tray keeps its shape: the three actions stay in
+// place, unavailable, and three dots show that the table is still moving.
+function waitDots() {
+  return '<span class="waitDots" aria-hidden="true"><b></b><b></b><b></b></span>';
+}
+function idleActions() {
+  return (
+    '<div class="row idle">' +
+    B("查验", "", "", true) +
+    B("密谈", "", "", true) +
+    B("破案", "", "", true) +
+    "</div>"
+  );
 }
 function cards(a, end = false) {
   return (
@@ -166,9 +223,9 @@ function settings() {
     '<div class="prefs">' +
       preferences() +
       ($("matrix")
-        ? "<label><input type=checkbox " +
+        ? '<label class="checkRow">自动推理<input type=checkbox ' +
           (aux ? "checked" : "") +
-          ' onchange="aux=this.checked;grid()">自动推理</label>'
+          ' onchange="aux=this.checked;grid()"></label>'
         : "") +
       feedbackOptions() +
       actions +
@@ -203,28 +260,17 @@ function labelHeader() {
   b.classList.toggle("fresh", !!(done && finalState?.freshStamps?.length));
 }
 function roomLadder() {
-  popup(
-    "房间排行",
-    ladder(live.leaders) + B("房间与规则", "roomMenu()"),
-    "room",
-  );
+  popup("房间排行", ladder(live.leaders), "room");
 }
 function historyView() {
   if (document.querySelector(".guestRoom")) return roomLadder();
   if (document.querySelector("#board.ended .finish")) return stampAlbum();
-  if (live && !live.game) return roomMenu();
   if (live && w >= 0) return onlineReview();
+  if (live) return roomMenu();
   if (!$("home").hidden) return rules();
   if (w >= 0) return review();
-  if ($("reveal")) return rules();
-  popup(
-    "情报记录",
-    "<div class=logs>" +
-      journal(P[v].log) +
-      (P[v].bad.length ? "已猜错 " + P[v].bad.join(" / ") : "") +
-      "</div>" || "暂无记录",
-    "journal",
-  );
+  // In play there is one log, under the notebook. This button is the rules.
+  rules();
 }
 function review() {
   popup(
@@ -275,7 +321,7 @@ function enter() {
   closePop();
   $("home").hidden = true;
   $("board").hidden = false;
-  $("historyBtn").textContent = "记录";
+  $("historyBtn").textContent = "玩法";
   $("badge").textContent = "暗码";
   scrollTo(0, 0);
 }
@@ -465,12 +511,20 @@ function screen(s, stage = "action") {
   if (stage === "turn") $("board").dataset.turn = [r, i, v].join("/");
   freeTurn = stage === "turn";
   const p = P[v];
-  $("badge").textContent = "R" + r;
+  $("badge").innerHTML = pairText("第 " + r + " 轮", "Round " + r);
   $("board").innerHTML = `
  <div id="hand" class="status"></div>
  <div id=matrix></div>
  <section id=dispatch aria-live=polite></section>
- <div id=dock class="dock ${stage}" aria-live=polite>${s}</div>`;
+ <div id=dock class="dock ${stage}">${s}</div>`;
+  shapeTray($("dock"));
+  // Two opposite choices that cannot be taken back have just replaced other
+  // buttons. Ignore taps for a moment so a thumb already moving cannot pick.
+  const tray = $("dock");
+  if (tray.querySelector('#yes, [onclick*="vote"], [onclick*="mask"]')) {
+    tray.inert = true;
+    setTimeout(() => (tray.inert = false), 350);
+  }
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
@@ -608,37 +662,7 @@ function drawGrid() {
           "</tr>",
       )
       .join("") +
-    "</table>" +
-    (hidden && aux
-      ? unclaimedLine(letters.filter((x) => p.k.some((s) => !s.includes(x))))
-      : "") +
-    (p.history?.length
-      ? '<div class="reserve">◷ ' +
-        pairText(
-          "面具前的线索，点格子查看",
-          "Before the Mask · tap a cell for details",
-        ) +
-        "</div>"
-      : "");
-}
-// The list is candidates until one remains. Say so.
-function unclaimedLine(open) {
-  return (
-    '<div class="reserve">' +
-    (open.length === 1
-      ? pairText("无人认领的是 ", "Unclaimed: ") +
-        "<b>" +
-        animal(open[0]) +
-        roleCode(open[0]) +
-        "</b>"
-      : (open.length === 2
-          ? pairText("无人认领 · 二选一", "Unclaimed · one of two")
-          : pairText("可能无人认领", "Possibly unclaimed")) +
-        "　<b>" +
-        open.map((x) => animal(x)).join("") +
-        "</b>") +
-    "</div>"
-  );
+    "</table>";
 }
 function menu() {
   if (live) return renderOnline();
@@ -646,35 +670,57 @@ function menu() {
 }
 function turnPanel(drawAction, talkAction) {
   let lock = P[i].lock === r;
+  // The title is always the same short line; guidance sits under it.
+  const guide = lock
+    ? "本轮不能破案。可查验或密谈。"
+    : r == 1
+      ? pairText("你的身份是", "Your role is ") +
+        roleCode(T[i]) +
+        pairText(
+          "。先查验一位玩家。第 2 轮起可密谈，第 3 轮起可破案。",
+          ". Check someone first. Whispers open in round 2, solving in round 3.",
+        )
+      : tableRecap(P[v]) || (r == 2 ? "密谈已开放，下轮可破案。" : "");
   screen(
-    (lock
-      ? "本轮不能破案。可查验或密谈。"
-      : r == 1
-        ? pairText("你的身份是", "Your role is ") +
-          roleCode(T[i]) +
-          pairText(
-            "。先查验一位玩家。第 2 轮起可密谈，第 3 轮起可破案。",
-            ". Check someone first. Whispers open in round 2, solving in round 3.",
-          )
-        : r == 2
-          ? "密谈已开放，下轮可破案。"
-          : "轮到你了") +
+    "轮到你了" +
+      (guide ? "<small>" + guide + "</small>" : "") +
       row(
         (P[i].k.length === 1
           ? B("等待", drawAction)
           : B("查验", "confirmCheck()")) +
-          B("密谈", talkAction, "", !targets().length) +
-          B("破案", "guessing()", "", r < 3 || lock),
+          // An action that is not open yet says when it opens.
+          B(
+            (r < 2 ? opensIn(2) : "") + "密谈",
+            talkAction,
+            r < 2 ? "locked" : "",
+            !targets().length,
+          ) +
+          B(
+            (r < 3 ? opensIn(3) : lock ? opensIn(r + 1) : "") + "破案",
+            "guessing()",
+            r < 3 || lock ? "locked" : "",
+            r < 3 || lock,
+          ),
       ),
     "turn",
   );
 }
+function opensIn(round) {
+  return (
+    '<small class="when">' +
+    pairText("第 " + round + " 轮", "Round " + round) +
+    "</small>"
+  );
+}
 function confirmCheck() {
   screen(
-    pairText(
-      "抽牌后必须完成查验或面具选择。",
-      "After drawing, finish the check or Mask choice.",
-    ) +
+    pairText("查验", "Check") +
+      "<small>" +
+      pairText(
+        "抽牌后必须完成查验或面具选择。",
+        "After drawing, finish the check or Mask choice.",
+      ) +
+      "</small>" +
       row(
         B("返回", "menu()") +
           B(
@@ -718,13 +764,19 @@ function foldCheck(fold) {
 }
 function checkTargets(x, action) {
   checkDecision(
+    // The card that was drawn, then the question; what it means goes below.
     '<b class="drawn">' +
       animal(x) +
-      "" +
-      x +
-      "</b> " +
+      "</b>" +
+      pairText("查验谁？", "Check whom?") +
+      "<small>" +
+      pairText("你抽到了", "You drew the ") +
       roleCode(x) +
-      pairText(" 查验谁？", " · Who do you check?") +
+      pairText(
+        "。指一个人，结果只有你看得见。",
+        ". Point at someone. Only you see the result.",
+      ) +
+      "</small>" +
       row(
         options(v, x)
           .map((a) => B(tag(a), action(a)))
@@ -808,9 +860,14 @@ function whisperPrompt(who, inviter, history = "") {
     who +
     "</b>" +
     (history ? "<p>" + history + "</p>" : "") +
-    "<p>都合作，你最多收 " +
-    (inviter ? 2 : 1) +
-    " 条。单方背叛，背叛者最多收 2 条。都背叛，双方各自泄密。</p><small>选定后无法更改。</small>"
+    "<p>" +
+    pairText(
+      "合作：交出线索。背叛：只拿不给。都背叛：谁也拿不到，身份还会泄露。",
+      "Cooperate: hand over clues. Betray: take without giving. Both betray: nobody gets anything, and roles leak.",
+    ) +
+    "</p><small>" +
+    pairText("选定后无法更改。", "Your choice is final.") +
+    "</small>"
   );
 }
 function decision(j, cb) {
@@ -826,8 +883,34 @@ function offer(j) {
   else {
     let y = share(j, i);
     decision(j, (x) => {
-      trade(j, x, y);
-      receipt();
+      const reveal = () => {
+        trade(j, x, y);
+        receipt();
+      };
+      // A bot answers at once. Hold a beat so the reveal is a reveal.
+      if (
+        H !== 1 ||
+        typeof window.matchMedia !== "function" ||
+        matchMediaSafe()
+      )
+        return reveal();
+      screen(
+        "<div class=pending><span>" +
+          tag(j) +
+          pairText(" 在选…", " is choosing…") +
+          "</span>" +
+          waitDots() +
+          '</div><div class="row idle">' +
+          B("合作", "", "", true) +
+          B("背叛", "", "", true) +
+          "</div>",
+        "wait",
+      );
+      clearTimeout(turnPause);
+      turnPause = setTimeout(() => {
+        turnPause = null;
+        reveal();
+      }, 800);
     });
   }
 }
@@ -887,18 +970,25 @@ function renderGuess() {
       : [];
   const spare = out.length === 1 ? out[0] : "";
   screen(
-    row(
-      picks
-        .map((x, a) =>
-          B(
-            tag(a) + " " + (x ? animal(x) + x : "?"),
-            "edit(" + a + ")",
-            slot == a ? "gold" : "",
-            !!fixed[a],
-          ),
-        )
-        .join(""),
-    ) +
+    pairText("破案", "Solve") +
+      "<small>" +
+      pairText(
+        "把五个人和身份对上。已经确定的替你填好了。",
+        "Match all five to their roles. The ones you are sure of are filled in.",
+      ) +
+      "</small>" +
+      row(
+        picks
+          .map((x, a) =>
+            B(
+              tag(a) + " " + (x ? animal(x) + x : "?"),
+              "edit(" + a + ")",
+              slot == a ? "gold" : "",
+              !!fixed[a],
+            ),
+          )
+          .join(""),
+      ) +
       (slot >= 0
         ? row(
             letters

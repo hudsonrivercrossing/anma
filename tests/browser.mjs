@@ -50,7 +50,12 @@ async function play(n, d) {
   assert.equal(await host.locator(".lesson0 .roleReveal").count(), 1);
   await guideClick("Next");
   await guideClick("Next");
-  await host.getByText("24 possibilities left", { exact: true }).waitFor();
+  await host.getByText("Cole is the Bear.", { exact: true }).waitFor();
+  assert.equal(await host.locator(".lesson td.newest").count(), 1);
+  assert.match(
+    await host.locator(".lessonSaid .cause").innerText(),
+    /24 possibilities left/,
+  );
   await guideClick("Next");
   for (let seen = 1; seen <= 4; seen++) {
     await guideClick("Next");
@@ -487,9 +492,19 @@ try {
   );
   await demo.locator("#dock button").nth(1).click();
   assert.equal(await demo.locator(".choices b").count(), 2);
-  assert.match(await demo.locator("#remaining").innerText(), /120.*96/);
-  await demo.locator("#dispatch summary").click();
-  assert.match(await demo.locator("#dispatch").innerText(), /已知.*新/s);
+  assert.match(await demo.locator("#remaining").innerText(), /剩 96 种/);
+  // The result is a sentence with its reason; earlier results open in place
+  // from a text switch, and nothing pops up.
+  assert.match(
+    await demo.locator("#dispatch .latest .cause").innerText(),
+    /你们都选了合作|交出去|没有得到/,
+  );
+  assert.equal(await demo.locator("#dispatch summary").count(), 0);
+  if (await demo.locator(".logMore").count()) {
+    await demo.locator(".logMore").click();
+    assert((await demo.locator("#dispatch .inbox.open li").count()) >= 1);
+  }
+  assert.equal(await demo.locator(".intelFlash").count(), 0);
   assert(
     await demo.evaluate(
       () => !live && document.documentElement.scrollWidth <= 390,

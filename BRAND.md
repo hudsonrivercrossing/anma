@@ -171,7 +171,8 @@ System fonts only. Nothing is downloaded, so each device shows faces it already 
 - Titles use one weight, 600. Figures are lining and tabular wherever they change.
 - Capitals and wide tracking are for English labels only. Chinese is never set in bold caps style or tightly tracked.
 - Share cards are drawn with the same stacks as the screens.
-- Open for later: a self-hosted, subsetted Chinese display face (option C in the specimen), a single type scale of about nine sizes, and one label style across card fronts and backs.
+- The board uses one scale, defined as custom properties in `finish.css`: sizes 12, 13, 15, 16, 17 and 20 px; weights 400, 500 and 600; line heights 1.3 for titles, 1.4 for interface text, and 1.55 for Chinese notes (1.45 for English); spacing 4, 8, 12, 16 and 24 px; one 12 px gutter. Other screens are not on it yet.
+- Open for later: a self-hosted, subsetted Chinese display face (option C in the specimen), the same scale on the home, results, walkthrough and settings screens, and one label style across card fronts and backs.
 
 The Mask has its own glyph, a domino mask. The diamond belongs to the mark only.
 

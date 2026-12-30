@@ -42,7 +42,7 @@ try {
         await page.evaluate(
           () =>
             document.documentElement.scrollWidth <= innerWidth &&
-            document.querySelector("#dispatch summary").getBoundingClientRect()
+            document.querySelector("#dispatch .latest").getBoundingClientRect()
               .bottom <
               document.querySelector("#dock").getBoundingClientRect().top,
         ),
@@ -55,9 +55,18 @@ try {
     P[0].log.unshift("R4　截获　P3 是 D", "R4　截获　P5 是 F");
     P[0].k = P[0].k.filter((s) => s[2] === "D" && s[4] === "F");
     turnPanel("void 0", "void 0");
+    // Two results at once are shown one at a time: the older first.
     if (
-      !document.querySelector(".intelFlash")?.textContent.includes("Cole") ||
-      !$("dispatch").textContent.includes("Iris")
+      !$("dispatch").textContent.includes("Cole") ||
+      $("dispatch").textContent.includes("Iris")
+    )
+      throw Error("leaks should arrive one at a time");
+  });
+  await page.waitForTimeout(2300);
+  await page.evaluate(() => {
+    if (
+      !$("dispatch").querySelector("strong").textContent.includes("Iris") ||
+      !$("dispatch").textContent.includes("Cole")
     )
       throw Error("leaks");
     aux = false;

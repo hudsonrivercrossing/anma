@@ -289,8 +289,8 @@ body:has(#home:not([hidden])) #badge {
       opacity: 0;
     }
   }
-  #dispatch.duel > strong,
-  #dispatch.duel > details {
+  #dispatch.duel .latest > strong,
+  #dispatch.duel .tally {
     animation: settleIn 190ms 450ms both;
   }
   #board:has(#dispatch.duel) #matrix td.deduced {
@@ -371,11 +371,6 @@ body:has(#home:not([hidden])) #badge {
   .ticketBack p {
     margin: 6px auto;
     font-size: 14px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #board:has(#dispatch.duel) .intelFlash {
-    animation-delay: 490ms;
   }
 }
 /* Last night train */
@@ -630,10 +625,6 @@ body:has(#home:not([hidden])) #badge {
   margin: 4px 0 18px;
   line-height: 1.6;
 }
-/* v50 */
-.intelFlash {
-  top: auto;
-}
 .clueTag {
   display: inline-block;
   margin-left: 4px;
@@ -645,8 +636,7 @@ body:has(#home:not([hidden])) #badge {
   white-space: nowrap;
 }
 .logs .animal,
-#dispatch .animal,
-.intelFlash .animal {
+#dispatch .animal {
   width: 18px;
   height: 18px;
   margin-right: 3px;
@@ -831,7 +821,6 @@ button.gold:disabled {
   height: 24px;
   margin-bottom: 0;
 }
-.reserve .animal,
 .logs p > .animal {
   margin-right: 5px;
 }
@@ -1145,56 +1134,6 @@ button.gold:disabled {
 /* Solve: the role nobody holds is shown but cannot be picked. */
 button.unclaimed:disabled {
   text-decoration: line-through;
-}
-
-/* v55 • The notice can be held and tapped, shows its time left, and hands over
-   to the record it became. The timing itself is set in showNotice. */
-.intelFlash {
-  display: block;
-  pointer-events: auto;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
-  padding-bottom: 14px;
-  animation: noticeIn 220ms var(--arrive) both;
-}
-@keyframes noticeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-}
-.intelFlash.held {
-  border-color: var(--accent);
-}
-.noticeTime {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--soft);
-  opacity: 0.5;
-  transform-origin: 0 50%;
-}
-#dispatch {
-  transition:
-    background-color 600ms ease-out,
-    box-shadow 600ms ease-out;
-  border-radius: 10px;
-}
-#dispatch.noticed {
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent);
-  transition-duration: 120ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .intelFlash {
-    display: block;
-    animation: none;
-  }
 }
 
 /* The release number, at the foot of Settings. */
@@ -1520,4 +1459,874 @@ body {
 :root:lang(zh) .storyLines p,
 :root:lang(zh) .stampStory p {
   font-weight: 500;
+}
+
+/* v57 • What just happened is written in place. The newest result is one
+   sentence under the notebook, with its reason; the cell it changed carries the
+   only gold mark; earlier results open in place as a one-line log. Nothing pops
+   up. A whisper is the only result with a reveal, and a betrayal the only loud
+   one. */
+#dispatch .latest {
+  min-height: 92px;
+}
+#dispatch .latest strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#dispatch .latest.loud strong {
+  color: var(--bad);
+}
+#dispatch .latest .cause {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#matrix td.newest,
+#matrix th.newest {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: 8px;
+}
+.logMore {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -4px 0 -6px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 13px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.logMore:active {
+  color: var(--ink);
+}
+.logMore svg {
+  width: 12px;
+  height: 12px;
+}
+.logMore[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.inbox {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--edge);
+}
+.inbox.open {
+  display: block;
+}
+.inbox li {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--edge);
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.inbox li > span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+/* Only the new sentence arrives; nothing else in the panel moves. */
+#dispatch.arrived.clueLine {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logMore svg {
+    transition: transform 200ms var(--arrive);
+  }
+  .inbox.open {
+    animation: inboxIn 200ms var(--arrive) both;
+  }
+  @keyframes inboxIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  #dispatch.arrived.clueLine .latest strong {
+    animation: sayIn 150ms var(--arrive) 240ms both;
+  }
+  #dispatch.arrived.clueLine .latest .cause {
+    animation: sayIn 150ms var(--arrive) 320ms both;
+  }
+  @keyframes sayIn {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Being betrayed is pressed in like a stamp. */
+  #dispatch.arrived .latest.loud strong {
+    animation: betrayStamp 240ms cubic-bezier(0.22, 0.78, 0.24, 1) 300ms both;
+    transform-origin: 0 50%;
+  }
+  @keyframes betrayStamp {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+}
+
+/* v57 • The tray while waiting: the title on the left, three dots on the right,
+   and the actions left in place but unavailable, so nothing jumps when the
+   turn comes round. */
+#board .dock .pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 500;
+  color: var(--soft);
+}
+#board .dock .pending::before {
+  content: none;
+}
+.waitDots {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+.waitDots b {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--soft);
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waitDots b {
+    animation: waitDots 1.5s ease-in-out infinite;
+  }
+  .waitDots b:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .waitDots b:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+  @keyframes waitDots {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+}
+/* Short phones: the result line takes only the room it needs. */
+@media (max-height: 720px) {
+  #dispatch .latest {
+    min-height: 0;
+  }
+  #dispatch .latest .cause {
+    -webkit-line-clamp: 2;
+  }
+}
+/* Short phones: while waiting, the second line of the tray gives way. */
+@media (max-height: 720px) {
+  #board .dock .pending ~ small {
+    display: none;
+  }
+}
+
+/* v57 • One tray. Every state has a title row with the time left on its right,
+   a second line, then its buttons, which sit at the same height from the
+   bottom whatever the state. */
+#board .dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(126px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+}
+.trayNow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+.trayTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trayTitle .pending {
+  margin: 0;
+}
+.trayTime {
+  flex: none;
+}
+.trayTime #clock {
+  float: none;
+  display: block;
+}
+.traySub {
+  min-height: 18px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.traySub > * {
+  display: block;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.traySub > * + * {
+  margin-top: 4px;
+}
+
+/* v57 • After the reviews of the real board. */
+
+/* A whisper's reason waits until both cards have turned over. */
+@media (prefers-reduced-motion: no-preference) {
+  #dispatch.duel .latest .cause {
+    animation: sayIn 150ms var(--arrive) 720ms both;
+  }
+  #dispatch.arrived.duel .latest.loud strong {
+    animation-delay: 560ms;
+  }
+}
+/* Nothing in the reveal may widen the page: on phones that moves the tray. */
+#board {
+  overflow-x: clip;
+}
+#dispatch .revealLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+/* The open log keeps clear of the tray. */
+.inbox.open {
+  margin-bottom: 36px;
+}
+.inbox li.table {
+  font-size: 12px;
+}
+
+/* One thing is gold: the cell this result changed. Everything it let the
+   notebook work out arrives quietly. */
+@media (prefers-reduced-motion: no-preference) {
+  #board #matrix td.deduced,
+  #board #matrix td.deduced.y,
+  #board #matrix td.deduced.cascade,
+  #board #matrix td.deduced:not(.fresh) {
+    animation: sayIn 200ms var(--arrive) 140ms both;
+  }
+  #board #matrix td.newest.deduced {
+    animation: markStamp 240ms cubic-bezier(0.22, 0.78, 0.24, 1) both;
+  }
+  @keyframes markStamp {
+    from {
+      opacity: 0.3;
+      transform: scale(1.08);
+    }
+  }
+  /* The tray is already there; only its title changes. */
+  #board .dock,
+  #board .dock:has(.pending) {
+    animation: none;
+  }
+  .trayNow {
+    animation: sayIn 180ms var(--arrive) both;
+  }
+  #remaining,
+  #remaining.shift,
+  #remaining[data-mark],
+  #coach {
+    animation: none;
+  }
+}
+
+/* The guidance line always has room for two lines, so "your turn" and
+   "waiting" are the same height. A hint for new players takes its place. */
+.traySub {
+  min-height: 36px;
+}
+.traySub:has(#coach) > :not(#coach) {
+  display: none;
+}
+.traySub #coach {
+  margin: 0;
+}
+.trayTitle {
+  color: var(--ink);
+}
+/* Actions kept in place while waiting are plainly unavailable. */
+#board .dock .row.idle button:disabled {
+  border-style: solid;
+  border-color: var(--edge);
+  background: none;
+  color: var(--line);
+  box-shadow: none;
+}
+/* Two choices that cannot be undone sit further apart. */
+#board .dock .row:has(#yes),
+#board .dock:has([onclick*="vote"]) .row,
+#board .dock:has([onclick*="mask"]) .row {
+  gap: 12px;
+}
+/* Gold is for the newest mark and the main action. Titles and counts are ink. */
+#badge,
+#remaining,
+#remaining b {
+  color: var(--ink);
+}
+/* The emblem is the column's name; the letter under it is not needed. */
+#matrix th small {
+  display: none;
+}
+/* Still dots say nothing; hide them when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  .waitDots {
+    display: none;
+  }
+}
+/* Short phones: make room so the sentence under the notebook stays visible. */
+@media (max-height: 700px) {
+  #board .dock {
+    min-height: 0;
+  }
+  .traySub {
+    min-height: 0;
+  }
+  .traySub:empty {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+  #matrix td {
+    height: 34px;
+  }
+  #matrix th button {
+    min-height: 34px;
+  }
+}
+/* The milestone note hangs under the count without pushing the notebook down. */
+#remaining {
+  position: relative;
+}
+#remaining .milestone {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* v57 • The walkthrough shows the board's own parts: the sentence under the
+   notebook, the one gold mark, and the tray. */
+.lessonSaid {
+  margin: 10px 0 0;
+  text-align: start;
+}
+.lessonSaid .revealLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+}
+.lessonSaid strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lessonSaid.loud strong {
+  color: var(--bad);
+}
+.lessonSaid .cause {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lesson td.newest {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: 8px;
+}
+.lessonTray {
+  margin-top: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 16px 16px 10px 10px;
+  background: var(--bg);
+  text-align: start;
+}
+.lessonTray .trayTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lessonTray .trayTitle .animal {
+  width: 20px;
+  height: 20px;
+}
+.lessonTray .traySub {
+  min-height: 18px;
+  margin-bottom: 8px;
+}
+.lessonTray .row {
+  margin: 0;
+}
+.lessonTray .row.idle button:disabled {
+  border-style: solid;
+  border-color: var(--edge);
+  background: none;
+  color: var(--line);
+}
+
+/* v57 • One type and spacing scale for the board.
+   Six sizes, three weights, three line heights, five spacing steps. Chinese
+   text gets more leading than English and is never tracked. */
+:root {
+  --t-micro: 12px; /* seat labels */
+  --t-note: 13px; /* reason, guidance, log, count, chips */
+  --t-body: 15px; /* tray title, names */
+  --t-action: 16px; /* buttons */
+  --t-result: 17px; /* the result sentence, round title */
+  --t-mark: 20px; /* notebook marks */
+  --w-text: 400;
+  --w-label: 500;
+  --w-title: 600;
+  --lh-title: 1.3;
+  --lh-ui: 1.4;
+  --lh-note: 1.55;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --gutter: var(--s-3);
+}
+:root:lang(en) {
+  --lh-note: 1.45;
+}
+/* Weights the device may not have are not faked. */
+body {
+  font-synthesis: none;
+}
+/* One gutter for the page and the tray. */
+@media (max-width: 520px) {
+  body {
+    padding-inline: var(--gutter);
+  }
+  #board .dock {
+    padding-inline: var(--gutter);
+  }
+}
+/* Tracking is for English capitals. Chinese is set solid. */
+:root:lang(zh) :is(small, #badge, .reverseLabel, #matrix th, #matrix th small) {
+  letter-spacing: 0;
+}
+#dispatch .cause,
+#dispatch .cause *,
+.traySub,
+.traySub *,
+.inbox li {
+  letter-spacing: 0;
+}
+
+/* Header */
+#badge {
+  font-size: var(--t-result);
+  font-variant-numeric: tabular-nums;
+}
+#remaining {
+  font-size: var(--t-note);
+}
+#hand small {
+  text-wrap: balance;
+}
+/* Notebook */
+#matrix th button {
+  font-size: var(--t-note);
+  font-weight: var(--w-title);
+}
+#matrix th button small {
+  font-size: var(--t-micro);
+  font-weight: var(--w-text);
+}
+#matrix td {
+  font-size: var(--t-mark);
+  font-weight: var(--w-text);
+}
+#matrix td.y {
+  font-weight: var(--w-title);
+}
+/* Result */
+#dispatch {
+  margin: var(--s-4) 0;
+}
+#dispatch:not(:empty) {
+  padding-top: var(--s-3);
+}
+#dispatch .latest {
+  min-height: 96px;
+}
+#dispatch .revealLine {
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+  line-height: var(--lh-ui);
+}
+#dispatch .choices b {
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+}
+#dispatch .latest strong {
+  margin-top: var(--s-1);
+  font-size: var(--t-result);
+  font-weight: var(--w-title);
+  line-height: var(--lh-ui);
+}
+#dispatch .latest .cause {
+  display: block;
+  margin-top: var(--s-1);
+  font-size: var(--t-note);
+  font-weight: var(--w-text);
+  line-height: var(--lh-note);
+  -webkit-line-clamp: unset;
+}
+.logMore {
+  margin: 0;
+  font-size: var(--t-note);
+  font-weight: var(--w-label);
+}
+.inbox li {
+  padding: var(--s-2) 0;
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+.inbox li.table {
+  font-size: var(--t-micro);
+}
+/* Tray */
+#board .dock {
+  padding-top: var(--s-3);
+}
+.trayTitle {
+  font-size: var(--t-body);
+  font-weight: var(--w-title);
+  line-height: 1.6;
+}
+.trayTitle :is(b, strong, .pending, .pending span) {
+  font-size: inherit;
+  font-weight: var(--w-title);
+}
+.traySub {
+  min-height: calc(2 * var(--t-note) * var(--lh-note));
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+.traySub > *,
+.traySub #coach {
+  font-size: var(--t-note);
+  line-height: var(--lh-note);
+}
+#board .dock .row {
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  align-items: stretch;
+}
+#board .dock .row button {
+  font-size: var(--t-action);
+  font-weight: var(--w-title);
+  line-height: var(--lh-ui);
+}
+:root:lang(en) #board .dock .row button {
+  font-size: var(--t-body);
+}
+#board .dock .row:has(#yes),
+#board .dock:has([onclick*="vote"]) .row,
+#board .dock:has([onclick*="mask"]) .row {
+  gap: var(--s-3);
+}
+/* Walkthrough notebook matches the board's. */
+.lesson table th {
+  font-size: var(--t-note);
+  font-weight: var(--w-title);
+}
+.lessonSaid .cause,
+.lessonTray .traySub {
+  line-height: var(--lh-note);
+  letter-spacing: 0;
+}
+.lessonTray .traySub {
+  min-height: 0;
+}
+/* Short phones */
+@media (max-height: 700px) {
+  #dispatch .latest {
+    min-height: 0;
+  }
+  .traySub {
+    min-height: 0;
+  }
+}
+@media (max-height: 620px) {
+  /* No room under the count for the milestone note; the count says enough. */
+  #remaining .milestone {
+    display: none;
+  }
+}
+/* The emblem names the column; its letter is not drawn. */
+#matrix tr:first-child th {
+  font-size: 0;
+}
+/* The player's own role card in the header, on the same scale. */
+#hand .myRole em {
+  font-size: var(--t-result);
+}
+#hand .myRole em span {
+  font-size: var(--t-micro);
+}
+/* Short phones: the reason keeps to three lines so the sentence stays clear of
+   the tray. */
+@media (max-height: 700px) {
+  #dispatch .latest .cause {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+  }
+}
+/* Short phones: while waiting, the tray drops its guidance line. */
+@media (max-height: 700px) {
+  #board .dock:has(.pending) .traySub {
+    display: none;
+  }
+}
+
+/* The drawn card in the tray title: a small chip, then the question, with
+   room between them. */
+.trayTitle:has(.drawn) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.trayTitle .drawn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+}
+.trayTitle .drawn .animal {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/* v57 • Controls, tightened. Same shapes; one disabled tone, gold only for the
+   main action, and two things borrowed from the paperwork direction: a locked
+   action says when it opens, and the role is a paper slip with its emblem
+   printed on it. */
+:root {
+  --muted: color-mix(in oklch, var(--soft) 80%, var(--bg));
+}
+/* A locked action: dashed, with the round it opens in. */
+#board .dock .row button.locked {
+  position: relative;
+  border-style: dashed;
+  background: transparent;
+  color: var(--soft);
+  box-shadow: none;
+  padding-top: 14px;
+}
+#board .dock .row button .when {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  font-size: var(--t-micro);
+  font-weight: var(--w-text);
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+/* Actions kept in place while waiting: one muted tone that still reads. */
+#board .dock .row.idle button:disabled {
+  color: var(--muted);
+}
+/* A main action that cannot be taken yet stays legible in both themes. */
+#board .dock button.gold:disabled {
+  opacity: 1;
+  background: color-mix(in oklch, var(--primary) 42%, var(--bg));
+  color: var(--ink);
+  box-shadow: none;
+}
+/* The hint's rule is quiet; gold is not for decoration. */
+#coach {
+  border-left-color: var(--line);
+}
+/* Role slip */
+#hand .myRole {
+  color: inherit;
+}
+#hand .myRole em {
+  display: flex;
+  align-items: stretch;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--t-note);
+  font-weight: var(--w-title);
+  font-style: normal;
+  overflow: hidden;
+}
+#hand .myRole em b {
+  display: grid;
+  place-items: center;
+  padding: 0 7px;
+  border-right: 1px solid color-mix(in oklch, var(--bg) 30%, transparent);
+}
+#hand .myRole em .animal,
+#hand .myRole .animal {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  color: inherit;
+  --cut: var(--ink);
+}
+#hand .myRole em [data-role-code] {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--s-2);
+  font-size: var(--t-note);
+}
+:root[data-theme="light"] #hand .myRole em {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:root[data-theme="light"] #hand .myRole em b {
+  border-right-color: var(--line);
+}
+:root[data-theme="light"] #hand .myRole em .animal {
+  --cut: var(--panel);
+}
+/* Settings: no gold without a main action; one size and weight for both
+   segmented controls; inner radius concentric with the trough. */
+#pop[data-panel="settings"] #titlebar {
+  color: var(--ink);
+}
+.prefs .row {
+  gap: var(--s-1);
+}
+.prefs .row button,
+.prefs .skins button {
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: var(--w-label);
+  color: var(--soft);
+}
+.prefs .row button.on {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: var(--w-label);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* Auto-deduce: label on the left, box on the right, like the rows below it. */
+.prefs .checkRow {
+  min-height: 52px;
+  margin-top: var(--s-3);
+  border-bottom: 1px solid var(--edge);
+  cursor: pointer;
+}
+.prefs .checkRow + .feedback {
+  margin-top: 0;
+}
+.prefs .checkRow input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+}
+.prefs .checkRow input::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 2.5px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+}
+.prefs .checkRow input:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.prefs .checkRow input:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+.prefs .checkRow input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* The emblem on the slip is printed in the slip's ink, not the role's accent. */
+#hand .myRole em .animal[data-role] {
+  color: inherit !important;
+}
+#hand .myRole em b {
+  color: inherit;
+}
+
+/* The Log switch sits at the right end of the result's first line, on the
+   rule, so it never moves with the length of the sentence. Its list still
+   opens below the result. */
+#dispatch {
+  position: relative;
+}
+#dispatch .logMore {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 var(--s-4);
+}
+#dispatch .revealLine {
+  padding-right: 56px;
+}
+/* Narrow phones: the two choice chips take their own line under the round, so
+   the Log switch never squeezes them into a third. */
+@media (max-width: 360px) {
+  #dispatch .revealLine {
+    padding-right: 0;
+  }
+  #dispatch .revealLine .choices {
+    flex-basis: 100%;
+  }
 }

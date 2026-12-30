@@ -59,7 +59,7 @@ const translations = {
   记录: "Log",
   暗码: "ANMA",
   本人: "You",
-  已谈: "Whispered",
+  已谈: "Talked",
   面具: "Mask",
   可邀: "Invite",
   候选身份: "Possible roles",
@@ -195,7 +195,6 @@ const translations = {
   房间排行: "Room leaderboard",
   排行: "Ranks",
   印章册: "Stamps",
-  房间与规则: "Room and rules",
   我的复盘: "My replay",
   本局复盘: "Review",
   返回房间: "Back to room",
@@ -342,7 +341,7 @@ function chinese(s) {
   return s
     .replace(/([一-龥]) BOT ([一-龥])/gi, "$1电脑$2")
     .replace(/\bBOT\b/gi, "电脑")
-    .replace(/\bR(\d+)\b/g, "第$1轮")
+    .replace(/\bR(\d+)\b/g, "第 $1 轮")
     .replace(/\bP([1-5])\b/g, "$1号")
     .replace(/^(\d+) s$/, "$1 秒");
 }

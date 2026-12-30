@@ -1266,14 +1266,6 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--bg));
 }
-.reserve {
-  color: var(--soft);
-  font-size: 13px;
-  margin: 6px 0;
-}
-.reserve b {
-  color: var(--ink);
-}
 #dispatch {
   margin: 14px 0;
   overflow-wrap: anywhere;
@@ -1411,10 +1403,6 @@ html[lang="zh-CN"] [data-pair] [lang="en"] {
   }
   #dispatch summary {
     padding: 5px 0;
-  }
-  #matrix .reserve {
-    margin: 3px 0;
-    font-size: 12px;
   }
   #matrix table {
     margin: 0 auto 4px;
