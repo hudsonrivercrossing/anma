@@ -744,13 +744,19 @@ function foldCheck(fold) {
 }
 function checkTargets(x, action) {
   checkDecision(
+    // The card that was drawn, then the question; what it means goes below.
     '<b class="drawn">' +
       animal(x) +
-      "" +
-      x +
-      "</b> " +
+      "</b>" +
+      pairText("查验谁？", "Check whom?") +
+      "<small>" +
+      pairText("你抽到了", "You drew the ") +
       roleCode(x) +
-      pairText(" 查验谁？", " · Who do you check?") +
+      pairText(
+        "。指一个人，结果只有你看得见。",
+        ". Point at someone. Only you see the result.",
+      ) +
+      "</small>" +
       row(
         options(v, x)
           .map((a) => B(tag(a), action(a)))

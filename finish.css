@@ -2119,3 +2119,23 @@ body {
     display: none;
   }
 }
+
+/* The drawn card in the tray title: a small chip, then the question, with
+   room between them. */
+.trayTitle:has(.drawn) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.trayTitle .drawn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+}
+.trayTitle .drawn .animal {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
