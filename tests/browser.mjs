@@ -50,7 +50,12 @@ async function play(n, d) {
   assert.equal(await host.locator(".lesson0 .roleReveal").count(), 1);
   await guideClick("Next");
   await guideClick("Next");
-  await host.getByText("24 possibilities left", { exact: true }).waitFor();
+  await host.getByText("Cole is the Bear.", { exact: true }).waitFor();
+  assert.equal(await host.locator(".lesson td.newest").count(), 1);
+  assert.match(
+    await host.locator(".lessonSaid .cause").innerText(),
+    /24 possibilities left/,
+  );
   await guideClick("Next");
   for (let seen = 1; seen <= 4; seen++) {
     await guideClick("Next");
