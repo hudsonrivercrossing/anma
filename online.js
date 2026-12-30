@@ -640,7 +640,16 @@ function waitBoard(title) {
           "还有 " + distance + " 人行动，轮到你",
           "Your turn in " + distance + " turns",
         );
-  screen("<div class=pending>" + title + "</div><small>" + tip + "</small>");
+  screen(
+    "<div class=pending><span>" +
+      title +
+      "</span>" +
+      waitDots() +
+      "</div><small>" +
+      tip +
+      "</small>" +
+      idleActions(),
+  );
 }
 function netTargets() {
   screen(

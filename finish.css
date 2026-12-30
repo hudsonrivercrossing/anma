@@ -289,8 +289,8 @@ body:has(#home:not([hidden])) #badge {
       opacity: 0;
     }
   }
-  #dispatch.duel > strong,
-  #dispatch.duel > details {
+  #dispatch.duel .latest > strong,
+  #dispatch.duel .tally {
     animation: settleIn 190ms 450ms both;
   }
   #board:has(#dispatch.duel) #matrix td.deduced {
@@ -371,11 +371,6 @@ body:has(#home:not([hidden])) #badge {
   .ticketBack p {
     margin: 6px auto;
     font-size: 14px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #board:has(#dispatch.duel) .intelFlash {
-    animation-delay: 490ms;
   }
 }
 /* Last night train */
@@ -630,10 +625,6 @@ body:has(#home:not([hidden])) #badge {
   margin: 4px 0 18px;
   line-height: 1.6;
 }
-/* v50 */
-.intelFlash {
-  top: auto;
-}
 .clueTag {
   display: inline-block;
   margin-left: 4px;
@@ -645,8 +636,7 @@ body:has(#home:not([hidden])) #badge {
   white-space: nowrap;
 }
 .logs .animal,
-#dispatch .animal,
-.intelFlash .animal {
+#dispatch .animal {
   width: 18px;
   height: 18px;
   margin-right: 3px;
@@ -1146,56 +1136,6 @@ button.unclaimed:disabled {
   text-decoration: line-through;
 }
 
-/* v55 • The notice can be held and tapped, shows its time left, and hands over
-   to the record it became. The timing itself is set in showNotice. */
-.intelFlash {
-  display: block;
-  pointer-events: auto;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
-  padding-bottom: 14px;
-  animation: noticeIn 220ms var(--arrive) both;
-}
-@keyframes noticeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-}
-.intelFlash.held {
-  border-color: var(--accent);
-}
-.noticeTime {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--soft);
-  opacity: 0.5;
-  transform-origin: 0 50%;
-}
-#dispatch {
-  transition:
-    background-color 600ms ease-out,
-    box-shadow 600ms ease-out;
-  border-radius: 10px;
-}
-#dispatch.noticed {
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 14%, transparent);
-  transition-duration: 120ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .intelFlash {
-    display: block;
-    animation: none;
-  }
-}
-
 /* The release number, at the foot of Settings. */
 .buildNote {
   margin: 18px 0 0;
@@ -1519,4 +1459,190 @@ body {
 :root:lang(zh) .storyLines p,
 :root:lang(zh) .stampStory p {
   font-weight: 500;
+}
+
+/* v57 • What just happened is written in place. The newest result is one
+   sentence under the notebook, with its reason; the cell it changed carries the
+   only gold mark; earlier results open in place as a one-line log. Nothing pops
+   up. A whisper is the only result with a reveal, and a betrayal the only loud
+   one. */
+#dispatch .latest {
+  min-height: 92px;
+}
+#dispatch .latest strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#dispatch .latest.loud strong {
+  color: var(--bad);
+}
+#dispatch .latest .cause {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#matrix td.newest,
+#matrix th.newest {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: 8px;
+}
+.logMore {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -4px 0 -6px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 13px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.logMore:active {
+  color: var(--ink);
+}
+.logMore svg {
+  width: 12px;
+  height: 12px;
+}
+.logMore[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.inbox {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--edge);
+}
+.inbox.open {
+  display: block;
+}
+.inbox li {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--edge);
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.inbox li > span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+/* Only the new sentence arrives; nothing else in the panel moves. */
+#dispatch.arrived.clueLine {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logMore svg {
+    transition: transform 200ms var(--arrive);
+  }
+  .inbox.open {
+    animation: inboxIn 200ms var(--arrive) both;
+  }
+  @keyframes inboxIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  #dispatch.arrived.clueLine .latest strong {
+    animation: sayIn 150ms var(--arrive) 240ms both;
+  }
+  #dispatch.arrived.clueLine .latest .cause {
+    animation: sayIn 150ms var(--arrive) 320ms both;
+  }
+  @keyframes sayIn {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Being betrayed is pressed in like a stamp. */
+  #dispatch.arrived .latest.loud strong {
+    animation: stampIn 240ms cubic-bezier(0.22, 0.78, 0.24, 1) 300ms both;
+    transform-origin: 0 50%;
+  }
+  @keyframes stampIn {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+}
+
+/* v57 • The tray while waiting: the title on the left, three dots on the right,
+   and the actions left in place but unavailable, so nothing jumps when the
+   turn comes round. */
+#board .dock .pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 500;
+  color: var(--soft);
+}
+#board .dock .pending::before {
+  content: none;
+}
+.waitDots {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+.waitDots b {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--soft);
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waitDots b {
+    animation: waitDots 1.5s ease-in-out infinite;
+  }
+  .waitDots b:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .waitDots b:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+  @keyframes waitDots {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+}
+/* Short phones: the result line takes only the room it needs. */
+@media (max-height: 720px) {
+  #dispatch .latest {
+    min-height: 0;
+  }
+  #dispatch .latest .cause {
+    -webkit-line-clamp: 2;
+  }
+}
+/* Short phones: while waiting, the second line of the tray gives way. */
+@media (max-height: 720px) {
+  #board .dock .pending ~ small {
+    display: none;
+  }
 }

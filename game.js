@@ -56,9 +56,12 @@ function finishPaced() {
     typeof window.matchMedia !== "function" ? 0 : matchMediaSafe() ? 500 : 1150;
   if (!wait || w >= 0 || live) return finish();
   screen(
-    "<div class=pending>" +
+    "<div class=pending><span>" +
       pairText("其他人行动中", "The others are moving") +
-      "</div>",
+      "</span>" +
+      waitDots() +
+      "</div>" +
+      idleActions(),
     "wait",
   );
   clearTimeout(turnPause);
@@ -66,6 +69,16 @@ function finishPaced() {
     turnPause = null;
     finish();
   }, wait);
+}
+// While the player waits, the tray keeps its shape: the three actions stay in
+// place, unavailable, and three dots show that the table is still moving.
+function waitDots() {
+  return '<span class="waitDots" aria-hidden="true"><b></b><b></b><b></b></span>';
+}
+function idleActions() {
+  return row(
+    B("查验", "", "", true) + B("密谈", "", "", true) + B("破案", "", "", true),
+  );
 }
 function cards(a, end = false) {
   return (

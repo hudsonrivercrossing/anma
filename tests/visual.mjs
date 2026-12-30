@@ -42,7 +42,7 @@ try {
         await page.evaluate(
           () =>
             document.documentElement.scrollWidth <= innerWidth &&
-            document.querySelector("#dispatch summary").getBoundingClientRect()
+            document.querySelector("#dispatch .latest").getBoundingClientRect()
               .bottom <
               document.querySelector("#dock").getBoundingClientRect().top,
         ),
@@ -56,7 +56,7 @@ try {
     P[0].k = P[0].k.filter((s) => s[2] === "D" && s[4] === "F");
     turnPanel("void 0", "void 0");
     if (
-      !document.querySelector(".intelFlash")?.textContent.includes("Cole") ||
+      !$("dispatch").textContent.includes("Cole") ||
       !$("dispatch").textContent.includes("Iris")
     )
       throw Error("leaks");
