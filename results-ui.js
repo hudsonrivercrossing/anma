@@ -1169,9 +1169,15 @@ function turnShare(flip) {
   );
 }
 
-// After the final reveal the table's titles are read out, last place first,
-// one seat at a time. The screen is meant to be held up for everyone.
-let titlesAt = 0;
+// After the final reveal come the awards: every seat's title, last place
+// first, the winner last. It runs by itself; Skip leaves at once.
+let titlesAt = 0,
+  titlesTimer = 0;
+function titlesStep() {
+  if ($("verdict")?.dataset.kind !== "titles") return;
+  titlesAt++;
+  drawTitles();
+}
 function titlesReady() {
   return (
     typeof finalState !== "undefined" &&
@@ -1241,9 +1247,9 @@ function drawTitles() {
               tag(a.j) + (now.length > 1 ? "" : " · " + roleCode(answer[a.j])),
           )
           .join(t("、", ", "))
-      : t("找一个人念出来。", "Have one person read them out.")) +
+      : t("第 " + r + " 轮结束", "End of round " + r)) +
     "</small><strong>" +
-    (now.length ? sayNow : t("念一下头衔", "The titles")) +
+    (now.length ? sayNow : t("本局表彰", "Commendations")) +
     "</strong><small>" +
     (done
       ? hidden
@@ -1253,7 +1259,7 @@ function drawTitles() {
         : ""
       : now.length
         ? t("还有 " + left + " 位", left + " to go")
-        : "") +
+        : t("从最后一名开始。", "From the bottom up.")) +
     '</small></div><ol class="titleSeats">' +
     [...rows]
       .sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1))
@@ -1267,7 +1273,8 @@ function drawTitles() {
           '"' +
           (open ? "" : " aria-hidden=true") +
           ">" +
-          animal(answer[a.j]) +
+          // Until a seat is read its card stays face down.
+          (open ? animal(answer[a.j]) : brandMark(40)) +
           '<div><span class="who"><b>' +
           tag(a.j) +
           "</b>" +
@@ -1286,17 +1293,9 @@ function drawTitles() {
       })
       .join("") +
     '</ol><div class="titlesFoot">' +
-    B(
-      done
-        ? t("查看结果", "See results")
-        : titlesAt
-          ? t("下一位", "Next")
-          : t("念头衔", "Read them out"),
-      done ? "nextVerdict()" : "titlesAt++;drawTitles()",
-      "gold",
-    ) +
     (done
-      ? B(t("全桌合影", "Table card"), "nextVerdict();tableCard()", "plain")
+      ? B(t("查看结果", "See results"), "nextVerdict()", "gold") +
+        B(t("全桌合影", "Table card"), "nextVerdict();tableCard()", "plain")
       : B(t("跳过", "Skip"), "nextVerdict()", "plain")) +
     "</div>";
   box.querySelector(".titlesSaid").innerHTML = now
@@ -1311,18 +1310,20 @@ function drawTitles() {
         why(a),
     )
     .join(" ");
-  const foot = box.querySelector(".titlesFoot");
-  foot.querySelector("button").focus({ preventScroll: true });
+  // Skip stays quiet while the awards run; focus moves only to what comes
+  // after them.
+  box.querySelector(".titlesFoot .gold")?.focus({ preventScroll: true });
   // On a short phone the seat just read may be off screen; bring it in.
   box.querySelector(".titleSeat.now")?.scrollIntoView?.({ block: "nearest" });
-  if (done) {
-    // "Next" has just become "See results" under the same thumb. Hold taps
-    // for a moment so a quick double press cannot leave before the last
-    // title is read.
-    foot.inert = true;
-    setTimeout(() => (foot.inert = false), 700);
-  }
-  if (titlesAt && !done) cue("turn");
+  if (now.length) now[0].win ? roleCall(answer[now[0].j]) : cue("turn");
+  // The next one follows after time to read this one; the winner after a
+  // longer breath. Tests drive the steps themselves.
+  clearTimeout(titlesTimer);
+  if (!done && typeof window.matchMedia === "function")
+    titlesTimer = setTimeout(
+      titlesStep,
+      !titlesAt ? 1200 : titlesAt === groups.length - 1 ? 3000 : 2400,
+    );
 }
 // One picture with the whole table on it: five emblems, five titles.
 let tableTall = false;

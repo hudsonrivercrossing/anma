@@ -29,22 +29,36 @@ test("practice guess resolves before a bot victory, including a lasting miss not
     assert.equal(w.eval("verdictActive"), "end");
     // With people at the table the titles are read out: last place first,
     // seats that finished level together, the winner alone at the end.
-    w.eval("H = 2; nextVerdict()");
+    // With people at the table the reveal does not name the winner.
+    w.eval("H = 2; verdictQueue.unshift('end'); nextVerdict()");
+    assert.match(
+      w.document.querySelector("#verdict").textContent,
+      /有人先猜中了/,
+    );
+    assert.equal(w.document.querySelector(".verdictRoles"), null);
+    w.eval("nextVerdict()");
     assert.equal(w.eval("verdictActive"), "titles");
     const open = () => w.document.querySelectorAll(".titleSeat:not(.sealed)");
     assert.equal(w.document.querySelectorAll(".titleSeat").length, 5);
     assert.equal(open().length, 0);
     assert.equal(w.document.querySelector(".titleSeat .rank"), null);
-    let presses = 0,
+    // It runs by itself; here each step is taken by hand.
+    assert.equal(w.document.querySelector("#verdict .gold"), null);
+    let steps = 0,
       before = 0;
     while (open().length < 5) {
-      w.document.querySelector("#verdict button").click();
+      w.eval("titlesStep()");
       assert(open().length > before);
       if (open().length < 5)
         assert.equal(w.document.querySelector(".titleSeat.winner"), null);
       before = open().length;
-      assert(++presses <= 5);
+      assert(++steps <= 5);
     }
+    w.eval("titlesStep()");
+    assert.match(
+      w.document.querySelector("#verdict .gold").textContent,
+      /查看结果/,
+    );
     assert.equal(w.document.querySelectorAll(".titleSeat.winner").length, 1);
     assert.match(
       w.document.querySelector(".titleSeat .rank").textContent,

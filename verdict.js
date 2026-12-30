@@ -74,7 +74,10 @@ function nextVerdict() {
   box.dataset.kind = kind;
   const t = pairText;
   const me = live ? v : H === 1 ? 0 : -1;
-  let title, caption, mark;
+  let title,
+    caption,
+    mark,
+    suspense = false;
   if (kind === "miss") {
     mark = "×";
     title = t("破案失败", "Wrong guess");
@@ -89,16 +92,26 @@ function nextVerdict() {
     title = t("破案成功", "Case solved");
     caption = t("你猜对了全部身份。", "You matched every role.");
   } else {
-    // The one long beat of the game: the winner's role, then everyone's.
-    mark = animal((live?.game?.answer || T)?.[w], true) || "◇";
+    // With people at the table the winner is not named here: the awards
+    // that follow end on it. Alone against bots there are no awards, so the
+    // winner's role and everyone's are shown at once.
+    suspense = !!live || H > 1;
+    mark =
+      suspense && w !== me
+        ? "◇"
+        : animal((live?.game?.answer || T)?.[w], true) || "◇";
     title =
       w === me
         ? t("你先猜中了", "You guessed it first")
-        : tag(w) + t(" 先猜中了", " guessed it first");
+        : suspense
+          ? t("有人先猜中了", "Someone guessed it first")
+          : tag(w) + t(" 先猜中了", " guessed it first");
     caption =
       w === me
         ? t("五个身份都对上了。", "All five roles matched.")
-        : t("不是你。", "It wasn’t you.");
+        : me < 0
+          ? ""
+          : t("不是你。", "It wasn’t you.");
   }
   box.innerHTML =
     '<div class="verdictFace" role="status" aria-live="assertive"><div class="verdictMark" aria-hidden="true">' +
@@ -110,8 +123,7 @@ function nextVerdict() {
     "</div></div></div>" +
     (closing
       ? B(
-          verdictQueue.some((k) => k !== "titles") ||
-            (typeof titlesReady === "function" && titlesReady())
+          verdictQueue.some((k) => k !== "titles")
             ? t("继续", "Continue")
             : t("查看结果", "See results"),
           "nextVerdict()",
@@ -121,7 +133,7 @@ function nextVerdict() {
   const roles =
     kind === "miss"
       ? missedRoles
-      : kind && answer && !/\?/.test(answer)
+      : kind && answer && !/\?/.test(answer) && !suspense
         ? answer
         : null;
   if (roles) {
@@ -145,7 +157,7 @@ function nextVerdict() {
   document.body.append(box);
   if (kind !== "end" && !repeatMiss) cue(kind === "miss" ? "miss" : "solve");
   // Roles are public from here on, so the winner's call may play.
-  if (kind === "end" && w >= 0) roleCall(answer?.[w]);
+  if (kind === "end" && w >= 0 && !suspense) roleCall(answer?.[w]);
   if (closing) box.querySelector("button").focus({ preventScroll: true });
   verdictHeld = closing && kind === "end";
   if (!verdictHeld)

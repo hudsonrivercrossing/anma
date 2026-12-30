@@ -2603,3 +2603,50 @@ body {
   color: var(--accent);
   font-weight: var(--w-title);
 }
+
+/* v59 • The awards run by themselves. Each seat lands with a small bounce:
+   this is the one loud, rare moment at the end of a game. */
+.titleSeat .brandMark {
+  width: 40px;
+  height: 40px;
+  color: var(--line);
+}
+@media (max-height: 640px) {
+  .titleSeat .brandMark {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titlesHead.reading strong {
+    animation: awardPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .titleSeat.now {
+    animation: seatLand 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .titleSeat.now .animal {
+    animation: emblemShake 520ms 140ms ease-in-out both;
+  }
+}
+@keyframes awardPop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+@keyframes seatLand {
+  from {
+    transform: scale(0.95);
+  }
+}
+@keyframes emblemShake {
+  20% {
+    transform: rotate(-12deg) scale(1.12);
+  }
+  45% {
+    transform: rotate(9deg) scale(1.12);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
