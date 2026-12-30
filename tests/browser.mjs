@@ -135,10 +135,23 @@ async function play(n, d) {
   await waiting.locator("[data-pref=sound]").check();
   let recovered = false;
   for (let t = 0; t < 250; t++) {
-    const g = await host.evaluate(() => live.game);
-    await Promise.all(
-      tabs.map((p) => p.waitForFunction((s) => live?.game?.step === s, g.step)),
-    );
+    // A screen may hold an update for a moment while a result is read and
+    // then apply two at once, so a step can pass unseen. Wait until every
+    // screen has settled on the host's current step.
+    let g;
+    for (;;) {
+      g = await host.evaluate(() => live.game);
+      await Promise.all(
+        tabs.map((p) =>
+          p.waitForFunction((s) => live?.game?.step >= s, g.step),
+        ),
+      );
+      const steps = await Promise.all(
+        tabs.map((p) => p.evaluate(() => live.game.step)),
+      );
+      if (steps.every((s) => s === g.step)) break;
+      await wait(100);
+    }
     if (t === 1) {
       assert(await waiting.locator("#pop[open] .prefs").isVisible());
       assert(await waiting.locator("[data-pref=sound]").isChecked());

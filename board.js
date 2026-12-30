@@ -56,7 +56,9 @@ function sayHold() {
   return Math.max(0, onShow.until - performance.now());
 }
 // Online: an update that brings a new result waits until the one on show has
-// had its time. Updates behind it wait in order.
+// had its time. The wait is one reading time at most and never adds up: when
+// it ends, everything that queued behind is applied together, and the result
+// line shows those results one at a time on its own.
 const heldUpdates = [];
 let replaying = false;
 function holdUpdate(d, replay) {
@@ -69,20 +71,23 @@ function holdUpdate(d, replay) {
       log.length > seen.length &&
       log.slice(0, log.length - seen.length).some((t) => ownResult.test(t));
   if (!heldUpdates.length && !(fresh && sayHold())) return false;
-  heldUpdates.push({ fresh, replay });
+  heldUpdates.push(replay);
   if (heldUpdates.length === 1) setTimeout(releaseUpdates, sayHold() + 30);
   return true;
 }
 function releaseUpdates() {
-  while (heldUpdates.length) {
-    if (heldUpdates[0].fresh && sayHold())
-      return setTimeout(releaseUpdates, sayHold() + 30);
-    replaying = true;
-    try {
-      heldUpdates.shift().replay();
-    } finally {
-      replaying = false;
+  replaying = true;
+  try {
+    // In order. One that fails must not strand the ones behind it.
+    for (const replay of heldUpdates.splice(0)) {
+      try {
+        replay();
+      } catch (e) {
+        console.error(e);
+      }
     }
+  } finally {
+    replaying = false;
   }
 }
 function showDispatch(p) {
