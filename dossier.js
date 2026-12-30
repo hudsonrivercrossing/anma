@@ -572,16 +572,19 @@ function drawTableCard(c, rows, tall) {
   x.lineWidth = 2;
   x.strokeRect(32, 32, 1016, h - 64);
   x.textBaseline = "alphabetic";
-  x.fillStyle = soft;
-  x.font = "500 30px " + sans;
-  x.fillText(t("全桌", "THE TABLE"), 76, 112);
+  // A headline someone outside the game can read, then the round on the right.
+  x.fillStyle = ink;
+  x.font = "600 " + (en ? 50 : 52) + "px " + display;
+  x.fillText(t("这一桌的真面目", "Who everyone really was"), 76, 124);
   x.textAlign = "right";
-  x.fillText(t("第 " + r + " 轮到站", "Arrived in round " + r), 1004, 112);
+  x.fillStyle = soft;
+  x.font = "500 28px " + sans;
+  x.fillText(t("第 " + r + " 轮", "Round " + r), 1004, 120);
   x.textAlign = "left";
   x.fillStyle = ink;
-  x.fillRect(76, 140, 928, 3);
+  x.fillRect(76, 156, 928, 3);
   const list = [...rows].sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1)),
-    top = tall ? 330 : 200,
+    top = tall ? 340 : 212,
     rowH = Math.min(tall ? 250 : 178, ((tall ? 1250 : 890) / list.length) | 0);
   list.forEach((a, n) => {
     const y = top + n * rowH,
@@ -608,8 +611,7 @@ function drawTableCard(c, rows, tall) {
     x.fillText(a.win ? t("破案", "Solved") : "#" + a.rank, 1004, mid + 12);
     x.textAlign = "left";
   });
-  const foot = h - 150,
-    hidden = [..."ABCDEF"].find((k) => !answer.includes(k));
+  const foot = h - 150;
   x.fillStyle = ink;
   x.fillRect(76, foot - 40, 928, 3);
   x.save();
@@ -618,14 +620,7 @@ function drawTableCard(c, rows, tall) {
   x.fill(new Path2D(markPath), "evenodd");
   x.restore();
   x.font = "600 30px " + sans;
-  x.fillText(
-    t("暗码", "ANMA") +
-      (hidden
-        ? "  /  " + t("没人认领的是", "Unclaimed: ") + alias(hidden)
-        : ""),
-    150,
-    foot + 22,
-  );
+  x.fillText(t("暗码  /  扫码入局", "ANMA  /  SCAN TO PLAY"), 150, foot + 22);
   x.fillStyle = soft;
   x.font = "400 26px " + sans;
   x.fillText(

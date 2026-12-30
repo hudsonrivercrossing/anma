@@ -35,7 +35,7 @@ function ending(me, d) {
           : // "Nearly" has to be true: second place with almost nothing left.
             me.rank === 2 && me.left <= 3
             ? ["险些破案", "Nearly there"]
-            : ["列车到站了", "The train has arrived"];
+            : ["真相揭晓", "The truth is out"];
 }
 // One line for the score ticket, taken from what the player actually did.
 function highlight(me, d) {
@@ -148,7 +148,7 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + (miss ? ' <span class="verdictNote">' + pairText("你在第 " + miss[0] + " 轮破案失败过。", "You missed in round " + miss[0] + ".") + "</span>" : "") + "</small>"}</div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 先猜中了。", " guessed it first.") + (miss ? ' <span class="verdictNote">' + pairText("你在第 " + miss[0] + " 轮破案失败过。", "You missed in round " + miss[0] + ".") + "</span>" : "") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>

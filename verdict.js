@@ -93,8 +93,8 @@ function nextVerdict() {
     mark = animal((live?.game?.answer || T)?.[w], true) || "◇";
     title =
       w === me
-        ? t("你先到站了", "You got there first")
-        : tag(w) + t(" 先到站了", " got there first");
+        ? t("你先猜中了", "You guessed it first")
+        : tag(w) + t(" 先猜中了", " guessed it first");
     caption =
       w === me
         ? t("五个身份都对上了。", "All five roles matched.")

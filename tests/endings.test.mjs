@@ -40,13 +40,13 @@ test("every player gets an ending and the winner keeps theirs", () => {
   assert.equal(end({ left: 1, rank: 2 }), "One move away");
   // "Nearly" needs almost nothing left, not just second place.
   assert.equal(end({ left: 3, rank: 2 }, {}), "Nearly there");
-  assert.equal(end({ left: 40, rank: 2 }, {}), "The train has arrived");
+  assert.equal(end({ left: 40, rank: 2 }, {}), "The truth is out");
   // What a player did outranks where they placed.
   assert.equal(end({ left: 4, rank: 2 }, { leaks: 2 }), "Secrets found you");
   assert.equal(end({ left: 9, rank: 3 }, { leaks: 2 }), "Secrets found you");
   // A betrayal is seen by the partner at once, so the line claims no secrecy.
   assert.equal(end({ left: 9, rank: 4 }, { fox: 2 }), "Your lies found buyers");
-  assert.equal(end({ left: 30, rank: 5 }, {}), "The train has arrived");
+  assert.equal(end({ left: 30, rank: 5 }, {}), "The truth is out");
 });
 
 test("the score ticket names one thing the player did", () => {
