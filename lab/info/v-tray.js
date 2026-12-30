@@ -1,9 +1,9 @@
 // Written in place, taken further at the owner's direction.
 // The notebook carries what you know: every result is marked on the grid, and
-// one caption under it says what the newest mark means. A log button opens
-// everything so far. The bottom is an action tray and holds actions only: what
-// you can do, what someone asks of you, or who you are waiting for.
-// The switches above the phone compare options for three open questions.
+// one line under it says what the newest mark means. "Log" opens the earlier
+// lines in place, like an inbox, each one as short as it can be. The bottom is
+// an action tray and holds actions only: what you can do, what someone asks of
+// you, or who you are waiting for.
 (() => {
   const css = document.createElement("style");
   css.textContent = `
@@ -153,16 +153,19 @@
   more.textContent = `
   .vt-pip { position:absolute; top:1px; right:-6px; width:11px; height:11px; border-radius:0; color:var(--accent); background:none !important; box-shadow:none !important; }
   .vt-pip svg { display:block; width:100%; height:100%; }
-  .vt-cap { padding-right:64px; }
-  .vt-log { width:auto; min-width:44px; padding:0 8px; }
-  .vt-log.vt-text { font:600 13px/1 system-ui; color:var(--soft); border:1px solid var(--edge); height:32px; top:10px; }
-  .vt-opts { display:grid; gap:6px; margin:0 0 10px; }
-  .vt-opts div { display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-size:12px; color:var(--soft); }
-  .vt-opts span { min-width:4.5em; }
-  .vt-opts button { min-height:32px; padding:0 9px; border-radius:8px; border:1px solid var(--line); background:none; color:var(--ink); font:inherit; font-size:12px; cursor:pointer; }
-  .vt-opts button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
-  .vt-opts button svg { width:16px; height:16px; vertical-align:-3px; }
-  .unit:has(.vt-opts) .why { min-height:0; }
+  .phone .info:has(.vt-cap) { display:flex; flex-direction:column; overflow:hidden; }
+  .vt-cap { flex:none; min-height:0; padding:8px 4px 4px; }
+  .vt-kick { font-size:12px; }
+  /* The log switch: a quiet line of text with a full-size hit area. */
+  .vt-more { flex:none; align-self:flex-start; display:flex; align-items:center; gap:4px; min-height:44px; margin:-4px 0 -6px; padding:0 4px; border:0; background:none; color:var(--soft); font:inherit; font-size:13px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .vt-more svg { width:12px; height:12px; transition:transform 200ms cubic-bezier(.32,.72,0,1); }
+  .vt-more[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .vt-more:disabled { opacity:.45; cursor:default; }
+  .vt-more:focus-visible { outline:2px solid var(--accent); outline-offset:-4px; border-radius:8px; }
+  .vt-list { flex:1; min-height:0; overflow:auto; list-style:none; margin:0; padding:0 4px; border-top:1px solid var(--edge); }
+  .vt-list[hidden] { display:none; }
+  .vt-list li { padding:7px 0; border-bottom:1px solid var(--edge); color:var(--soft); font-size:13px; line-height:1.45; }
+  .vt-list li span { margin-right:6px; font-variant-numeric:tabular-nums; }
   /* The tray holds actions only. */
   .vt-now { margin:0 0 8px; }
   .vt-dots { display:flex; gap:5px; align-items:center; }
@@ -170,36 +173,16 @@
   .vt-dots.vt-run b { animation:vtWait 1.5s ease-in-out infinite; }
   .vt-dots.vt-run b:nth-child(2) { animation-delay:.25s; }
   .vt-dots.vt-run b:nth-child(3) { animation-delay:.5s; }
-  @keyframes vtWait { 0%, 60%, 100% { opacity:.3; } 30% { opacity:1; } }
-  .vt-order { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
-  .vt-order i { font-style:normal; text-align:center; min-height:44px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--edge); font-size:12px; color:var(--soft); }
-  .vt-order i.vt-acted { opacity:.45; }
-  .vt-order i.vt-on { border-color:var(--accent); color:var(--ink); font-weight:600; }
-  /* Log panel samples. */
-  .vt-sheet.vt-full { top:0; border-radius:0; }
-  .vt-sheet h5 { margin:12px 0 0; font-size:12px; font-weight:600; color:var(--accent); letter-spacing:.04em; }
-  .vt-sheet h5 + li { border-top:0; }`;
+  @keyframes vtWait { 0%, 60%, 100% { opacity:.3; } 30% { opacity:1; } }`;
   document.head.append(more);
-
-  // The three open questions, kept across resets and language changes.
-  const opt = { wait: "fade", entry: "list", panel: "half" };
-  const ICONS = {
-    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.2" cy="7" r=".9" fill="currentColor"/><circle cx="4.2" cy="12" r=".9" fill="currentColor"/><circle cx="4.2" cy="17" r=".9" fill="currentColor"/></svg>',
-    clock:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4.4l3 1.8"/></svg>',
-    page: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l3.5 3.5v13.5h-11.5zM15 3.5v3.5h3.5M10 12h6M10 15.5h6"/></svg>',
-  };
 
   // What the tray shows after each event of this mock game. In the real game
   // this comes from the turn state, not from a table.
   const P = {
-    you: ["你", "You"],
     max: ["麦克斯", "Max"],
     iris: ["艾瑞丝", "Iris"],
     leo: ["里奥", "Leo"],
-    cole: ["科尔", "Cole"],
   };
-  const ORDER = ["you", "max", "iris", "leo", "cole"];
   const TRAY = [
     { now: "turn" },
     { now: "wait", who: "max" },
@@ -215,10 +198,6 @@
     const { t } = ctx,
       s = TRAY[n],
       el = ctx.phone.querySelector(".dockbar");
-    const dots =
-      '<span class="vt-dots' +
-      (ctx.reduced() ? "" : " vt-run") +
-      '" aria-hidden="true"><b></b><b></b><b></b></span>';
     const now =
       s.now === "turn"
         ? "<strong>" + t("轮到你了", "Your turn") + "</strong>"
@@ -228,9 +207,10 @@
             "</strong>"
           : "<strong>" +
             t("等待" + P[s.who][0] + "行动", "Waiting for " + P[s.who][1]) +
-            "</strong>" +
-            dots;
-    const at = ORDER.indexOf(s.who);
+            '</strong><span class="vt-dots' +
+            (ctx.reduced() ? "" : " vt-run") +
+            '" aria-hidden="true"><b></b><b></b><b></b></span>';
+    // While waiting the buttons stay where they are, faded, so nothing moves.
     const acts =
       s.now === "ask"
         ? '<div class="vt-acts vt-two"><i>' +
@@ -238,28 +218,17 @@
           "</i><i>" +
           t("背叛", "Betray") +
           "</i></div>"
-        : s.now === "wait" && opt.wait === "order"
-          ? '<div class="vt-order">' +
-            ORDER.map(
-              (k, j) =>
-                '<i class="' +
-                (j === at ? "vt-on" : j < at ? "vt-acted" : "") +
-                '">' +
-                t(...P[k]) +
-                "</i>",
-            ).join("") +
-            "</div>"
-          : '<div class="vt-acts' +
-            (s.now === "wait" ? " vt-off" : "") +
-            '"><i>' +
-            t("查验", "Check") +
-            "</i><i>" +
-            t("密谈", "Whisper") +
-            '</i><i class="' +
-            (s.solve ? "vt-gold" : "") +
-            '">' +
-            t("破案", "Solve") +
-            "</i></div>";
+        : '<div class="vt-acts' +
+          (s.now === "wait" ? " vt-off" : "") +
+          '"><i>' +
+          t("查验", "Check") +
+          "</i><i>" +
+          t("密谈", "Whisper") +
+          '</i><i class="' +
+          (s.solve ? "vt-gold" : "") +
+          '">' +
+          t("破案", "Solve") +
+          "</i></div>";
     el.className = "dockbar vt-tray";
     el.innerHTML =
       '<div class="vt-now' +
@@ -275,48 +244,40 @@
       );
   }
 
-  function caption(ctx, s, arrived) {
+  // One line per record: the round, then what happened. No working shown.
+  const line = (e, t) =>
+    "<span>" +
+    t("第 " + e.round + " 轮", "R" + e.round) +
+    "</span>" +
+    t(...e.head);
+  const CHEVRON =
+    '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+  function draw(ctx, s, arrived) {
     const { t } = ctx,
-      entry = s.list[s.list.length - 1];
+      newest = s.list[s.list.length - 1],
+      earlier = s.list.slice(0, -1).reverse();
     ctx.phone
       .querySelectorAll(".vt-at")
       .forEach((el) => el.classList.remove("vt-at"));
-    const cap = s.cap;
-    const button =
-      '<button type="button" class="vt-log' +
-      (opt.entry === "text" ? " vt-text" : "") +
-      '" aria-label="' +
-      t("记录", "Log") +
-      '">' +
-      (opt.entry === "text" ? t("记录", "Log") : ICONS[opt.entry]) +
-      "</button>";
-    if (!entry) {
-      cap.className = "vt-cap";
-      cap.innerHTML =
+    if (!newest) {
+      s.cap.className = "vt-cap";
+      s.cap.innerHTML =
         '<span class="vt-empty">' +
         t("暂时无事。有了会记在上面。", "Nothing yet. It gets written above.") +
-        "</span>" +
-        button;
+        "</span>";
     } else {
-      const e = entry.e;
-      entry.at.forEach((el) => el.classList.add("vt-at"));
-      cap.className = "vt-cap" + (e.own ? "" : " vt-quiet");
-      cap.innerHTML =
+      const e = newest.e;
+      newest.at.forEach((el) => el.classList.add("vt-at"));
+      s.cap.className = "vt-cap" + (e.own ? "" : " vt-quiet");
+      s.cap.innerHTML =
         '<span class="vt-kick">' +
         t("第 " + e.round + " 轮", "Round " + e.round) +
-        ' · <b class="vt-' +
-        e.tone +
-        '">' +
-        t(...KIND[e.kind]) +
-        "</b></span>" +
+        "</span>" +
         '<strong class="vt-head">' +
         t(...e.head) +
-        "</strong>" +
-        (e.why ? "<small>" + t(...e.why) + "</small>" : "") +
-        (e.body ? "<small>" + t(...e.body) + "</small>" : "") +
-        button;
+        "</strong>";
       if (arrived && !ctx.reduced())
-        cap.querySelector(".vt-head").animate(
+        s.cap.querySelector(".vt-head").animate(
           [
             { opacity: 0, transform: "translateY(4px)" },
             { opacity: 1, transform: "none" },
@@ -324,138 +285,13 @@
           { duration: 200, easing: EASE },
         );
     }
-    cap.querySelector(".vt-log").onclick = () => openLog(ctx, s);
-  }
-  // Everything so far, newest first. A record to read: rows are not pressed.
-  function openLog(ctx, s) {
-    const { t } = ctx;
-    ctx.overlay.querySelector(".vt-sheet")?.remove();
-    const sheet = document.createElement("div");
-    sheet.className = "vt-sheet" + (opt.panel === "half" ? "" : " vt-full");
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-label", t("记录", "Log"));
-    const grouped = opt.panel === "rounds";
-    let round = 0;
-    const rows = s.list
-      .slice()
-      .reverse()
-      .map(({ e }) => {
-        const head =
-          grouped && e.round !== round
-            ? "<h5>" + t("第 " + e.round + " 轮", "Round " + e.round) + "</h5>"
-            : "";
-        round = e.round;
-        return (
-          head +
-          '<li class="' +
-          (e.own ? "" : "vt-table") +
-          '"><small>' +
-          (grouped
-            ? ""
-            : t("第 " + e.round + " 轮", "Round " + e.round) + " · ") +
-          t(...KIND[e.kind]) +
-          (e.own ? "" : " · " + t("桌上", "At the table")) +
-          "</small>" +
-          t(...e.head) +
-          (e.why ? "<small>" + t(...e.why) + "</small>" : "") +
-          (e.body ? "<small>" + t(...e.body) + "</small>" : "") +
-          "</li>"
-        );
-      })
+    s.more.disabled = !earlier.length;
+    s.more.setAttribute("aria-expanded", String(s.open && !!earlier.length));
+    s.more.innerHTML = t("记录", "Log") + CHEVRON;
+    s.listEl.hidden = !s.open || !earlier.length;
+    s.listEl.innerHTML = earlier
+      .map(({ e }) => "<li>" + line(e, t) + "</li>")
       .join("");
-    sheet.innerHTML =
-      "<header><b>" +
-      t("记录", "Log") +
-      '</b><button type="button">' +
-      t("关闭", "Close") +
-      "</button></header><ol>" +
-      (rows || "<li>" + t("还没有记录。", "Nothing recorded yet.") + "</li>") +
-      "</ol>";
-    ctx.overlay.append(sheet);
-    const close = () => {
-      if (ctx.reduced()) return sheet.remove();
-      sheet.animate(
-        [{ transform: "none" }, { transform: "translateY(100%)" }],
-        { duration: 180, easing: "ease-in", fill: "forwards" },
-      ).onfinish = () => sheet.remove();
-    };
-    sheet.querySelector("button").onclick = close;
-    if (!ctx.reduced())
-      sheet.animate(
-        [{ transform: "translateY(100%)" }, { transform: "none" }],
-        { duration: 260, easing: EASE },
-      );
-    sheet.querySelector("button").focus({ preventScroll: true });
-  }
-  // Switches for the three open questions, drawn above the phone.
-  function options(ctx, s) {
-    const { t } = ctx,
-      unit = ctx.phone.parentElement;
-    unit.querySelector(".vt-opts")?.remove();
-    const groups = [
-      [
-        "wait",
-        t("等待时", "Waiting"),
-        [
-          ["fade", t("按钮变淡", "Faded buttons")],
-          ["order", t("行动顺序", "Turn order")],
-        ],
-      ],
-      [
-        "entry",
-        t("记录入口", "Log button"),
-        [
-          ["list", ICONS.list],
-          ["clock", ICONS.clock],
-          ["page", ICONS.page],
-          ["text", t("文字", "Text")],
-        ],
-      ],
-      [
-        "panel",
-        t("记录面板", "Log panel"),
-        [
-          ["half", t("半屏", "Half")],
-          ["full", t("全屏", "Full")],
-          ["rounds", t("按轮分组", "By round")],
-        ],
-      ],
-    ];
-    const box = document.createElement("div");
-    box.className = "vt-opts";
-    box.innerHTML = groups
-      .map(
-        ([key, label, list]) =>
-          "<div><span>" +
-          label +
-          "</span>" +
-          list
-            .map(
-              ([v, text]) =>
-                '<button type="button" data-k="' +
-                key +
-                '" data-v="' +
-                v +
-                '" aria-pressed="' +
-                (opt[key] === v) +
-                '">' +
-                text +
-                "</button>",
-            )
-            .join("") +
-          "</div>",
-      )
-      .join("");
-    unit.insertBefore(box, ctx.phone);
-    box.onclick = (ev) => {
-      const b = ev.target.closest("button");
-      if (!b) return;
-      opt[b.dataset.k] = b.dataset.v;
-      options(ctx, s);
-      caption(ctx, s, false);
-      tray(ctx, s.n, false);
-      if (b.dataset.k === "panel") openLog(ctx, s);
-    };
   }
 
   registerVariant({
@@ -463,23 +299,39 @@
     name: ["记在原处 · 行动托盘", "In place, with an action tray"],
     by: "Owner's direction, on the game UX designer's idea",
     why: [
-      "知道的事记在格子上，下面一句话说明最新的那一处。右上角打开记录。底部托盘只放行动：你能做什么、别人找你做什么、在等谁。上面三排开关用来比较几种做法。",
-      "What you know is marked on the grid, with one caption for the newest mark. The log opens from the corner. The tray holds actions only: what you can do, what is asked of you, or who you are waiting for. The switches compare options.",
+      "知道的事记在格子上，下面一句话说明最新的那一处。点“记录”，更早的几条在原地展开，每条一行。底部托盘只放行动：你能做什么、别人找你做什么、在等谁。",
+      "What you know is marked on the grid, with one line for the newest mark. Log opens the earlier lines in place, one line each. The tray holds actions only: what you can do, what is asked of you, or who you are waiting for.",
     ],
     mount(ctx) {
-      ctx.info.innerHTML = '<div class="vt-cap" aria-live="polite"></div>';
-      const s = { list: [], cap: ctx.info.firstElementChild, n: 0 };
+      ctx.info.innerHTML =
+        '<div class="vt-cap" aria-live="polite"></div><button type="button" class="vt-more" aria-expanded="false"></button><ol class="vt-list" hidden></ol>';
+      const s = {
+        list: [],
+        open: false,
+        cap: ctx.info.children[0],
+        more: ctx.info.children[1],
+        listEl: ctx.info.children[2],
+      };
       state.set(ctx.info, s);
-      options(ctx, s);
-      caption(ctx, s, false);
+      s.more.onclick = () => {
+        s.open = !s.open;
+        draw(ctx, s, false);
+        if (s.open && !ctx.reduced())
+          s.listEl.animate(
+            [
+              { opacity: 0, transform: "translateY(-6px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 200, easing: EASE },
+          );
+      };
+      draw(ctx, s, false);
       tray(ctx, 0, false);
     },
     onEvent(e, ctx) {
       const s = state.get(ctx.info);
-      ctx.overlay.querySelector(".vt-sheet")?.remove();
       s.list.push({ e, at: land(e, ctx) });
-      s.n = e.n;
-      caption(ctx, s, true);
+      draw(ctx, s, true);
       tray(ctx, e.n, true);
     },
   });
