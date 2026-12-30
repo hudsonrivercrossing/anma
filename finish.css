@@ -2650,3 +2650,41 @@ body {
     transform: rotate(-5deg);
   }
 }
+
+/* Awards, reviewed: the overshoot must not open a sideways scroll, a long
+   shared title must not push the list down mid-run on a narrow phone, and
+   seats read together land in turn. */
+.caseClosing #verdict[data-kind="titles"] {
+  overflow-x: hidden;
+}
+.titleSeats {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (max-width: 360px) {
+  .titlesHead strong {
+    display: grid;
+    place-items: center;
+    min-height: 2.4em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titleSeat.now {
+    animation-delay: calc(var(--n, 0) * 90ms);
+  }
+  .titleSeat.now .animal {
+    animation-delay: calc(140ms + var(--n, 0) * 90ms);
+  }
+}
+
+/* Short phones: one line of reason a seat, so more of the table fits above
+   the buttons. */
+@media (max-height: 640px) {
+  .titleSeat .why {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

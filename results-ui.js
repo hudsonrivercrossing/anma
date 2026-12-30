@@ -1272,6 +1272,8 @@ function drawTitles() {
           (a.win && open ? " winner" : "") +
           '"' +
           (open ? "" : " aria-hidden=true") +
+          // Seats read together land one after another, not as a block.
+          (now.includes(a) ? ' style="--n:' + now.indexOf(a) + '"' : "") +
           ">" +
           // Until a seat is read its card stays face down.
           (open ? animal(answer[a.j]) : brandMark(40)) +
@@ -1319,11 +1321,30 @@ function drawTitles() {
   // The next one follows after time to read this one; the winner after a
   // longer breath. Tests drive the steps themselves.
   clearTimeout(titlesTimer);
-  if (!done && typeof window.matchMedia === "function")
-    titlesTimer = setTimeout(
-      titlesStep,
-      !titlesAt ? 1200 : titlesAt === groups.length - 1 ? 3000 : 2400,
-    );
+  if (done || typeof window.matchMedia !== "function") return;
+  // Time to read what just turned over: longer when several seats did.
+  const wait = !titlesAt
+    ? 1200
+    : (titlesAt === groups.length - 1 ? 3000 : 2400) + 800 * (now.length - 1);
+  titlesTimer = setTimeout(titlesStep, wait);
+  // A tap on the list moves on at once; a finger held there holds the awards
+  // and letting go gives the same time again. Nothing is lost by not reading
+  // in time, since every title stays on screen at the end.
+  const list = box.querySelector(".titleSeats");
+  let downAt = 0;
+  list.onpointerdown = () => {
+    downAt = performance.now();
+    clearTimeout(titlesTimer);
+  };
+  list.onpointercancel = () => {
+    clearTimeout(titlesTimer);
+    titlesTimer = setTimeout(titlesStep, wait);
+  };
+  list.onpointerup = () => {
+    clearTimeout(titlesTimer);
+    if (performance.now() - downAt < 250) titlesStep();
+    else titlesTimer = setTimeout(titlesStep, wait);
+  };
 }
 // One picture with the whole table on it: five emblems, five titles.
 let tableTall = false;

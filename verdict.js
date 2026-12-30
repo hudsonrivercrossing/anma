@@ -98,7 +98,8 @@ function nextVerdict() {
     suspense = !!live || H > 1;
     mark =
       suspense && w !== me
-        ? "◇"
+        ? // Drawn, not typed: the glyph differs from one phone's font to the next.
+          '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 20 12 12 21 4 12Z"/></svg>'
         : animal((live?.game?.answer || T)?.[w], true) || "◇";
     title =
       w === me
@@ -108,7 +109,9 @@ function nextVerdict() {
           : tag(w) + t(" 先猜中了", " guessed it first");
     caption =
       w === me
-        ? t("五个身份都对上了。", "All five roles matched.")
+        ? suspense
+          ? t("别人还不知道。", "Nobody else knows yet.")
+          : t("五个身份都对上了。", "All five roles matched.")
         : me < 0
           ? ""
           : t("不是你。", "It wasn’t you.");
