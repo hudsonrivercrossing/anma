@@ -70,6 +70,43 @@ function finishPaced() {
     finish();
   }, wait);
 }
+// Every state of the tray has the same parts in the same places: a title row
+// with the time left on its right, a second line for guidance, then the
+// buttons. States hand over free-form markup; this sorts what comes before the
+// first button into those parts.
+function shapeTray(dock) {
+  // A check in progress keeps its own box inside the tray; shape that too.
+  const inner = dock.querySelector(":scope > #checkDecision");
+  if (inner) shapeTray(inner);
+  const title = [],
+    notes = [];
+  for (const node of Array.from(dock.childNodes)) {
+    if (node.nodeType === 3 && !node.textContent.trim()) continue;
+    if (
+      node.nodeType === 1 &&
+      (node.matches(
+        ".row, button, .result, .sealed, #coach, #checkDecision, #resumeCheck",
+      ) ||
+        node.querySelector("button"))
+    )
+      break;
+    (node.nodeType === 1 && node.matches("p, small") ? notes : title).push(
+      node,
+    );
+  }
+  if (!title.length && !notes.length) return;
+  const now = document.createElement("div"),
+    head = document.createElement("div"),
+    sub = document.createElement("div");
+  now.className = "trayNow";
+  head.className = "trayTitle";
+  sub.className = "traySub";
+  (title[0] || notes[0]).before(now, sub);
+  head.append(...title);
+  now.append(head);
+  now.insertAdjacentHTML("beforeend", '<span class="trayTime"></span>');
+  sub.append(...notes);
+}
 // While the player waits, the tray keeps its shape: the three actions stay in
 // place, unavailable, and three dots show that the table is still moving.
 function waitDots() {
@@ -480,6 +517,7 @@ function screen(s, stage = "action") {
  <div id=matrix></div>
  <section id=dispatch aria-live=polite></section>
  <div id=dock class="dock ${stage}" aria-live=polite>${s}</div>`;
+  shapeTray($("dock"));
   dockSize?.disconnect();
   dockSize?.observe($("dock"));
   grid();
@@ -625,19 +663,22 @@ function menu() {
 }
 function turnPanel(drawAction, talkAction) {
   let lock = P[i].lock === r;
+  // The title is always the same short line; guidance sits under it.
+  const guide = lock
+    ? "本轮不能破案。可查验或密谈。"
+    : r == 1
+      ? pairText("你的身份是", "Your role is ") +
+        roleCode(T[i]) +
+        pairText(
+          "。先查验一位玩家。第 2 轮起可密谈，第 3 轮起可破案。",
+          ". Check someone first. Whispers open in round 2, solving in round 3.",
+        )
+      : r == 2
+        ? "密谈已开放，下轮可破案。"
+        : "";
   screen(
-    (lock
-      ? "本轮不能破案。可查验或密谈。"
-      : r == 1
-        ? pairText("你的身份是", "Your role is ") +
-          roleCode(T[i]) +
-          pairText(
-            "。先查验一位玩家。第 2 轮起可密谈，第 3 轮起可破案。",
-            ". Check someone first. Whispers open in round 2, solving in round 3.",
-          )
-        : r == 2
-          ? "密谈已开放，下轮可破案。"
-          : "轮到你了") +
+    "轮到你了" +
+      (guide ? "<small>" + guide + "</small>" : "") +
       row(
         (P[i].k.length === 1
           ? B("等待", drawAction)
@@ -866,18 +907,25 @@ function renderGuess() {
       : [];
   const spare = out.length === 1 ? out[0] : "";
   screen(
-    row(
-      picks
-        .map((x, a) =>
-          B(
-            tag(a) + " " + (x ? animal(x) + x : "?"),
-            "edit(" + a + ")",
-            slot == a ? "gold" : "",
-            !!fixed[a],
-          ),
-        )
-        .join(""),
-    ) +
+    pairText("破案", "Solve") +
+      "<small>" +
+      pairText(
+        "把五个人和身份对上。已经确定的替你填好了。",
+        "Match all five to their roles. The ones you are sure of are filled in.",
+      ) +
+      "</small>" +
+      row(
+        picks
+          .map((x, a) =>
+            B(
+              tag(a) + " " + (x ? animal(x) + x : "?"),
+              "edit(" + a + ")",
+              slot == a ? "gold" : "",
+              !!fixed[a],
+            ),
+          )
+          .join(""),
+      ) +
       (slot >= 0
         ? row(
             letters

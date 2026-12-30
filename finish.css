@@ -1646,3 +1646,55 @@ body {
     display: none;
   }
 }
+
+/* v57 • One tray. Every state has a title row with the time left on its right,
+   a second line, then its buttons, which sit at the same height from the
+   bottom whatever the state. */
+#board .dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(126px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0;
+}
+.trayNow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+.trayTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trayTitle .pending {
+  margin: 0;
+}
+.trayTime {
+  flex: none;
+}
+.trayTime #clock {
+  float: none;
+  display: block;
+}
+.traySub {
+  min-height: 18px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.traySub > * {
+  display: block;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.traySub > * + * {
+  margin-top: 4px;
+}

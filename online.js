@@ -955,11 +955,14 @@ function updateTimer() {
     counter?.remove();
     return;
   }
+  // The time left sits at the right of the tray's title row.
+  const slot = $("dock").querySelector(".trayTime");
   if (!counter) {
     counter = document.createElement("small");
     counter.id = "clock";
-    $("dock").prepend(counter);
   }
+  if (slot ? counter.parentElement !== slot : !counter.isConnected)
+    slot ? slot.append(counter) : $("dock").prepend(counter);
   let s = Math.max(
     0,
     Math.ceil((live.deadline + clockOffset - Date.now()) / 1000),
