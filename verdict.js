@@ -45,6 +45,8 @@ function endVerdict(winner, me) {
   document.body.classList.add("caseClosing");
   if (winner === me) verdictQueue.push("success");
   verdictQueue.push("end");
+  // Then the table's titles, read out one seat at a time.
+  verdictQueue.push("titles");
   if (missedAtEnd) {
     // Replace the next-turn penalty immediately if there is no next turn.
     verdictQueue.unshift("miss");
@@ -59,6 +61,11 @@ function nextVerdict() {
   const kind = (verdictActive = verdictQueue.shift());
   if (!kind) {
     document.body.classList.remove("caseClosing");
+    return;
+  }
+  if (kind === "titles") {
+    verdictHeld = true;
+    if (typeof readTitles !== "function" || !readTitles()) nextVerdict();
     return;
   }
   const closing = document.body.classList.contains("caseClosing");
@@ -103,7 +110,8 @@ function nextVerdict() {
     "</div></div></div>" +
     (closing
       ? B(
-          verdictQueue.length
+          verdictQueue.some((k) => k !== "titles") ||
+            (typeof titlesReady === "function" && titlesReady())
             ? t("继续", "Continue")
             : t("查看结果", "See results"),
           "nextVerdict()",

@@ -152,6 +152,7 @@ function showResults(rows, leaders = [], elapsed) {
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
+ ${rows.length > 1 ? `<button class="tableEntry" onclick="tableCard()">${pairText("全桌合影", "Table card")}</button>` : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
@@ -1214,4 +1215,162 @@ function turnShare(flip) {
     ],
     { duration: time, easing: getComputedStyle(flip).transitionTimingFunction },
   );
+}
+
+// After the final reveal the table's titles are read out, last place first,
+// one seat at a time. The screen is meant to be held up for everyone.
+let titlesAt = 0;
+function titlesReady() {
+  return (
+    typeof finalState !== "undefined" &&
+    finalState?.rows?.length > 1 &&
+    $("board").classList.contains("ended")
+  );
+}
+function readTitles() {
+  if (!titlesReady()) return false;
+  titlesAt = 0;
+  drawTitles();
+  return true;
+}
+function drawTitles() {
+  const rows = finalState.rows,
+    answer = live?.game?.answer || T,
+    mine = live ? v : H === 1 ? 0 : -1,
+    // Last place is read first; the winner last.
+    order = [...rows].sort((a, b) => b.rank - a.rank || (a.win ? 1 : -1)),
+    done = titlesAt >= order.length,
+    t = pairText;
+  let box = $("verdict");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "verdict";
+    box.dataset.kind = "titles";
+    document.body.append(box);
+  }
+  const hidden = [..."ABCDEF"].find((x) => !answer.includes(x));
+  box.innerHTML =
+    '<div class="titlesHead" role="status" aria-live="polite"><strong>' +
+    (done
+      ? t("就这些。", "That is everyone.")
+      : titlesAt
+        ? t(
+            "还有 " + (order.length - titlesAt) + " 位",
+            order.length - titlesAt + " to go",
+          )
+        : t("念一下头衔", "The titles")) +
+    "</strong><small>" +
+    (done
+      ? hidden
+        ? t("没人认领的是", "Nobody claimed the ") +
+          roleCode(hidden) +
+          t("。", ".")
+        : ""
+      : titlesAt
+        ? ""
+        : t("从最后一名念起。", "Read from the bottom up.")) +
+    '</small></div><ol class="titleSeats">' +
+    [...rows]
+      .sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1))
+      .map((a) => {
+        const n = order.indexOf(a),
+          open = n < titlesAt;
+        return (
+          '<li class="titleSeat' +
+          (open ? "" : " sealed") +
+          (n === titlesAt - 1 ? " now" : "") +
+          (a.win && open ? " winner" : "") +
+          '"' +
+          (open ? "" : " aria-hidden=true") +
+          ">" +
+          animal(answer[a.j]) +
+          '<div><span class="who"><b>' +
+          tag(a.j) +
+          "</b>" +
+          (open ? " · " + roleCode(answer[a.j]) : "") +
+          '</span><span class="what">' +
+          t(titleLabels[a.title] || a.title, english(a.title)) +
+          '</span><span class="why">' +
+          (a.j === mine ? t(...ownLine(a)) : publicLine(a)) +
+          '</span></div><span class="rank">#' +
+          a.rank +
+          "</span></li>"
+        );
+      })
+      .join("") +
+    '</ol><div class="titlesFoot">' +
+    B(
+      done
+        ? t("查看结果", "See results")
+        : titlesAt
+          ? t("下一位", "Next")
+          : t("念头衔", "Read them out"),
+      done ? "nextVerdict()" : "titlesAt++;drawTitles()",
+      "gold",
+    ) +
+    (done
+      ? B(t("全桌合影", "Table card"), "nextVerdict();tableCard()", "plain")
+      : B(t("跳过", "Skip"), "nextVerdict()", "plain")) +
+    "</div>";
+  box.querySelector("button").focus({ preventScroll: true });
+  if (titlesAt && !done) cue("turn");
+}
+// One picture with the whole table on it: five emblems, five titles.
+let tableTall = false;
+function tableCard() {
+  if (!finalState?.rows) return;
+  popup(
+    en ? "Table card" : "全桌合影",
+    '<canvas id="tablePrint" width="1080" height="1350"></canvas>' +
+      row(
+        B("4:5", "tableRatio(false)", "ratioPick") +
+          B("9:16", "tableRatio(true)", "ratioPick"),
+      ) +
+      row(
+        B(pairText("保存图片", "Save picture"), "saveTable()") +
+          B(pairText("分享", "Share"), "shareTable()", "gold", true),
+      ) +
+      '<div id="tableStatus" role="status"></div>',
+    "table",
+  );
+  tableRatio(tableTall);
+}
+function tableRatio(tall) {
+  tableTall = tall;
+  const c = $("tablePrint");
+  if (!c) return;
+  document
+    .querySelectorAll("#pop .ratioPick")
+    .forEach((b, n) => b.setAttribute("aria-pressed", String(!!n === tall)));
+  drawTableCard(c, finalState.rows, tall);
+  c.shareFile = null;
+  const share = document.querySelector("#pop .gold");
+  share.disabled = true;
+  c.toBlob?.((blob) => {
+    if (c !== $("tablePrint")) return;
+    if (blob && typeof File === "function")
+      c.shareFile = new File([blob], "ANMA-table.png", { type: "image/png" });
+    share.disabled = false;
+  }, "image/png");
+}
+function saveTable() {
+  const a = document.createElement("a");
+  a.href = $("tablePrint").toDataURL();
+  a.download = "ANMA-table.png";
+  a.click();
+}
+async function shareTable() {
+  const files = [$("tablePrint").shareFile];
+  try {
+    if (files[0] && navigator.share && navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+      return;
+    }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+  }
+  if ($("tableStatus"))
+    $("tableStatus").textContent = en
+      ? "Save the picture to share it in your app."
+      : "请保存图片后在应用内分享。";
 }

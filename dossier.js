@@ -537,3 +537,106 @@ async function copyGame(btn) {
 
 // Deal the home screen once the emblems and the mark are defined.
 if ($("homeSix")) flipHome($("homeSix"));
+
+// The table card: the same paper and ink as the personal cards, one row a seat.
+function drawTableCard(c, rows, tall) {
+  const h = tall ? 1920 : 1350,
+    answer = live?.game?.answer || T,
+    x = c.getContext("2d"),
+    t = (zh, eng) => (en ? eng : zh);
+  c.width = 1080;
+  c.height = h;
+  const paper = palette.light.bg,
+    ink = palette.light.ink,
+    soft = palette.light.soft,
+    line = palette.light.edge;
+  const sans =
+      '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif',
+    display = en
+      ? '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'
+      : sans;
+  const fit = (text, max) => {
+    while (x.measureText(text).width > max && text.length > 3)
+      text = text.slice(0, -2) + "…";
+    return text;
+  };
+  x.fillStyle = paper;
+  x.fillRect(0, 0, 1080, h);
+  x.strokeStyle = line;
+  x.lineWidth = 2;
+  x.strokeRect(32, 32, 1016, h - 64);
+  x.textBaseline = "alphabetic";
+  x.fillStyle = soft;
+  x.font = "500 30px " + sans;
+  x.fillText(t("全桌", "THE TABLE"), 76, 112);
+  x.textAlign = "right";
+  x.fillText(t("第 " + r + " 轮到站", "Arrived in round " + r), 1004, 112);
+  x.textAlign = "left";
+  x.fillStyle = ink;
+  x.fillRect(76, 140, 928, 3);
+  const list = [...rows].sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1)),
+    top = tall ? 330 : 200,
+    rowH = Math.min(tall ? 250 : 178, ((tall ? 1250 : 890) / list.length) | 0);
+  list.forEach((a, n) => {
+    const y = top + n * rowH,
+      mid = y + rowH / 2,
+      role = answer[a.j];
+    if (n) {
+      x.fillStyle = line;
+      x.fillRect(76, y, 928, 2);
+    }
+    x.fillStyle = palette.light.panel;
+    x.beginPath();
+    x.arc(146, mid, 62, 0, 7);
+    x.fill();
+    drawEmblem(x, role, 146, mid, 92, palette.light.roles[role]);
+    x.fillStyle = soft;
+    x.font = "500 30px " + sans;
+    x.fillText(fit(person(a.j) + " · " + alias(role), 640), 240, mid - 26);
+    x.fillStyle = ink;
+    x.font = "600 " + (en ? 54 : 56) + "px " + display;
+    x.fillText(fit(titleLabel(a.title), 640), 240, mid + 38);
+    x.textAlign = "right";
+    x.fillStyle = a.win ? ink : soft;
+    x.font = (a.win ? "600" : "500") + " 34px " + sans;
+    x.fillText(a.win ? t("破案", "Solved") : "#" + a.rank, 1004, mid + 12);
+    x.textAlign = "left";
+  });
+  const foot = h - 150,
+    hidden = [..."ABCDEF"].find((k) => !answer.includes(k));
+  x.fillStyle = ink;
+  x.fillRect(76, foot - 40, 928, 3);
+  x.save();
+  x.translate(70, foot - 8);
+  x.scale(1.1, 1.1);
+  x.fill(new Path2D(markPath), "evenodd");
+  x.restore();
+  x.font = "600 30px " + sans;
+  x.fillText(
+    t("暗码", "ANMA") +
+      (hidden
+        ? "  /  " + t("没人认领的是", "Unclaimed: ") + alias(hidden)
+        : ""),
+    150,
+    foot + 22,
+  );
+  x.fillStyle = soft;
+  x.font = "400 26px " + sans;
+  x.fillText(
+    t(
+      "五名特工，六个代号。别信任何人。",
+      "Five agents. Six codenames. Trust no one.",
+    ),
+    150,
+    foot + 62,
+  );
+  if (window.drawQR) {
+    const qr = document.createElement("canvas");
+    drawQR(qr, publicURL, {
+      width: 120,
+      margin: 2,
+      color: { dark: palette.deep, light: palette.cream },
+    });
+    x.drawImage(qr, 884, foot - 22);
+  }
+}

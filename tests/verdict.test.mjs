@@ -16,13 +16,34 @@ test("practice guess resolves before a bot victory, including a lasting miss not
     assert.equal(w.eval("verdictActive"), "end");
     assert.match(w.document.querySelector("#verdict").textContent, /麦克斯/);
     w.eval("nextVerdict()");
+    // The table's titles are read out next: one seat per press, last place
+    // first, and nothing is shown for a seat until it is read.
+    assert.equal(w.eval("verdictActive"), "titles");
+    const seats = () => w.document.querySelectorAll(".titleSeat:not(.sealed)");
+    assert.equal(w.document.querySelectorAll(".titleSeat").length, 5);
+    assert.equal(seats().length, 0);
+    w.document.querySelector("#verdict button").click();
+    assert.equal(seats().length, 1);
+    assert(!seats()[0].classList.contains("winner"));
+    for (let n = 0; n < 4; n++)
+      w.document.querySelector("#verdict button").click();
+    assert.equal(seats().length, 5);
+    assert.equal(w.document.querySelectorAll(".titleSeat.winner").length, 1);
+    w.document.querySelector("#verdict button").click();
     assert(!w.document.body.classList.contains("caseClosing"));
     assert(w.document.querySelector("#standings"));
+    // The table card opens from the results and draws every seat.
+    assert(w.document.querySelector(".tableEntry"));
     w.eval("start();r=3;picks=[...T];submitAnswer()");
     assert.equal(w.eval("verdictActive"), "success");
     assert(!w.document.querySelector(".verdictNote"));
     w.eval("nextVerdict()");
     assert.equal(w.eval("verdictActive"), "end");
+    // Skip leaves the read-out at once.
+    w.eval("nextVerdict()");
+    assert.equal(w.eval("verdictActive"), "titles");
+    w.document.querySelector("#verdict button.plain").click();
+    assert.equal(w.document.querySelector("#verdict"), null);
   } finally {
     w.close();
   }

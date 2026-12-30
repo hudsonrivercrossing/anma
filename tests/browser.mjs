@@ -163,8 +163,11 @@ async function play(n, d) {
         );
         // The final reveal stays until the player taps through it.
         while (await p.locator("#verdict button").count()) {
+          // The first button always moves on: through the reveal, then
+          // through the titles one seat at a time.
           await p
             .locator("#verdict button")
+            .first()
             .click({ timeout: 2000 })
             .catch(() => {});
           await wait(150);
