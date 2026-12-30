@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex" />
+    <title>
+      暗码 · 全桌合影与当众揭晓 / ANMA · group card and table reveal
+    </title>
+    <link rel="stylesheet" href="../../brand/tokens.css" />
+    <link rel="stylesheet" href="group.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1 id="pageTitle"></h1>
+      <div class="tools">
+        <div class="seg" id="langSeg"></div>
+        <div class="seg" id="gameSeg"></div>
+      </div>
+    </header>
+    <p class="lede" id="lede"></p>
+    <main>
+      <section>
+        <h2 id="h1"></h2>
+        <p class="ask" id="ask1"></p>
+        <div class="phone">
+          <div class="stage" id="stage"></div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="replay"></button>
+          <button
+            type="button"
+            class="btn"
+            id="auto"
+            aria-pressed="false"
+          ></button>
+        </div>
+      </section>
+      <section>
+        <h2 id="h2"></h2>
+        <p class="ask" id="ask2"></p>
+        <div class="seg" id="ratioSeg"></div>
+        <canvas id="card" width="1080" height="1350"></canvas>
+        <div class="row">
+          <a class="btn" id="save" download="anma-table.png"></a>
+        </div>
+      </section>
+      <section>
+        <h2 id="h3"></h2>
+        <ul class="notes" id="notes"></ul>
+      </section>
+    </main>
+    <script src="../../brand/palette.js"></script>
+    <script src="../../emblems.js"></script>
+    <script src="group.js"></script>
+  </body>
+</html>
