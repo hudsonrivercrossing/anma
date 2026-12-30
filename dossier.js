@@ -51,6 +51,12 @@ function openDossier(sample = false, story = false) {
     scene: 0,
     choices: sample ? scenesByEvent : storyOptions(P[me.j].log),
   };
+  // Outside the sample, the sheet shares the one stamp this game showed.
+  if (!sample && typeof stampPick !== "undefined")
+    portrait.scene = Math.max(
+      0,
+      portrait.choices.findIndex((s) => s[1][0] === stampPick.title),
+    );
   popup(
     en ? "Share" : "分享",
     '<div id="printroom" translate=no></div>',
@@ -73,7 +79,7 @@ function paintDossier() {
     (tall ? 1920 : 1350) +
     "></canvas>" +
     row(
-      (d.story && d.choices.length > 1
+      (d.story && d.sample && d.choices.length > 1
         ? B(
             t("换个片段", "Next scene"),
             "portrait.scene=(portrait.scene+1)%portrait.choices.length;paintDossier()",
@@ -537,3 +543,109 @@ async function copyGame(btn) {
 
 // Deal the home screen once the emblems and the mark are defined.
 if ($("homeSix")) flipHome($("homeSix"));
+
+// The table card: the same paper and ink as the personal cards, one row a seat.
+function drawTableCard(c, rows, tall) {
+  const h = tall ? 1920 : 1350,
+    answer = live?.game?.answer || T,
+    x = c.getContext("2d"),
+    t = (zh, eng) => (en ? eng : zh);
+  c.width = 1080;
+  c.height = h;
+  const paper = palette.light.bg,
+    ink = palette.light.ink,
+    soft = palette.light.soft,
+    line = palette.light.edge;
+  const sans =
+      '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif',
+    display = en
+      ? '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'
+      : sans;
+  const fit = (text, max) => {
+    while (x.measureText(text).width > max && text.length > 3)
+      text = text.slice(0, -2) + "…";
+    return text;
+  };
+  x.fillStyle = paper;
+  x.fillRect(0, 0, 1080, h);
+  x.strokeStyle = line;
+  x.lineWidth = 2;
+  x.strokeRect(32, 32, 1016, h - 64);
+  x.textBaseline = "alphabetic";
+  // A headline someone outside the game can read, then the round on the right.
+  x.fillStyle = ink;
+  x.font = "600 " + (en ? 50 : 52) + "px " + display;
+  x.fillText(t("这一桌的真面目", "Who everyone really was"), 76, 124);
+  x.textAlign = "right";
+  x.fillStyle = soft;
+  x.font = "500 28px " + sans;
+  x.fillText(t("第 " + r + " 轮", "Round " + r), 1004, 120);
+  x.textAlign = "left";
+  x.fillStyle = ink;
+  x.fillRect(76, 156, 928, 3);
+  const list = [...rows].sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1)),
+    top = tall ? 340 : 212,
+    rowH = Math.min(tall ? 250 : 178, ((tall ? 1250 : 890) / list.length) | 0);
+  list.forEach((a, n) => {
+    const y = top + n * rowH,
+      mid = y + rowH / 2,
+      role = answer[a.j];
+    if (n) {
+      x.fillStyle = line;
+      x.fillRect(76, y, 928, 2);
+    }
+    x.fillStyle = palette.light.panel;
+    x.beginPath();
+    x.arc(146, mid, 62, 0, 7);
+    x.fill();
+    drawEmblem(x, role, 146, mid, 92, palette.light.roles[role]);
+    x.fillStyle = soft;
+    x.font = "500 30px " + sans;
+    // On a picture sent to others "You" names nobody: use the saved name.
+    const who =
+      !live && H === 1 && a.j === 0
+        ? read("nickname") || person(0)
+        : person(a.j);
+    x.fillText(fit(who + " · " + alias(role), 640), 240, mid - 26);
+    x.fillStyle = ink;
+    x.font = "600 " + (en ? 54 : 56) + "px " + display;
+    x.fillText(fit(titleLabel(a.title), 640), 240, mid + 38);
+    // Only the winner is marked; nobody else gets a number.
+    if (a.win) {
+      x.textAlign = "right";
+      x.fillStyle = ink;
+      x.font = "600 34px " + sans;
+      x.fillText(t("破案", "Solved"), 1004, mid + 12);
+    }
+    x.textAlign = "left";
+  });
+  const foot = h - 150;
+  x.fillStyle = ink;
+  x.fillRect(76, foot - 40, 928, 3);
+  x.save();
+  x.translate(70, foot - 8);
+  x.scale(1.1, 1.1);
+  x.fill(new Path2D(markPath), "evenodd");
+  x.restore();
+  x.font = "600 30px " + sans;
+  x.fillText(t("暗码  /  扫码入局", "ANMA  /  SCAN TO PLAY"), 150, foot + 22);
+  x.fillStyle = soft;
+  x.font = "400 26px " + sans;
+  x.fillText(
+    t(
+      "五名特工，六个代号。别信任何人。",
+      "Five agents. Six codenames. Trust no one.",
+    ),
+    150,
+    foot + 62,
+  );
+  if (window.drawQR) {
+    const qr = document.createElement("canvas");
+    drawQR(qr, publicURL, {
+      width: 120,
+      margin: 2,
+      color: { dark: palette.deep, light: palette.cream },
+    });
+    x.drawImage(qr, 884, foot - 22);
+  }
+}

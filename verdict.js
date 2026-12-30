@@ -45,6 +45,8 @@ function endVerdict(winner, me) {
   document.body.classList.add("caseClosing");
   if (winner === me) verdictQueue.push("success");
   verdictQueue.push("end");
+  // Then the table's titles, read out one seat at a time.
+  verdictQueue.push("titles");
   if (missedAtEnd) {
     // Replace the next-turn penalty immediately if there is no next turn.
     verdictQueue.unshift("miss");
@@ -61,13 +63,21 @@ function nextVerdict() {
     document.body.classList.remove("caseClosing");
     return;
   }
+  if (kind === "titles") {
+    verdictHeld = true;
+    if (typeof readTitles !== "function" || !readTitles()) nextVerdict();
+    return;
+  }
   const closing = document.body.classList.contains("caseClosing");
   const box = document.createElement("div");
   box.id = "verdict";
   box.dataset.kind = kind;
   const t = pairText;
   const me = live ? v : H === 1 ? 0 : -1;
-  let title, caption, mark;
+  let title,
+    caption,
+    mark,
+    suspense = false;
   if (kind === "miss") {
     mark = "×";
     title = t("破案失败", "Wrong guess");
@@ -82,16 +92,29 @@ function nextVerdict() {
     title = t("破案成功", "Case solved");
     caption = t("你猜对了全部身份。", "You matched every role.");
   } else {
-    // The one long beat of the game: the winner's role, then everyone's.
-    mark = animal((live?.game?.answer || T)?.[w], true) || "◇";
+    // With people at the table the winner is not named here: the awards
+    // that follow end on it. Alone against bots there are no awards, so the
+    // winner's role and everyone's are shown at once.
+    suspense = !!live || H > 1;
+    mark =
+      suspense && w !== me
+        ? // Drawn, not typed: the glyph differs from one phone's font to the next.
+          '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 20 12 12 21 4 12Z"/></svg>'
+        : animal((live?.game?.answer || T)?.[w], true) || "◇";
     title =
       w === me
-        ? t("你先到站了", "You got there first")
-        : tag(w) + t(" 先到站了", " got there first");
+        ? t("你先猜中了", "You guessed it first")
+        : suspense
+          ? t("有人先猜中了", "Someone guessed it first")
+          : tag(w) + t(" 先猜中了", " guessed it first");
     caption =
       w === me
-        ? t("五个身份都对上了。", "All five roles matched.")
-        : t("不是你。", "It wasn’t you.");
+        ? suspense
+          ? t("别人还不知道。", "Nobody else knows yet.")
+          : t("五个身份都对上了。", "All five roles matched.")
+        : me < 0
+          ? ""
+          : t("不是你。", "It wasn’t you.");
   }
   box.innerHTML =
     '<div class="verdictFace" role="status" aria-live="assertive"><div class="verdictMark" aria-hidden="true">' +
@@ -103,7 +126,7 @@ function nextVerdict() {
     "</div></div></div>" +
     (closing
       ? B(
-          verdictQueue.length
+          verdictQueue.some((k) => k !== "titles")
             ? t("继续", "Continue")
             : t("查看结果", "See results"),
           "nextVerdict()",
@@ -113,7 +136,7 @@ function nextVerdict() {
   const roles =
     kind === "miss"
       ? missedRoles
-      : kind && answer && !/\?/.test(answer)
+      : kind && answer && !/\?/.test(answer) && !suspense
         ? answer
         : null;
   if (roles) {
@@ -137,7 +160,7 @@ function nextVerdict() {
   document.body.append(box);
   if (kind !== "end" && !repeatMiss) cue(kind === "miss" ? "miss" : "solve");
   // Roles are public from here on, so the winner's call may play.
-  if (kind === "end" && w >= 0) roleCall(answer?.[w]);
+  if (kind === "end" && w >= 0 && !suspense) roleCall(answer?.[w]);
   if (closing) box.querySelector("button").focus({ preventScroll: true });
   verdictHeld = closing && kind === "end";
   if (!verdictHeld)

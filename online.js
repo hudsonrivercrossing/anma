@@ -477,7 +477,7 @@ function guestRoom() {
    })
    .join("")}
  ${roster.length < 5 ? `<p>${invite ? t("等待补位", "Open seats") : t("电脑补位", "Bots")} × ${5 - roster.length}</p>` : ""}
- <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 先到站，用了 " + r + " 轮。", " got there first, in " + r + " rounds.")}</small></span> <span>›</span></button>
+ <button class=lastMatch onclick="previousResult()"><span>${t("查看上局结果", "Last game")}<small>${tag(w)}${t(" 先猜中，用了 " + r + " 轮。", " guessed it first, in " + r + " rounds.")}</small></span> <span>›</span></button>
 </section>
  <div class=dock>${row(B(t("退出房间", "Leave room"), "exitRoom()") + (host ? B(startLabel(state), "sendMove('start')", "gold", !!left) : B(t("取消准备", "Undo ready"), "sendMove('ready',false)", "undoReady")))}</div>`;
   labelHeader();

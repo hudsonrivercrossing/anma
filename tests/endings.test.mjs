@@ -40,13 +40,13 @@ test("every player gets an ending and the winner keeps theirs", () => {
   assert.equal(end({ left: 1, rank: 2 }), "One move away");
   // "Nearly" needs almost nothing left, not just second place.
   assert.equal(end({ left: 3, rank: 2 }, {}), "Nearly there");
-  assert.equal(end({ left: 40, rank: 2 }, {}), "The train has arrived");
+  assert.equal(end({ left: 40, rank: 2 }, {}), "The truth is out");
   // What a player did outranks where they placed.
   assert.equal(end({ left: 4, rank: 2 }, { leaks: 2 }), "Secrets found you");
   assert.equal(end({ left: 9, rank: 3 }, { leaks: 2 }), "Secrets found you");
   // A betrayal is seen by the partner at once, so the line claims no secrecy.
   assert.equal(end({ left: 9, rank: 4 }, { fox: 2 }), "Your lies found buyers");
-  assert.equal(end({ left: 30, rank: 5 }, {}), "The train has arrived");
+  assert.equal(end({ left: 30, rank: 5 }, {}), "The truth is out");
 });
 
 test("the score ticket names one thing the player did", () => {
@@ -213,4 +213,37 @@ test("settings end with the release number from the page's stylesheet stamp", ()
     new RegExp("version " + stamp + " 版"),
   );
   run("closePop()");
+});
+
+test("the stamp card shows one stamp a game, a new one first, and keeps it", () => {
+  const w = setup();
+  try {
+    w.eval("launch()");
+    const titles = w.eval("scenesByEvent.slice(0, 4).map((s) => s[1][0])");
+    // Three of four already collected: the fourth is the one shown, every time.
+    w.eval(
+      `write("stamps", JSON.stringify(${JSON.stringify(titles.slice(0, 3))}))`,
+    );
+    for (let n = 0; n < 12; n++) {
+      w.eval("startedAt = " + (1000 + n));
+      assert.equal(
+        w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]"),
+        titles[3],
+      );
+    }
+    // The same game keeps its stamp however often the results are redrawn.
+    w.eval(`write("stamps", "[]"); startedAt = 5000`);
+    const first = w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]");
+    for (let n = 0; n < 12; n++)
+      assert.equal(w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]"), first);
+    // With everything collected it still shows one.
+    w.eval(
+      `write("stamps", JSON.stringify(${JSON.stringify(titles)})); startedAt = 6000`,
+    );
+    assert(
+      titles.includes(w.eval("pickStamp(scenesByEvent.slice(0, 4))[1][0]")),
+    );
+  } finally {
+    w.close();
+  }
 });

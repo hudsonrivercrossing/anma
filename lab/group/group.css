@@ -1,0 +1,255 @@
+/* Lab page: the table's titles read out one by one, and one card for the
+   whole table. Not loaded by the game. */
+:root {
+  --bg: #112623;
+  --panel: #1b3632;
+  --edge: #294d47;
+  --ink: #efe8d4;
+  --soft: #a1bfb9;
+  --accent: #f3cf8c;
+  --bad: #ee7181;
+  --paper: #efe8d4;
+  --paper-ink: #112623;
+  --paper-soft: #294d47;
+  --paper-line: #c3b795;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 20px 16px 64px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    "PingFang SC",
+    "Noto Sans SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.top,
+main,
+.lede {
+  max-width: 460px;
+  margin-inline: auto;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+h2 {
+  margin: 40px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lede,
+.ask {
+  margin: 8px auto 12px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+}
+.seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+.seg button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #4d877d;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+.btn {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #4d877d;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn.gold {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--bg);
+}
+/* The reveal */
+.phone {
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  padding: 20px 16px 16px;
+}
+.stage h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+:lang(en) .stage h3 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+.stage .sub {
+  margin: 4px 0 16px;
+  min-height: 20px;
+  color: var(--soft);
+  font-size: 13px;
+  text-align: center;
+}
+.seats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seat {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+.seat .who {
+  color: var(--soft);
+  font-size: 13px;
+}
+.seat .who b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.seat .title {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.seat .why {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.seat .rank {
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.seat canvas {
+  width: 44px;
+  height: 44px;
+}
+/* Not read out yet: the seat is there, the title is not. */
+.seat.sealed .title,
+.seat.sealed .why,
+.seat.sealed .rank {
+  visibility: hidden;
+}
+.seat.sealed {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.seat.now {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.seat.winner .title {
+  color: var(--accent);
+}
+.stage .foot {
+  margin-top: auto;
+  padding-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seat.now .title {
+    animation: readOut 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  .seat.now .why,
+  .seat.now .rank {
+    animation: fadeIn 200ms 180ms ease-out both;
+  }
+  .btn:active {
+    scale: 0.97;
+  }
+  .btn {
+    transition: scale 120ms ease-out;
+  }
+}
+@keyframes readOut {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+/* The card */
+#card {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 12px auto 0;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
+.notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.6;
+}

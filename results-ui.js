@@ -35,7 +35,7 @@ function ending(me, d) {
           : // "Nearly" has to be true: second place with almost nothing left.
             me.rank === 2 && me.left <= 3
             ? ["险些破案", "Nearly there"]
-            : ["列车到站了", "The train has arrived"];
+            : ["真相揭晓", "The truth is out"];
 }
 // One line for the score ticket, taken from what the player actually did.
 function highlight(me, d) {
@@ -148,10 +148,11 @@ function showResults(rows, leaders = [], elapsed) {
   $("board").style.paddingBottom = "155px";
   $("board").innerHTML = `<section class="finish">
  <div class="ticketStage">
- <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + pairText("先到站的是 ", "") + tag(w) + pairText("。", " got there first.") + (miss ? ' <span class="verdictNote">' + pairText("你在第 " + miss[0] + " 轮破案失败过。", "You missed in round " + miss[0] + ".") + "</span>" : "") + "</small>"}</div>
+ <div class="recapTitle"><strong>${pairText(...ending(me, acts))}</strong>${me.win ? "" : "<small>" + tag(w) + pairText(" 先猜中了。", " guessed it first.") + (miss ? ' <span class="verdictNote">' + pairText("你在第 " + miss[0] + " 轮破案失败过。", "You missed in round " + miss[0] + ".") + "</span>" : "") + "</small>"}</div>
  <div class="ticketRail"></div><div class="deckNav"><div class="ticketIndex"></div></div>
  <small class="turnHint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M4 9C-3 15 10 17 16 15M20 9Q25 12 20 14M13 12l3 3-3 3"/></svg>${pairText("轻点翻面", "Tap to flip")}</small>
  <button class="ratioPref" translate=no onclick="ratioPref(this)">${ratioPrefLabel()}</button>
+ ${rows.length > 1 ? `<button class="tableEntry" onclick="tableCard()">${pairText("全桌合影", "Table card")}</button>` : ""}
  </div><button class=detailEntry onclick="openDetails()">${pairText("查看本局详情", "Game details")} ︿</button>
  <dialog id=detailPanel aria-labelledby=detailTitle><div class="bar detailTitle"><strong id=detailTitle>${pairText("本局详情", "Game details")}</strong>${B(pairText("关闭", "Close"), "$('detailPanel').close()", "dismissDetails")}</div>
  <div class="row tabs">${["本局排名", "房间排行", live || H === 1 ? "我的复盘" : "本局复盘"].map((x, j) => B(x, "resultTab(" + j + ",true)")).join("")}</div>
@@ -460,11 +461,6 @@ function publicLine(a) {
   return pairText(...(copy[a.title] || [a.title, english(a.title)]));
 }
 
-function nextScene(count) {
-  finalState.scene = ((finalState.scene || 0) + 1) % count;
-  mountTickets(true);
-  document.querySelector(".nextScene")?.focus({ preventScroll: true });
-}
 // Story stamps a player has earned are kept in this browser only. There is no
 // account, so another device or cleared site data starts an empty album.
 function ownedStamps() {
@@ -473,6 +469,21 @@ function ownedStamps() {
   } catch {
     return new Set();
   }
+}
+// One stamp a game: one of the stories this game told, chosen at random, and
+// one the album does not have yet whenever there is one. The choice is kept
+// for the game, so the card does not change when the results are redrawn.
+let stampPick = { game: "", title: "", fresh: false };
+function pickStamp(scenes) {
+  const game = live ? live.code + "/" + live.match : "practice/" + startedAt,
+    held = scenes.find((s) => s[1][0] === stampPick.title);
+  if (stampPick.game === game && held) return held;
+  const owned = ownedStamps(),
+    unseen = scenes.filter((s) => !owned.has(s[1][0])),
+    pool = unseen.length ? unseen : scenes,
+    scene = pool[Math.floor(Math.random() * pool.length)];
+  stampPick = { game, title: scene[1][0], fresh: false };
+  return scene;
 }
 // Returns the titles of the scenes that are new to the album.
 function collectStamps(scenes) {
@@ -668,7 +679,7 @@ function storyForCard(me) {
       [...wrong[0]].filter((x, a) => x !== T[a]).length === 1,
   });
   const scenes = storyOptions(journal);
-  const scene = scenes[finalState.scene || 0];
+  const scene = pickStamp(scenes);
   const line = journal.find((x) => scene[0].test(x));
   const round = Number(line?.match(/^R([0-9]+)/)?.[1]);
   const kind = line?.includes("破案失败")
@@ -754,46 +765,6 @@ function ticketBacks(me, rows, story) {
       B(t("我的复盘", "My replay"), "event.stopPropagation();openDetails(2)"),
   ];
 }
-function sceneControl(rail, scenes) {
-  let hint = rail.parentElement.querySelector(".sceneControl");
-  if (!hint) {
-    hint = document.createElement("div");
-    hint.className = "sceneControl";
-    // Directly under the card, above the three tabs.
-    rail.after(hint);
-  }
-  const at = finalState.scene || 0,
-    n = scenes.length;
-  const arrow = (d) =>
-    '<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-    (d < 0 ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6 4.5 9.5") +
-    '"/></svg>';
-  // One dot per stamp this game earned; the arrows step through them.
-  hint.innerHTML =
-    n > 1
-      ? '<button type="button" class="sceneStep" aria-label="' +
-        (en ? "Previous stamp" : "上一枚印章") +
-        '" onclick="setScene(' +
-        ((at + n - 1) % n) +
-        ')">' +
-        arrow(-1) +
-        '</button><span class="sceneDots" role="img" aria-label="' +
-        (en
-          ? "Stamp " + (at + 1) + " of " + n
-          : "第 " + (at + 1) + " 枚，共 " + n + " 枚") +
-        '">' +
-        scenes
-          .map((_, j) => "<i" + (j === at ? " class=on" : "") + "></i>")
-          .join("") +
-        '</span><button type="button" class="sceneStep nextScene" aria-label="' +
-        (en ? "Next stamp" : "下一枚印章") +
-        '" onclick="nextScene(' +
-        n +
-        ')">' +
-        arrow(1) +
-        "</button>"
-      : "";
-}
 // A stamp earned for the first time carries a clerk's "new" mark on screen.
 // It is not printed on the shared picture.
 function markNewStamp(card, scene) {
@@ -807,10 +778,6 @@ function markNewStamp(card, scene) {
         (en ? "New" : "新") +
         "</em>",
     );
-}
-function setScene(n) {
-  finalState.scene = n;
-  mountTickets(true);
 }
 // Draw one ticket front and prepare its share files.
 function paintTicket(c, j, me, scene, label) {
@@ -946,7 +913,7 @@ function bindTicketFlip(slide, j, rail, stage, front) {
   };
   return c;
 }
-function mountTickets(sceneOnly = false) {
+function mountTickets() {
   const rail = document.querySelector(".ticketRail");
   if (!rail) return;
   const { me, rows } = finalState;
@@ -954,26 +921,12 @@ function mountTickets(sceneOnly = false) {
   const labels = [t("战绩", "Score"), t("身份", "Role"), t("印章", "Stamp")];
   const story = storyForCard(me);
   const backs = ticketBacks(me, rows, story);
-  sceneControl(rail, story.scenes);
-  // Samples and previews do not earn stamps.
-  if (!sceneOnly && $("board").classList.contains("ended"))
-    finalState.freshStamps = [
-      ...(finalState.freshStamps || []),
-      ...collectStamps(story.scenes),
-    ];
-  labelHeader();
-  if (sceneOnly) {
-    // Changing the scene redraws the story ticket only.
-    const card = rail.lastElementChild;
-    const back = card.querySelector(".ticketBack");
-    back.innerHTML =
-      back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
-    paintTicket(card.querySelector("canvas"), 2, me, story.scene, labels[2]);
-    markNewStamp(card, story.scene);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
-    return;
+  // Samples and previews do not earn stamps. A game earns the one it shows.
+  if ($("board").classList.contains("ended")) {
+    if (collectStamps([story.scene]).length) stampPick.fresh = true;
+    finalState.freshStamps = stampPick.fresh ? [stampPick.title] : [];
   }
+  labelHeader();
   const index = document.querySelector(".ticketIndex");
   index.innerHTML = labels
     .map((label, j) => B(label, "goTicket(" + j + ")"))
@@ -1214,4 +1167,241 @@ function turnShare(flip) {
     ],
     { duration: time, easing: getComputedStyle(flip).transitionTimingFunction },
   );
+}
+
+// After the final reveal come the awards: every seat's title, last place
+// first, the winner last. It runs by itself; Skip leaves at once.
+let titlesAt = 0,
+  titlesTimer = 0;
+function titlesStep() {
+  if ($("verdict")?.dataset.kind !== "titles") return;
+  titlesAt++;
+  drawTitles();
+}
+function titlesReady() {
+  return (
+    typeof finalState !== "undefined" &&
+    finalState?.rows?.length > 1 &&
+    // Alone against bots there is no table to read to.
+    (live || H > 1) &&
+    $("board").classList.contains("ended")
+  );
+}
+function readTitles() {
+  if (!titlesReady()) return false;
+  titlesAt = 0;
+  drawTitles();
+  return true;
+}
+function drawTitles() {
+  const rows = finalState.rows,
+    answer = live?.game?.answer || T,
+    mine = live ? v : H === 1 ? 0 : -1,
+    t = pairText,
+    say = (a) => t(titleLabels[a.title] || a.title, english(a.title)),
+    why = (a) => (a.j === mine ? t(...ownLine(a)) : publicLine(a));
+  // Last place is read first, the winner last. Seats that finished level are
+  // read together: one press, and a shared title is said once.
+  const groups = [];
+  for (const a of [...rows].sort(
+    (a, b) => b.rank - a.rank || (a.win ? 1 : -1),
+  )) {
+    const last = groups.at(-1);
+    if (last && last[0].rank === a.rank && !a.win && !last[0].win) last.push(a);
+    else groups.push([a]);
+  }
+  const done = titlesAt >= groups.length,
+    now = groups[titlesAt - 1] || [],
+    read = groups.slice(0, titlesAt).flat(),
+    left = rows.length - read.length,
+    kinds = [...new Set(now.map((a) => a.title))],
+    sayNow = kinds
+      .map((k) => {
+        const same = now.filter((a) => a.title === k);
+        return say(same[0]) + (same.length > 1 ? " ×" + same.length : "");
+      })
+      .join(t("、", ", "));
+  let box = $("verdict");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "verdict";
+    box.dataset.kind = "titles";
+    // The seat just read is announced from a region that outlives each
+    // redraw; the list itself is rebuilt underneath it.
+    box.innerHTML =
+      '<p class="titlesSaid" role="status" aria-live="polite"></p><div class="titlesBody"></div>';
+    document.body.append(box);
+  }
+  const hidden = [..."ABCDEF"].find((x) => !answer.includes(x));
+  // The head is the stage: the title being read, large enough to hold up.
+  // The list underneath is the record.
+  box.querySelector(".titlesBody").innerHTML =
+    '<div class="titlesHead' +
+    (now.length ? " reading" : "") +
+    (now[0]?.win ? " winner" : "") +
+    '"><small>' +
+    (now.length
+      ? now
+          .map(
+            (a) =>
+              tag(a.j) + (now.length > 1 ? "" : " · " + roleCode(answer[a.j])),
+          )
+          .join(t("、", ", "))
+      : t("第 " + r + " 轮结束", "End of round " + r)) +
+    "</small><strong>" +
+    (now.length ? sayNow : t("本局表彰", "Commendations")) +
+    "</strong><small>" +
+    (done
+      ? hidden
+        ? t("没人认领的是", "Nobody claimed the ") +
+          roleCode(hidden) +
+          t("。", ".")
+        : ""
+      : now.length
+        ? t("还有 " + left + " 位", left + " to go")
+        : t("从最后一名开始。", "From the bottom up.")) +
+    '</small></div><ol class="titleSeats">' +
+    [...rows]
+      .sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1))
+      .map((a) => {
+        const open = read.includes(a);
+        return (
+          '<li class="titleSeat' +
+          (open ? "" : " sealed") +
+          (now.includes(a) ? " now" : "") +
+          (a.win && open ? " winner" : "") +
+          '"' +
+          (open ? "" : " aria-hidden=true") +
+          // Seats read together land one after another, not as a block.
+          (now.includes(a) ? ' style="--n:' + now.indexOf(a) + '"' : "") +
+          ">" +
+          // Until a seat is read its card stays face down.
+          (open ? animal(answer[a.j]) : brandMark(40)) +
+          '<div><span class="who"><b>' +
+          tag(a.j) +
+          "</b>" +
+          (open ? " · " + roleCode(answer[a.j]) : "") +
+          '</span><span class="what">' +
+          say(a) +
+          '</span><span class="why">' +
+          why(a) +
+          "</span></div>" +
+          // No places here: a title is a joke, a place is a report card.
+          (a.win && open
+            ? '<span class="rank">' + t("破案", "Solved") + "</span>"
+            : "") +
+          "</li>"
+        );
+      })
+      .join("") +
+    '</ol><div class="titlesFoot">' +
+    (done
+      ? B(t("查看结果", "See results"), "nextVerdict()", "gold") +
+        B(t("全桌合影", "Table card"), "nextVerdict();tableCard()", "plain")
+      : B(t("跳过", "Skip"), "nextVerdict()", "plain")) +
+    "</div>";
+  box.querySelector(".titlesSaid").innerHTML = now
+    .map(
+      (a) =>
+        tag(a.j) +
+        t("，", ", ") +
+        roleCode(answer[a.j]) +
+        t("。", ". ") +
+        say(a) +
+        t("。", ". ") +
+        why(a),
+    )
+    .join(" ");
+  // Skip stays quiet while the awards run; focus moves only to what comes
+  // after them.
+  box.querySelector(".titlesFoot .gold")?.focus({ preventScroll: true });
+  // On a short phone the seat just read may be off screen; bring it in.
+  box.querySelector(".titleSeat.now")?.scrollIntoView?.({ block: "nearest" });
+  if (now.length) now[0].win ? roleCall(answer[now[0].j]) : cue("turn");
+  // The next one follows after time to read this one; the winner after a
+  // longer breath. Tests drive the steps themselves.
+  clearTimeout(titlesTimer);
+  if (done || typeof window.matchMedia !== "function") return;
+  // Time to read what just turned over: longer when several seats did.
+  const wait = !titlesAt
+    ? 1200
+    : (titlesAt === groups.length - 1 ? 3000 : 2400) + 800 * (now.length - 1);
+  titlesTimer = setTimeout(titlesStep, wait);
+  // A tap on the list moves on at once; a finger held there holds the awards
+  // and letting go gives the same time again. Nothing is lost by not reading
+  // in time, since every title stays on screen at the end.
+  const list = box.querySelector(".titleSeats");
+  let downAt = 0;
+  list.onpointerdown = () => {
+    downAt = performance.now();
+    clearTimeout(titlesTimer);
+  };
+  list.onpointercancel = () => {
+    clearTimeout(titlesTimer);
+    titlesTimer = setTimeout(titlesStep, wait);
+  };
+  list.onpointerup = () => {
+    clearTimeout(titlesTimer);
+    if (performance.now() - downAt < 250) titlesStep();
+    else titlesTimer = setTimeout(titlesStep, wait);
+  };
+}
+// One picture with the whole table on it: five emblems, five titles.
+let tableTall = false;
+function tableCard() {
+  if (!finalState?.rows) return;
+  popup(
+    en ? "Table card" : "全桌合影",
+    '<canvas id="tablePrint" width="1080" height="1350"></canvas>' +
+      row(
+        B("4:5", "tableRatio(false)", "ratioPick") +
+          B("9:16", "tableRatio(true)", "ratioPick"),
+      ) +
+      row(
+        B(pairText("保存图片", "Save picture"), "saveTable()") +
+          B(pairText("分享", "Share"), "shareTable()", "gold", true),
+      ) +
+      '<div id="tableStatus" role="status"></div>',
+    "table",
+  );
+  tableRatio(tableTall);
+}
+function tableRatio(tall) {
+  tableTall = tall;
+  const c = $("tablePrint");
+  if (!c) return;
+  document
+    .querySelectorAll("#pop .ratioPick")
+    .forEach((b, n) => b.setAttribute("aria-pressed", String(!!n === tall)));
+  drawTableCard(c, finalState.rows, tall);
+  c.shareFile = null;
+  const share = document.querySelector("#pop .gold");
+  share.disabled = true;
+  c.toBlob?.((blob) => {
+    if (c !== $("tablePrint")) return;
+    if (blob && typeof File === "function")
+      c.shareFile = new File([blob], "ANMA-table.png", { type: "image/png" });
+    share.disabled = false;
+  }, "image/png");
+}
+function saveTable() {
+  const a = document.createElement("a");
+  a.href = $("tablePrint").toDataURL();
+  a.download = "ANMA-table.png";
+  a.click();
+}
+async function shareTable() {
+  const files = [$("tablePrint").shareFile];
+  try {
+    if (files[0] && navigator.share && navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+      return;
+    }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+  }
+  if ($("tableStatus"))
+    $("tableStatus").textContent = en
+      ? "Save the picture to share it in your app."
+      : "请保存图片后在应用内分享。";
 }
