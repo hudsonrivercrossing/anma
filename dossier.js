@@ -312,7 +312,7 @@ function drawTicket(c, d, tall) {
     d.score
       ? t("本局战绩", "SCORE")
       : d.story
-        ? t("车厢逸闻", "FIELD NOTES")
+        ? t("印章", "STAMP")
         : t("私人档案", "PRIVATE FILE"),
     76,
     112,

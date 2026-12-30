@@ -759,20 +759,58 @@ function sceneControl(rail, scenes) {
   if (!hint) {
     hint = document.createElement("div");
     hint.className = "sceneControl";
-    rail.parentElement.append(hint);
+    // Directly under the card, above the three tabs.
+    rail.after(hint);
   }
+  const at = finalState.scene || 0,
+    n = scenes.length;
+  const arrow = (d) =>
+    '<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    (d < 0 ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6 4.5 9.5") +
+    '"/></svg>';
+  // One dot per stamp this game earned; the arrows step through them.
   hint.innerHTML =
-    scenes.length > 1
-      ? B(
-          (en ? "Next scene" : "换个片段") +
-            " · " +
-            ((finalState.scene || 0) + 1) +
-            "/" +
-            scenes.length,
-          "nextScene(" + scenes.length + ")",
-          "nextScene",
-        )
+    n > 1
+      ? '<button type="button" class="sceneStep" aria-label="' +
+        (en ? "Previous stamp" : "上一枚印章") +
+        '" onclick="setScene(' +
+        ((at + n - 1) % n) +
+        ')">' +
+        arrow(-1) +
+        '</button><span class="sceneDots" role="img" aria-label="' +
+        (en
+          ? "Stamp " + (at + 1) + " of " + n
+          : "第 " + (at + 1) + " 枚，共 " + n + " 枚") +
+        '">' +
+        scenes
+          .map((_, j) => "<i" + (j === at ? " class=on" : "") + "></i>")
+          .join("") +
+        '</span><button type="button" class="sceneStep nextScene" aria-label="' +
+        (en ? "Next stamp" : "下一枚印章") +
+        '" onclick="nextScene(' +
+        n +
+        ')">' +
+        arrow(1) +
+        "</button>"
       : "";
+}
+// A stamp earned for the first time carries a clerk's "new" mark on screen.
+// It is not printed on the shared picture.
+function markNewStamp(card, scene) {
+  card.querySelector(".newStamp")?.remove();
+  if (!(finalState.freshStamps || []).includes(scene[1][0])) return;
+  card
+    .querySelector(".ticketFlip canvas")
+    .insertAdjacentHTML(
+      "afterend",
+      '<em class="newStamp" aria-hidden="true">' +
+        (en ? "New" : "新") +
+        "</em>",
+    );
+}
+function setScene(n) {
+  finalState.scene = n;
+  mountTickets(true);
 }
 // Draw one ticket front and prepare its share files.
 function paintTicket(c, j, me, scene, label) {
@@ -913,7 +951,7 @@ function mountTickets(sceneOnly = false) {
   if (!rail) return;
   const { me, rows } = finalState;
   const t = (zh, eng) => (en ? eng : zh);
-  const labels = [t("战绩", "Score"), t("身份", "Role"), t("故事", "Story")];
+  const labels = [t("战绩", "Score"), t("身份", "Role"), t("印章", "Stamp")];
   const story = storyForCard(me);
   const backs = ticketBacks(me, rows, story);
   sceneControl(rail, story.scenes);
@@ -931,6 +969,7 @@ function mountTickets(sceneOnly = false) {
     back.innerHTML =
       back.children[0].outerHTML + back.children[1].outerHTML + backs[2];
     paintTicket(card.querySelector("canvas"), 2, me, story.scene, labels[2]);
+    markNewStamp(card, story.scene);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       card.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 170 });
     return;
@@ -948,6 +987,7 @@ function mountTickets(sceneOnly = false) {
     )
     .join("");
   const stage = rail.closest(".ticketStage");
+  markNewStamp(rail.lastElementChild, story.scene);
   stage.classList.toggle("learned", read("flipped") === "1");
   stage.style.setProperty("--mine", palette.dark.roles[T[me.j]] || "");
   const front = bindTicketRail(rail, index, stage, me);
