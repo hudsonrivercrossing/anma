@@ -2688,3 +2688,28 @@ body {
     overflow: hidden;
   }
 }
+/* A seat that has not been read is only a face-down card. The rows are in
+   finishing order, so a name there would give the order away. */
+.titleSeat.sealed .who {
+  visibility: hidden;
+}
+.titleSeat.sealed {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+.titleSeat.sealed > div,
+.titleSeat.sealed .rank {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titleSeat.now .who {
+    animation: fadeUp 200ms 120ms ease-out both;
+  }
+}
+/* A face-down seat is as tall as a read one, so the list does not grow as it
+   is read. */
+@media (min-height: 641px) {
+  .titleSeat.sealed {
+    min-height: 77px;
+  }
+}
