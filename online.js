@@ -136,7 +136,7 @@ function connect(o) {
     H = d.players.length;
     $("board").hidden = false;
     $("badge").textContent = d.game?.w < 0 ? "R" + d.game.r : d.code;
-    $("historyBtn").textContent = d.game ? "记录" : "房间";
+    $("historyBtn").textContent = "房间";
     // The screen is drawn after this, so relabel once it is.
     queueMicrotask(labelHeader);
     statusText(

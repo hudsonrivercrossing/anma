@@ -71,7 +71,8 @@ function teachTurn(p, stage, log) {
   const hint = document.createElement("div");
   hint.id = "coach";
   hint.innerHTML = pairText(...tips[key]);
-  dock.prepend(hint);
+  // The hint takes the tray's guidance line, so the tray keeps its height.
+  (dock.querySelector(".traySub") || dock).prepend(hint);
   function mark() {
     if (!hint.isConnected) return;
     if (document.hidden || $("pop").open) {

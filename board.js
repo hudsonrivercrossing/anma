@@ -67,17 +67,6 @@ function showDispatch(p) {
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
-    const diff =
-      (100 * Math.log(prior.count / p.k.length)) /
-      Math.log(all.length / letters.length);
-    const gain = document.createElement("small");
-    gain.className = "deltaNote" + (diff < 0 ? " loss" : "");
-    gain.innerHTML =
-      (diff < 0 ? pairText("线索过期 ", "Clues expired ") : "+") +
-      diff.toFixed(1) +
-      "%";
-    el.append(gain);
-    setTimeout(() => gain.remove(), 2300);
     const mark = [1, 2, 3, 12].find((n) => prior.count > n && p.k.length <= n);
     if (mark) {
       el.dataset.mark = mark;
@@ -95,18 +84,17 @@ function showDispatch(p) {
       if (mark === 1) signal = "solve";
     }
     if (prior.count > p.k.length) signal ||= "clue";
-
-    if (previewStyle !== "a")
-      el.insertAdjacentHTML(
-        "afterbegin",
-        "<small>" + prior.count + " → </small>",
-      );
   }
   if (!entry || $("dock").querySelector(".result")) return { signal, log };
   const told = sayLine(p, idx);
   const earlier = p.log
     .map((_, j) => j)
-    .filter((j) => !told.uses.includes(j) && inboxLine.test(p.log[j]));
+    .filter(
+      (j) =>
+        !told.uses.includes(j) &&
+        inboxLine.test(p.log[j]) &&
+        !(/ 与 P\d 密谈/.test(p.log[j]) && p.log[j].includes(name(v))),
+    );
   panel.className = (changed ? "arrived" : "") + (told.duel ? "" : " clueLine");
   panel.innerHTML =
     '<div class="latest' +
@@ -139,16 +127,7 @@ function showDispatch(p) {
         '"' +
         (logOpen ? "" : " inert") +
         ">" +
-        earlier
-          .map(
-            (j) =>
-              "<li><span>" +
-              roundLabel(p.log[j]) +
-              "</span><span>" +
-              sayLine(p, j).head +
-              "</span></li>",
-          )
-          .join("") +
+        earlier.map((j) => logRow(p, j)).join("") +
         "</ol>"
       : "");
   if (told.duel) {
@@ -173,6 +152,33 @@ function showDispatch(p) {
   return { signal, log };
 }
 
+function logRow(p, j) {
+  const line = sayLine(p, j);
+  return (
+    '<li class="' +
+    (line.table ? "table" : "") +
+    '"><span>' +
+    roundLabel(p.log[j]) +
+    "</span><span>" +
+    line.head +
+    "</span></li>"
+  );
+}
+// What the others did since this player last acted, as one short line.
+function tableRecap(p) {
+  const own = p.log.findIndex((t) =>
+    /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/.test(t),
+  );
+  const lines = p.log
+    .slice(0, own < 0 ? p.log.length : own)
+    .map((_, j) => sayLine(p, j))
+    .filter((x) => x.table)
+    .reverse();
+  return lines
+    .slice(0, 2)
+    .map((x) => x.head)
+    .join(" ");
+}
 // The record under the notebook opens in place and stays as the player left it.
 let logOpen = false;
 function toggleLog(button) {
@@ -182,7 +188,9 @@ function toggleLog(button) {
   list.classList.toggle("open", logOpen);
   list.inert = !logOpen;
 }
-const inboxLine = /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )|抽到面具牌/;
+// Everything in the journal belongs in the one log: the player's own results
+// and what happened at the table.
+const inboxLine = /　/;
 function roundLabel(line) {
   const n = line.match(/^R(\d+)/)?.[1];
   return n ? pairText("第 " + n + " 轮", "Round " + n) : "";
@@ -257,10 +265,15 @@ function sayLine(p, idx) {
             : "")
         : mine === "背叛" && theirs === "背叛"
           ? pairText(
-              "谁也没拿到线索，你们的身份各漏给了一位旁人。",
-              "Nobody got a clue, and each of your roles leaked to a bystander.",
+              "两个空信封，郑重地交换了。你们的身份各漏给了一位旁人。",
+              "Two empty envelopes, solemnly exchanged. Each of your roles leaked to a bystander.",
             )
-          : pairText("你没有得到新线索。", "You learned nothing new.")) +
+          : mine === "合作" && theirs === "合作"
+            ? pairText(
+                "他知道的，你都已经知道了。",
+                "Everything he knew, you already knew.",
+              )
+            : pairText("你没有得到新线索。", "You learned nothing new.")) +
       (gave.length
         ? " " +
           pairText("你交出去的：", "You handed over: ") +
@@ -302,8 +315,39 @@ function sayLine(p, idx) {
         ) + (out.why ? " " + out.why : "");
     return out;
   }
+  // What the others did. These are public, so they are told plainly.
+  const met = entry.match(/P([1-5]) 与 P([1-5]) 密谈/);
+  if (met) {
+    out.table = true;
+    out.head =
+      tag(met[1] - 1) +
+      pairText("和", " and ") +
+      tag(met[2] - 1) +
+      pairText("密谈了", " whispered") +
+      stop;
+    return out;
+  }
+  const missed = entry.match(/P([1-5]) 破案失败/);
+  if (missed) {
+    const mine = +missed[1] - 1 === v;
+    out.table = !mine;
+    out.loud = mine;
+    out.head =
+      (mine ? pairText("你", "You") : tag(missed[1] - 1)) +
+      pairText("猜错了", " guessed wrong") +
+      stop;
+    out.why = mine
+      ? pairText(
+          "别人只知道你猜错了。下一轮你不能破案。",
+          "The others know only that you missed. You cannot solve next round.",
+        )
+      : pairText("下一轮他不能破案。", "They cannot solve next round.");
+    out.at = [missed[1] - 1, null];
+    return out;
+  }
   const drew = entry.match(/P([1-5]) 抽到面具牌/);
   if (drew) {
+    out.table = +drew[1] - 1 !== v;
     out.head =
       tag(drew[1] - 1) + pairText("抽到了面具", " drew the Mask") + stop;
     out.at = [drew[1] - 1, null];

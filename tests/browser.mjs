@@ -487,7 +487,7 @@ try {
   );
   await demo.locator("#dock button").nth(1).click();
   assert.equal(await demo.locator(".choices b").count(), 2);
-  assert.match(await demo.locator("#remaining").innerText(), /120.*96/);
+  assert.match(await demo.locator("#remaining").innerText(), /剩 96 种/);
   // The result is a sentence with its reason; earlier results open in place
   // from a text switch, and nothing pops up.
   assert.match(
