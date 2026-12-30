@@ -275,7 +275,9 @@
         "</span>" +
         '<strong class="vt-head">' +
         t(...e.head) +
-        "</strong>";
+        "</strong> +
+        // The reason stays with the newest line only; older lines are bare.
+        (e.why ? "<small>" + t(...e.why) + "</small>" : "");
       if (arrived && !ctx.reduced())
         s.cap.querySelector(".vt-head").animate(
           [
