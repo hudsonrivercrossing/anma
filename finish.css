@@ -2302,3 +2302,31 @@ body {
 #hand .myRole em b {
   color: inherit;
 }
+
+/* The Log switch sits at the right end of the result's first line, on the
+   rule, so it never moves with the length of the sentence. Its list still
+   opens below the result. */
+#dispatch {
+  position: relative;
+}
+#dispatch .logMore {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 var(--s-4);
+}
+#dispatch .revealLine {
+  padding-right: 56px;
+}
+/* Narrow phones: the two choice chips take their own line under the round, so
+   the Log switch never squeezes them into a third. */
+@media (max-width: 360px) {
+  #dispatch .revealLine {
+    padding-right: 0;
+  }
+  #dispatch .revealLine .choices {
+    flex-basis: 100%;
+  }
+}

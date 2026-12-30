@@ -43,6 +43,48 @@ function handStatus() {
 }
 // Read only the private journal already supplied to this seat. Unknown formats
 // fall back to the full entry, which also stays available in the log.
+// One result at a time. Each of the player's own results stays up long enough
+// to read before the next takes its place, however fast the others move.
+const ownResult = /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/;
+let onShow = { key: "", text: null, until: 0, queue: [], timer: 0, p: null };
+function holdFor(told) {
+  if (typeof window.matchMedia !== "function") return 0;
+  return 2000 + (told.duel ? 900 : 0) + (told.loud ? 500 : 0);
+}
+// How long the result on show still has, in milliseconds.
+function sayHold() {
+  return Math.max(0, onShow.until - performance.now());
+}
+// Online: an update that brings a new result waits until the one on show has
+// had its time. Updates behind it wait in order.
+const heldUpdates = [];
+let replaying = false;
+function holdUpdate(d, replay) {
+  if (replaying) return false;
+  const log = d.game?.mine?.log || [],
+    seen = onShow.p?.log || [],
+    fresh =
+      d.game?.w < 0 &&
+      onShow.key === [d.match, d.z].join("/") &&
+      log.length > seen.length &&
+      log.slice(0, log.length - seen.length).some((t) => ownResult.test(t));
+  if (!heldUpdates.length && !(fresh && sayHold())) return false;
+  heldUpdates.push({ fresh, replay });
+  if (heldUpdates.length === 1) setTimeout(releaseUpdates, sayHold() + 30);
+  return true;
+}
+function releaseUpdates() {
+  while (heldUpdates.length) {
+    if (heldUpdates[0].fresh && sayHold())
+      return setTimeout(releaseUpdates, sayHold() + 30);
+    replaying = true;
+    try {
+      heldUpdates.shift().replay();
+    } finally {
+      replaying = false;
+    }
+  }
+}
 function showDispatch(p) {
   const panel = $("dispatch"),
     key = [live?.match || "practice", v].join("/");
@@ -50,12 +92,8 @@ function showDispatch(p) {
   const invite = live?.game?.phase.kind === "vote" || !!$("yes");
   let signal = invite && !prior?.invite ? "invite" : null;
 
-  const idx = p.log.findIndex((t) =>
-    /　(你(合作|背叛)，|查验　|截获　|已盲换 |保留 )/.test(t),
-  );
-  const entry = p.log[idx] || p.log[0] || "";
-  const changed = prior && prior.entry !== entry;
-  const state = { invite, entry, count: p.k.length };
+  const newest = p.log.find((t) => ownResult.test(t));
+  const state = { invite, entry: newest, count: p.k.length };
   previousHands.set(key, state);
   const delta =
     prior?.logSize == null
@@ -63,6 +101,25 @@ function showDispatch(p) {
       : p.log.slice(0, Math.max(0, p.log.length - prior.logSize));
   const log = delta.join("\n");
   revealChanges(p, prior, state, delta);
+  // Which result to show: the next in line once the current one has had its
+  // time, otherwise the one already up.
+  const now = performance.now();
+  if (onShow.key !== key)
+    onShow = { key, text: null, until: 0, queue: [], timer: onShow.timer, p };
+  onShow.p = p;
+  if (prior?.logSize != null)
+    for (const t of delta.filter((t) => ownResult.test(t)).reverse())
+      if (t !== onShow.text && !onShow.queue.includes(t)) onShow.queue.push(t);
+  let changed = false;
+  if (onShow.queue.length && now >= onShow.until) {
+    onShow.text = onShow.queue.shift();
+    changed = true;
+  }
+  if (!onShow.queue.length && now >= onShow.until && !changed)
+    onShow.text = newest;
+  if (onShow.text == null || !p.log.includes(onShow.text)) onShow.text = newest;
+  const idx = onShow.text == null ? -1 : p.log.indexOf(onShow.text);
+  const entry = p.log[idx] || p.log[0] || "";
   if (aux && prior && prior.count !== p.k.length) {
     const el = $("remaining");
     el.classList.add("shift");
@@ -86,12 +143,20 @@ function showDispatch(p) {
   }
   if (!entry || $("dock").querySelector(".result")) return { signal, log };
   const told = sayLine(p, idx);
+  if (changed) onShow.until = now + holdFor(told);
+  clearTimeout(onShow.timer);
+  if (onShow.queue.length)
+    onShow.timer = setTimeout(
+      () => $("board").hidden || !$("dispatch") || showDispatch(onShow.p),
+      Math.max(0, onShow.until - now) + 30,
+    );
   const earlier = p.log
     .map((_, j) => j)
     .filter(
       (j) =>
         !told.uses.includes(j) &&
         inboxLine.test(p.log[j]) &&
+        !onShow.queue.includes(p.log[j]) &&
         !(/ 与 P\d 密谈/.test(p.log[j]) && p.log[j].includes(name(v))),
     );
   panel.className = (changed ? "arrived" : "") + (told.duel ? "" : " clueLine");
@@ -130,7 +195,7 @@ function showDispatch(p) {
         "</ol>"
       : "");
   if (told.duel) {
-    if (changed && delta.includes(entry)) panel.classList.add("duel");
+    if (changed) panel.classList.add("duel");
     panel
       .querySelectorAll(".choices b")
       .forEach((card, n) =>

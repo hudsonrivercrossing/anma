@@ -52,9 +52,9 @@ function finish() {
 // result for a beat first, so two sets of changes never arrive as one.
 let turnPause = null;
 function finishPaced() {
-  const wait =
+  const pause =
     typeof window.matchMedia !== "function" ? 0 : matchMediaSafe() ? 500 : 1150;
-  if (!wait || w >= 0 || live) return finish();
+  if (!pause || w >= 0 || live) return finish();
   screen(
     "<div class=pending><span>" +
       pairText("其他人行动中", "The others are moving") +
@@ -64,6 +64,8 @@ function finishPaced() {
       idleActions(),
     "wait",
   );
+  // The result just shown gets its reading time before the others answer.
+  const wait = Math.max(pause, sayHold());
   clearTimeout(turnPause);
   turnPause = setTimeout(() => {
     turnPause = null;

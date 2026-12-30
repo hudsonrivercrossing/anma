@@ -120,6 +120,8 @@ function connect(o) {
       }
       return;
     }
+    // A new result waits for the one on show to be read.
+    if (live && holdUpdate(d, () => s.onmessage(e))) return;
     $("board").inert = false;
     attempt = 0;
     if (!live) {
