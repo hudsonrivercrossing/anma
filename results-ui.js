@@ -1176,6 +1176,8 @@ function titlesReady() {
   return (
     typeof finalState !== "undefined" &&
     finalState?.rows?.length > 1 &&
+    // Alone against bots there is no table to read to.
+    (live || H > 1) &&
     $("board").classList.contains("ended")
   );
 }
@@ -1189,13 +1191,30 @@ function drawTitles() {
   const rows = finalState.rows,
     answer = live?.game?.answer || T,
     mine = live ? v : H === 1 ? 0 : -1,
-    // Last place is read first; the winner last.
-    order = [...rows].sort((a, b) => b.rank - a.rank || (a.win ? 1 : -1)),
-    done = titlesAt >= order.length,
-    now = order[titlesAt - 1],
     t = pairText,
     say = (a) => t(titleLabels[a.title] || a.title, english(a.title)),
     why = (a) => (a.j === mine ? t(...ownLine(a)) : publicLine(a));
+  // Last place is read first, the winner last. Seats that finished level are
+  // read together: one press, and a shared title is said once.
+  const groups = [];
+  for (const a of [...rows].sort(
+    (a, b) => b.rank - a.rank || (a.win ? 1 : -1),
+  )) {
+    const last = groups.at(-1);
+    if (last && last[0].rank === a.rank && !a.win && !last[0].win) last.push(a);
+    else groups.push([a]);
+  }
+  const done = titlesAt >= groups.length,
+    now = groups[titlesAt - 1] || [],
+    read = groups.slice(0, titlesAt).flat(),
+    left = rows.length - read.length,
+    kinds = [...new Set(now.map((a) => a.title))],
+    sayNow = kinds
+      .map((k) => {
+        const same = now.filter((a) => a.title === k);
+        return say(same[0]) + (same.length > 1 ? " ×" + same.length : "");
+      })
+      .join(t("、", ", "));
   let box = $("verdict");
   if (!box) {
     box = document.createElement("div");
@@ -1212,14 +1231,19 @@ function drawTitles() {
   // The list underneath is the record.
   box.querySelector(".titlesBody").innerHTML =
     '<div class="titlesHead' +
-    (now ? " reading" : "") +
-    (now?.win ? " winner" : "") +
+    (now.length ? " reading" : "") +
+    (now[0]?.win ? " winner" : "") +
     '"><small>' +
-    (now
-      ? tag(now.j) + " · " + roleCode(answer[now.j])
-      : t("从最后一名念起。", "Read from the bottom up.")) +
+    (now.length
+      ? now
+          .map(
+            (a) =>
+              tag(a.j) + (now.length > 1 ? "" : " · " + roleCode(answer[a.j])),
+          )
+          .join(t("、", ", "))
+      : t("找一个人念出来。", "Have one person read them out.")) +
     "</small><strong>" +
-    (now ? say(now) : t("念一下头衔", "The titles")) +
+    (now.length ? sayNow : t("念一下头衔", "The titles")) +
     "</strong><small>" +
     (done
       ? hidden
@@ -1227,22 +1251,18 @@ function drawTitles() {
           roleCode(hidden) +
           t("。", ".")
         : ""
-      : now
-        ? t(
-            "还有 " + (order.length - titlesAt) + " 位",
-            order.length - titlesAt + " to go",
-          )
+      : now.length
+        ? t("还有 " + left + " 位", left + " to go")
         : "") +
     '</small></div><ol class="titleSeats">' +
     [...rows]
       .sort((a, b) => a.rank - b.rank || (a.win ? -1 : 1))
       .map((a) => {
-        const n = order.indexOf(a),
-          open = n < titlesAt;
+        const open = read.includes(a);
         return (
           '<li class="titleSeat' +
           (open ? "" : " sealed") +
-          (a === now ? " now" : "") +
+          (now.includes(a) ? " now" : "") +
           (a.win && open ? " winner" : "") +
           '"' +
           (open ? "" : " aria-hidden=true") +
@@ -1256,9 +1276,12 @@ function drawTitles() {
           say(a) +
           '</span><span class="why">' +
           why(a) +
-          '</span></div><span class="rank">#' +
-          a.rank +
-          "</span></li>"
+          "</span></div>" +
+          // No places here: a title is a joke, a place is a report card.
+          (a.win && open
+            ? '<span class="rank">' + t("破案", "Solved") + "</span>"
+            : "") +
+          "</li>"
         );
       })
       .join("") +
@@ -1277,14 +1300,17 @@ function drawTitles() {
       : B(t("跳过", "Skip"), "nextVerdict()", "plain")) +
     "</div>";
   box.querySelector(".titlesSaid").innerHTML = now
-    ? tag(now.j) +
-      t("，", ", ") +
-      roleCode(answer[now.j]) +
-      t("。", ". ") +
-      say(now) +
-      t("。", ". ") +
-      why(now)
-    : "";
+    .map(
+      (a) =>
+        tag(a.j) +
+        t("，", ", ") +
+        roleCode(answer[a.j]) +
+        t("。", ". ") +
+        say(a) +
+        t("。", ". ") +
+        why(a),
+    )
+    .join(" ");
   const foot = box.querySelector(".titlesFoot");
   foot.querySelector("button").focus({ preventScroll: true });
   // On a short phone the seat just read may be off screen; bring it in.

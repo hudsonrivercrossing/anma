@@ -15,21 +15,9 @@ test("practice guess resolves before a bot victory, including a lasting miss not
     w.document.querySelector("#verdict button").click();
     assert.equal(w.eval("verdictActive"), "end");
     assert.match(w.document.querySelector("#verdict").textContent, /麦克斯/);
+    // Alone against bots there is no table to read to: straight to results.
     w.eval("nextVerdict()");
-    // The table's titles are read out next: one seat per press, last place
-    // first, and nothing is shown for a seat until it is read.
-    assert.equal(w.eval("verdictActive"), "titles");
-    const seats = () => w.document.querySelectorAll(".titleSeat:not(.sealed)");
-    assert.equal(w.document.querySelectorAll(".titleSeat").length, 5);
-    assert.equal(seats().length, 0);
-    w.document.querySelector("#verdict button").click();
-    assert.equal(seats().length, 1);
-    assert(!seats()[0].classList.contains("winner"));
-    for (let n = 0; n < 4; n++)
-      w.document.querySelector("#verdict button").click();
-    assert.equal(seats().length, 5);
-    assert.equal(w.document.querySelectorAll(".titleSeat.winner").length, 1);
-    w.document.querySelector("#verdict button").click();
+    assert.equal(w.document.querySelector("#verdict"), null);
     assert(!w.document.body.classList.contains("caseClosing"));
     assert(w.document.querySelector("#standings"));
     // The table card opens from the results and draws every seat.
@@ -39,9 +27,31 @@ test("practice guess resolves before a bot victory, including a lasting miss not
     assert(!w.document.querySelector(".verdictNote"));
     w.eval("nextVerdict()");
     assert.equal(w.eval("verdictActive"), "end");
-    // Skip leaves the read-out at once.
-    w.eval("nextVerdict()");
+    // With people at the table the titles are read out: last place first,
+    // seats that finished level together, the winner alone at the end.
+    w.eval("H = 2; nextVerdict()");
     assert.equal(w.eval("verdictActive"), "titles");
+    const open = () => w.document.querySelectorAll(".titleSeat:not(.sealed)");
+    assert.equal(w.document.querySelectorAll(".titleSeat").length, 5);
+    assert.equal(open().length, 0);
+    assert.equal(w.document.querySelector(".titleSeat .rank"), null);
+    let presses = 0,
+      before = 0;
+    while (open().length < 5) {
+      w.document.querySelector("#verdict button").click();
+      assert(open().length > before);
+      if (open().length < 5)
+        assert.equal(w.document.querySelector(".titleSeat.winner"), null);
+      before = open().length;
+      assert(++presses <= 5);
+    }
+    assert.equal(w.document.querySelectorAll(".titleSeat.winner").length, 1);
+    assert.match(
+      w.document.querySelector(".titleSeat .rank").textContent,
+      /破案/,
+    );
+    // Skip leaves the read-out at once.
+    w.eval("titlesAt = 0; drawTitles()");
     w.document.querySelector("#verdict button.plain").click();
     assert.equal(w.document.querySelector("#verdict"), null);
   } finally {

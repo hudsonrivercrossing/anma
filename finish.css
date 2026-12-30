@@ -2598,3 +2598,8 @@ body {
     animation: fadeUp 200ms ease-out both;
   }
 }
+
+.titleSeat.winner .rank {
+  color: var(--accent);
+  font-weight: var(--w-title);
+}

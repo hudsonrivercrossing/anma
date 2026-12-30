@@ -601,14 +601,22 @@ function drawTableCard(c, rows, tall) {
     drawEmblem(x, role, 146, mid, 92, palette.light.roles[role]);
     x.fillStyle = soft;
     x.font = "500 30px " + sans;
-    x.fillText(fit(person(a.j) + " · " + alias(role), 640), 240, mid - 26);
+    // On a picture sent to others "You" names nobody: use the saved name.
+    const who =
+      !live && H === 1 && a.j === 0
+        ? read("nickname") || person(0)
+        : person(a.j);
+    x.fillText(fit(who + " · " + alias(role), 640), 240, mid - 26);
     x.fillStyle = ink;
     x.font = "600 " + (en ? 54 : 56) + "px " + display;
     x.fillText(fit(titleLabel(a.title), 640), 240, mid + 38);
-    x.textAlign = "right";
-    x.fillStyle = a.win ? ink : soft;
-    x.font = (a.win ? "600" : "500") + " 34px " + sans;
-    x.fillText(a.win ? t("破案", "Solved") : "#" + a.rank, 1004, mid + 12);
+    // Only the winner is marked; nobody else gets a number.
+    if (a.win) {
+      x.textAlign = "right";
+      x.fillStyle = ink;
+      x.font = "600 34px " + sans;
+      x.fillText(t("破案", "Solved"), 1004, mid + 12);
+    }
     x.textAlign = "left";
   });
   const foot = h - 150;
