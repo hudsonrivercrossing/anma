@@ -221,9 +221,9 @@ function settings() {
     '<div class="prefs">' +
       preferences() +
       ($("matrix")
-        ? "<label><input type=checkbox " +
+        ? '<label class="checkRow">自动推理<input type=checkbox ' +
           (aux ? "checked" : "") +
-          ' onchange="aux=this.checked;grid()">自动推理</label>'
+          ' onchange="aux=this.checked;grid()"></label>'
         : "") +
       feedbackOptions() +
       actions +
@@ -686,10 +686,28 @@ function turnPanel(drawAction, talkAction) {
         (P[i].k.length === 1
           ? B("等待", drawAction)
           : B("查验", "confirmCheck()")) +
-          B("密谈", talkAction, "", !targets().length) +
-          B("破案", "guessing()", "", r < 3 || lock),
+          // An action that is not open yet says when it opens.
+          B(
+            (r < 2 ? opensIn(2) : "") + "密谈",
+            talkAction,
+            r < 2 ? "locked" : "",
+            !targets().length,
+          ) +
+          B(
+            (r < 3 ? opensIn(3) : lock ? opensIn(r + 1) : "") + "破案",
+            "guessing()",
+            r < 3 || lock ? "locked" : "",
+            r < 3 || lock,
+          ),
       ),
     "turn",
+  );
+}
+function opensIn(round) {
+  return (
+    '<small class="when">' +
+    pairText("第 " + round + " 轮", "Round " + round) +
+    "</small>"
   );
 }
 function confirmCheck() {

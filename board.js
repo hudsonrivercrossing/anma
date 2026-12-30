@@ -19,11 +19,10 @@ function handStatus() {
   if (solve && !solve.disabled)
     solve.classList.toggle("gold", aux && count === 1);
   $("hand").innerHTML =
-    '<button class="myRole" onclick="personalRole()">' +
+    // The role is a paper slip with its emblem printed on it.
+    '<button class="myRole" onclick="personalRole()"><em><b>' +
     animal(T[v]) +
-    "<em>" +
-    T[v] +
-    " " +
+    "</b>" +
     roleCode(T[v]) +
     "</em></button>" +
     (mask
