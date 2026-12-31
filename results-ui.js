@@ -486,7 +486,7 @@ function collectStamps(scenes) {
 }
 function albumLabel(fresh = 0) {
   const total = scenesByEvent.length;
-  // Two scenes share one title, so count titles.
+  // Count titles, so two scenes that share one would be one stamp.
   const titles = new Set(scenesByEvent.map((s) => s[1][0])).size;
   const have = ownedStamps().size;
   return (
@@ -497,7 +497,7 @@ function albumLabel(fresh = 0) {
     (fresh ? pairText(" · 新 ", " · new ") + fresh : "")
   );
 }
-// The album is head office's stamp register: sixteen numbered boxes, stamped
+// The album is head office's stamp register: numbered boxes, stamped
 // by hand. The box number is the stamp's place among the distinct titles.
 function stampNumber(n) {
   const titles = [...new Set(scenesByEvent.map((s) => s[1][0]))];

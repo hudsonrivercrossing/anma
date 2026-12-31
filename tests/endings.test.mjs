@@ -95,7 +95,7 @@ test("the story leads with the most dramatic thing that happened", () => {
   assert.equal(pick(0, { offByOne: true })[0], "末班车·才发现写错了一个。");
   assert.equal(pick(0)[0], "抢答·才发现自己并不确定。");
   // Another seat's miss is not this player's story. Two leaks in one round are.
-  assert.equal(pick(1)[0], "隔墙有耳·我却听见了两个身份。");
+  assert.equal(pick(1)[0], "买一送一·我却听见了两个身份。");
   assert.equal(pick(1, { oneLeft: true })[1], "到站铃·到站铃先响了。");
 });
 
@@ -119,7 +119,7 @@ test("two leaks count as one story only when one whisper caused both", () => {
     );
   // Newest first. Both leaks follow the same whisper announcement.
   const one = ["R5　截获　P4 是 A", "R5　截获　P2 是 C", "R5　P2 与 P4 密谈"];
-  assert.equal(titles(one)[0], "隔墙有耳·我却听见了两个身份。");
+  assert.equal(titles(one)[0], "买一送一·我却听见了两个身份。");
   // Same round, but two different whispers each leaked one role.
   const two = [
     "R5　截获　P4 是 A",

@@ -2713,3 +2713,10 @@ body {
     min-height: 77px;
   }
 }
+/* Seventeen stamps leave the last row short. The rest of the row is blank
+   form, the same paper as the boxes, not the colour of the rules. */
+.stampGrid::after {
+  content: "";
+  grid-column: 2 / -1;
+  background: var(--bg);
+}
